@@ -1,11 +1,5 @@
 # Brain
 
-## Private Drive resources
-
-Project key: `forsvn-labs/conquistador`. From the authorized personal tools checkout, run `python3 drive_projects.py forsvn-labs/conquistador`. If the local mount is missing or stale, add `--drive-url` and open that link through the approved personal Drive account. Read the project's `OPEN THIS.md` before searching or filing. The registry is private; do not echo folder IDs or links in public Git or logs.
-
-Drive holds original assets, approved logo exports and launch media, operating and business records, and handoffs. Git holds code, tests, deployment configuration, and runtime assets. Do not use personal wedding or customer data as marketing assets.
-
 Knowledge home: Google Drive, project key `forsvn/conquistador` · Confirmed: not yet (access verification date not recorded)
 
 Visibility: public
@@ -14,8 +8,8 @@ Visibility: public
 
 | Knowledge | Home | Access |
 | --- | --- | --- |
-| Rich project knowledge, research, private planning, and discussions | Google Drive, resolved through the owner's private registry | Authorized private lookup |
-| Original media, exports, and review captures | Same Drive project and its navigation map | Authorized private lookup |
+| Business records, handoffs, research, private planning, and discussions | Google Drive, resolved through the owner's private registry | Authorized private lookup |
+| Brand originals, approved logo exports, launch media, and review captures | Same Drive project and its navigation map | Authorized private lookup |
 | Product requirements and code-dependent documentation | `docs/`, including `docs/PRODUCT-CONTRACT.md` | Git |
 | Code, build configuration, required runtime assets, and licenses | This repository | Git |
 | Work tracking | [PROGRESS.md](PROGRESS.md) | Git |
@@ -24,12 +18,14 @@ Visibility: public
 
 1. Resolve `forsvn/conquistador` through the authorized private project registry
    in the personal tools repository. There, run `python3 drive_projects.py forsvn/conquistador`.
-2. The private lookup owns the verified folder identity, access scope, and navigation map.
-   Follow that map to the existing original.
+2. If the mount is unavailable, run `python3 drive_projects.py forsvn/conquistador --drive-url`
+   and open the folder with the approved personal Drive account. Open `OPEN THIS.md`
+   in the project folder to find the original.
 3. Open the original. A summary or a locator is not proof of access or content.
 
 ## Save
 
+- Keep personal wedding and customer data out of marketing assets.
 - Keep one editable original. Link rather than duplicate it.
 - Store rich knowledge and originals in Drive. Git holds the source material
   and documentation listed above.
@@ -61,3 +57,10 @@ Visibility: public
 ## Open questions
 
 - When was project-specific Drive access last verified? Resolve privately with Hung.
+
+## Project records
+
+- [VISION.md](VISION.md): direction and decisions.
+- [PROGRESS.md](PROGRESS.md): current work, evidence and next steps.
+- [ANATOMY.md](ANATOMY.md): code, stack and checks.
+- [DESIGN.md](DESIGN.md): design guidance; [README.md](README.md): setup; [CHANGELOG.md](CHANGELOG.md): verified shipped changes.
