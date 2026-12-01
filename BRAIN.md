@@ -19,7 +19,8 @@ Visibility: public
 1. Resolve `forsvn/conquistador` through the authorized private project registry
    in the personal tools repository. There, run `python3 drive_projects.py forsvn/conquistador`.
 2. If the mount is unavailable, run `python3 drive_projects.py forsvn/conquistador --drive-url`
-   and open the folder with the approved personal Drive account. Open `OPEN THIS.md`
+   and open the folder in an existing session for the approved personal Drive account.
+   If that session is unavailable, report the access blocker. Open `OPEN THIS.md`
    in the project folder to find the original.
 3. Open the original. A summary or a locator is not proof of access or content.
 
