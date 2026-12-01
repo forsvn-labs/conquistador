@@ -1,11 +1,11 @@
 # Progress
 
-Updated: 2026-11-19 · Stage: live · Health: At risk
+Updated: 2026-12-01 · Stage: live · Health: At risk
 
 The latest package release is 0.13.1 (2026-11-19); [CHANGELOG.md](CHANGELOG.md) holds the
 release history. Hosted MCP was last verified on 2026-11-19: 0.13.0 methods plus named API keys, from `main` at `887917d`. Acceptance gaps remain; migration rechecks neither.
 
-Next action: Hung judges the 8 sealed pairs for the X plays; test the growth doctrine on real tasks with blind comparisons; Hung reviews the draft migration PR; additional acceptance remains the next product work.
+Next action: Test the growth doctrine on real tasks with blind comparisons. Hung reviews the draft migration PR. The remaining acceptance checks are the next product work.
 
 ## Current state
 
@@ -21,7 +21,6 @@ Next action: Hung judges the 8 sealed pairs for the X plays; test the growth doc
 | Shipped | Hosted MCP redeployed with the 0.13.0 methods; it had run 0.10.1 since 2026-10-23 | [Hosted evidence](docs/hosted-0.13.0-verification.json): version 0.13.0, eight tools, brief and check calls pass | 2026-11-19 |
 | Built, not shipped | Project-record migration draft | Branch claude/horsemen-records-20261101; Hung reviews the draft PR | 2026-11-01 |
 | Next | Additional native-client, OAuth, ARM, and linked-provider acceptance | [Installation acceptance](docs/INSTALLATION-ACCEPTANCE.md); extend claims only after observed checks | 2026-10-29 |
-| In progress | Meta-watch pilot on X: four candidate plays from 11 founder accounts (683 posts) wait for Hung's blind test | Branch `feat/x-plays-candidate`; 8 sealed pairs in the private knowledge folder. No play enters `main` before the verdict. Views measure reach, not customers | 2026-11-11 |
 | Next | Growth doctrine on real tasks: blind comparisons of strategy deliverables with and without it | [Doctrine](skills/conquistador/references/growth-doctrine.md); parent skill body 6,495 of 6,500 bytes and required standards 4,589 of 4,600, so deeper wiring needs room first | 2026-11-10 |
 | Next | Real-task evaluations and corrections across methods | [Public-alpha checklist](docs/PUBLIC-ALPHA.md) | 2026-10-29 |
 | Next | Human blind tests for distilled craft candidates | [Distillation workflow](docs/DISTILL.md); no craft change before verdicts | 2026-10-29 |
@@ -51,6 +50,10 @@ Next action: Hung judges the 8 sealed pairs for the X plays; test the growth doc
   verified as latest with matching bytes and provenance; the CLI-alias job was rerun once
   after npm made the main version readable. The hosted server runs `887917d`; 13 of 13 live
   checks pass. The remaining key-race fix is a per-user Durable Object.
+
+## 2026-11-13
+
+- The existing X method stays in use. The four proposed plays won 4 of 8 blind comparisons. The rule required two-thirds. The [candidate PR](https://github.com/forsvn-labs/conquistador/pull/123) records the result.
 
 ## 2026-11-11
 

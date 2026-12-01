@@ -219,7 +219,7 @@ checks the result. Host configuration and credentials retain their own owners.
 
 | Location | Contents |
 | --- | --- |
-| Google Drive, key `forsvn/conquistador` | Private planning, research, media originals, exports, and verification captures; resolve in the owner's private registry |
+| Google Drive, key `forsvn/conquistador` | Business records, research, brand originals, launch media, and review captures. Follow [BRAIN.md](BRAIN.md) to open the project’s `OPEN THIS.md`. |
 | `docs/progress-log.md` | Preserved legacy snapshot with original evidence dates and limits |
 
 New knowledge follows [BRAIN.md](BRAIN.md). Each item has one editable original.
