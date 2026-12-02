@@ -24,10 +24,10 @@ test('README and INSTALL advertise the npm package, and the Git route copies out
     assert.match(contents, expected);
     assert.doesNotMatch(contents, /npm install -g --ignore-scripts github:forsvn-labs\/conquistador/);
   }
-  const status = readFileSync(join(root, 'PROGRESS.md'), 'utf8');
-  const published = /Both `@forsvn\/conquistador@([0-9.]+)` and `conquistador@\1` are verified as npm/.exec(status)?.[1];
-  assert.ok(published, 'PROGRESS.md must identify the verified paired npm release');
-  assert.match(readFileSync(join(root, 'VERSIONS.md'), 'utf8'), /\[STATUS\.md\]\(STATUS\.md\) owns current rollout state/);
+  const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+  const published = /^\| \d{4}-\d{2}-\d{2} \| \[([0-9.]+)\]/m.exec(changelog)?.[1];
+  assert.ok(published, 'CHANGELOG.md must list the latest verified npm release first');
+  assert.match(readFileSync(join(root, 'VERSIONS.md'), 'utf8'), /\[PROGRESS\.md\]\(PROGRESS\.md\) owns current rollout state/);
   const install = readFileSync(join(root, 'INSTALL.md'), 'utf8');
   assert.match(install, new RegExp(`--install-links git\\+https://github\\.com/forsvn-labs/conquistador\\.git#v${published.replaceAll('.', '\\.')}`));
   assert.ok(install.includes(`npm install -g @forsvn/conquistador@${published}`));

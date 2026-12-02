@@ -196,7 +196,7 @@ matching `@forsvn/conquistador` release. Optional global installation uses
 All routes consume the same packaged methods. Local MCP can run directly from npm without
 registering skills or hooks. Remote clients require an HTTPS deployment and separate
 connection acceptance. [INSTALL.md](../INSTALL.md#standalone-mcp) owns setup instructions;
-[STATUS.md](../STATUS.md) owns current registry and deployment evidence.
+[PROGRESS.md](../PROGRESS.md) owns current registry and deployment evidence.
 
 ## Future standalone installer
 

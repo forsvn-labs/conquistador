@@ -285,7 +285,7 @@ are included only when they fit. Deferred resources do not become required reads
 caller context remains with the caller and receives an explicit status.
 
 Verification is local and deterministic. No model quality, native host activation, deployment,
-or production audience outcome is established. STATUS.md owns current check and release state.
+or production audience outcome is established. PROGRESS.md owns current check and release state.
 
 ### Candidate verification
 
@@ -344,7 +344,7 @@ PR #86 is merged at `ba4d0782b67a17d89dd58c57dbe8a28e9ea695c9`, tagged `v0.10.0`
 All twelve candidate checks and all seven merged-source CI jobs pass, including the full
 Node 24 installer suite. The GitHub release contains seven assets; downloaded archives match
 all five checksums. Six direct archive checks pass for identity, routing, context budget,
-and staged/npm skill entry points. STATUS.md owns the live npm rollout state.
+and staged/npm skill entry points. PROGRESS.md owns the live npm rollout state.
 
 Both npm packages are now verified as 0.10.0/latest, with provenance and exact tarball
 bytes matching the release. The [registry evidence](release-0.10.0-verification.json)

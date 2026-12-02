@@ -2,7 +2,7 @@
 
 Product, plugin, host, and portable-agent manifests share one product version.
 The CLI alias pins the same exact main-package version.
-[STATUS.md](STATUS.md) owns current rollout state; [CHANGELOG.md](CHANGELOG.md) records
+[PROGRESS.md](PROGRESS.md) owns current rollout state; [CHANGELOG.md](CHANGELOG.md) records
 shipped releases and verification. The first public alpha was `0.2.0`. Each public release
 is tagged `vX.Y.Z`. The release workflow publishes `@forsvn/conquistador` and its exact-version
 `conquistador` CLI alias (see CONTRIBUTING.md). Run `npx conquistador@latest` for the CLI;

@@ -43,7 +43,7 @@ installer. Features depend on the client; a shared format does not establish uni
 
 From 0.8.0, the short-name `conquistador` CLI package pins the exact matching
 `@forsvn/conquistador` release. App imports use the scoped package. Delivery and Worker
-rollout are tracked in [STATUS.md](https://github.com/forsvn-labs/conquistador/blob/main/STATUS.md).
+rollout are tracked in [PROGRESS.md](https://github.com/forsvn-labs/conquistador/blob/main/PROGRESS.md).
 
 ### Use inside your app
 
