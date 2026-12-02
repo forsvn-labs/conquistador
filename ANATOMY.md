@@ -7,11 +7,12 @@ local MCP, and a hosted Cloudflare Worker MCP all consume.
 
 - CLI and packages: Node 22.18+, ES modules. Two npm packages: `@forsvn/conquistador`
   (library and CLI) and `conquistador` (short alias that pins the exact matching version).
-- Self-hosted runtime: Node 24+, TypeScript 7, jose, Vitest. Authored in `runtime/src/`.
-- Hosted MCP: Cloudflare Worker `conquistador-mcp` on `mcp.forsvn.com`, with the
-  Cloudflare OAuth Provider and KV token storage. Config in `wrangler.toml`.
+- Self-hosted runtime: Node 24+, TypeScript 7, jose 6, Vitest 4. Authored in `runtime/src/`.
+- Hosted MCP: Cloudflare Worker `conquistador-mcp` on `mcp.forsvn.com`, Wrangler 4, Workers
+  OAuth Provider 1, KV token storage. Config in `wrangler.toml`.
 - Docs site: Mintlify in `docs-site/`, served at conquistador.app/docs.
-- Checks: Node test runner, Oxlint, Playwright, GitHub Actions. Lockfiles hold exact versions.
+- Checks: Node test runner, Oxlint 1, Playwright 1, GitHub Actions. Dev tools are pinned to
+  exact versions so release manifests and CI stay reproducible.
 
 ## Map
 
@@ -26,10 +27,21 @@ local MCP, and a hosted Cloudflare Worker MCP all consume.
 
 ## How it connects
 
-1. A host (agent, plugin, MCP client, or app) sends a task.
-2. `tools/brief.mjs` routes it to a command and admits only the needed method files.
-3. The host's model drafts with that method and the project's `PRODUCT.md` and `GROWTH.md`.
-4. `conquistador check` reviews the draft with rules, not a model. The human decides delivery.
+```mermaid
+flowchart LR
+  CLI["CLI / plugins<br>runtime/src/"] --> Brief
+  MCP["Local MCP<br>mcp/"] --> Brief
+  Worker["Hosted MCP<br>worker.mjs"] --> Brief
+  App["App API<br>api/"] --> Brief
+  Brief["Router<br>tools/brief.mjs"] --> Skills["Methods<br>skills/conquistador/"]
+  Skills --> Model["Host model drafts<br>with PRODUCT.md, GROWTH.md"]
+  Model --> Check["conquistador check<br>rules, no model"]
+  Check --> Human["Human decides delivery"]
+  Worker --- KV[("KV: OAuth state, hashed API keys")]
+```
+
+The router admits only the method files a task needs. The hosted Worker authenticates
+with OAuth or a named API key before it routes.
 
 ## Run
 
