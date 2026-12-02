@@ -80,7 +80,7 @@ Use `node tools/e2e/installation-packages.mjs` for real npm tarballs, the short-
 and the pinned external Skills CLI. Use `node tools/e2e/oauth.mjs` for the real Worker, OAuth provider, local KV, and MCP calls.
 The OAuth runner labels its local GitHub identity fixture; it does not prove real GitHub or
 Executor acceptance. Each runner writes a JSON report with source hashes outside Git.
-The landing repository owns browser checks and before/after captures. ANATOMY.md Sources locates evidence.
+The [landing repository](https://github.com/forsvn-labs/conquistador-landing) owns browser checks and before/after captures. The Drive project in ANATOMY.md Sources stores the evidence.
 
 ## Sources checked on 2026-10-17
 

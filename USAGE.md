@@ -17,9 +17,8 @@ Full guides: [usage guide](docs/USAGE.md), [command reference](docs/README-REFER
 ### Installer and manager
 
 `npx conquistador@latest` opens a TUI: agents, options, review, install, done. It
-supports 16 agents. Run `conquistador` again to update or remove one install.
-`conquistador update`, `conquistador doctor --fix`, and `conquistador remove` keep
-installs current. For scripts, use `--providers=... --scope=project -y`, `--dry-run`,
+supports 16 agents. Run it again to update or remove one install.
+`npx conquistador@latest update`, `doctor --fix`, and `remove` keep installs current. For scripts, use `--providers=... --scope=project -y`, `--dry-run`,
 or `--json`. Without a terminal and without `-y`, it prints the plan and exits with code 2.
 
 ### Four install routes
