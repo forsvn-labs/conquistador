@@ -341,7 +341,7 @@ For repeatable deployments, replace `@latest` with a verified release version.
 Remote apps need a public HTTPS MCP endpoint. They cannot run a local `npx` command.
 Use your own [HTTP deployment](#bots-and-remote-apps), or the hosted endpoint
 `https://mcp.forsvn.com/mcp` after verifying its version and authentication.
-[STATUS.md](STATUS.md) owns current hosted acceptance; npm publication does not update it.
+[PROGRESS.md](PROGRESS.md) owns current hosted acceptance; npm publication does not update it.
 
 In Executor, use **Connect a service** to import the MCP URL, then complete OAuth
 and connect the account. The current `tools.executor.apps.importCustom` MCP import
