@@ -21,6 +21,7 @@ growth doctrine on real tasks.
 - Human blind tests for distilled craft candidates. No craft change before verdicts. See [DISTILL](docs/DISTILL.md).
 - Routing-contract headroom (24 bytes below its 90% budget) before the next routing change.
 - Per-user Durable Object to close the hosted key-write and sign-in race.
+- After the next npm release: delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub folders.
 
 ## Backlog
 
