@@ -46,6 +46,8 @@ separate evidence and human authority requirements. Never label fixtures as live
 
 ## Run a blind judging session
 
+For RFC #136, follow the [requirements pilot procedure](../next/pilot/README.md). It compares two entries and uses its own tie rule.
+
 A craft rebuild ships only when the judge prefers the method draft in a blind pairwise comparison
 against a draft written without the method. These commands run that comparison. Drafts, keys, and
 verdicts are private: keep them in a private Drive folder. The commands refuse any output path

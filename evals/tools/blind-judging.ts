@@ -1,8 +1,8 @@
 // Blind pairwise judging commands. See "Run a blind judging session" in evals/README.md.
-//   generate --pack <dir> --commit <sha> [--arms bare,method] [--runner <cmd>] [--cases a,b] [--force] [--trust-runner] [--repo <dir>]
+//   generate --pack <dir> --commit <sha> [--arms bare,method] [--runner <cmd>] [--cases a,b] [--force] [--trust-runner] [--repo <dir>] [--requirements-pilot]
 //   prepare --pack <dir> --out <dir> --reviewer <name> [--extend <earlier session dir> ...] [--nonce <secret>] [--allow-residual]
 //   serve   --session <dir> [--verdicts <file>] [--port <n>] [--open]
-//   report  --pack <dir> --session <dir> [--session <extension dir> ...] [--verdicts <file> ...] [--min-decided 6] [--min-win-rate 2/3] [--sequential] [--json <file>]
+//   report  --pack <dir> --session <dir> [--session <extension dir> ...] [--verdicts <file> ...] [--min-decided 6] [--min-win-rate 2/3] [--sequential | --requirements-pilot] [--json <file>]
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -11,7 +11,7 @@ import { buildJudgingReport, formatJudgingReport, parsePassRule, prepareJudgingS
 import { startJudgingServer } from "../src/blind-judging-server.ts";
 import { generateDrafts } from "../src/judge-generate.ts";
 
-const FLAGS = new Set(["allow-residual", "open", "sequential", "force", "trust-runner"]);
+const FLAGS = new Set(["requirements-pilot", "allow-residual", "open", "sequential", "force", "trust-runner"]);
 /** Options an extended test repeats, one per session, oldest first. */
 const REPEATABLE = new Set(["session", "extend", "verdicts"]);
 const [command, ...rest] = process.argv.slice(2);
@@ -54,6 +54,7 @@ try {
       cases: list(options.cases),
       runner: options.runner,
       repoDir: options.repo,
+      requirementsPilot: options["requirements-pilot"] === "true",
       force: options.force === "true",
       trustRunner: options["trust-runner"] === "true",
     });
@@ -93,7 +94,7 @@ try {
     const report = buildJudgingReport({
       packDir: one("pack"),
       sessions: sessionDirs.map((sessionDir, index) => ({ sessionDir, verdicts: readVerdictsFile(resolve(verdictPaths[index] ?? join(sessionDir, "verdicts.json"))) })),
-      rule: parsePassRule({ minDecided: options["min-decided"], minWinRate: options["min-win-rate"], sequential: options.sequential === "true" }),
+      rule: parsePassRule({ requirementsPilot: options["requirements-pilot"] === "true", minDecided: options["min-decided"], minWinRate: options["min-win-rate"], sequential: options.sequential === "true" }),
     });
     process.stdout.write(formatJudgingReport(report));
     if (options.json) {

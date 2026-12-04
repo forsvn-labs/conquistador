@@ -95,6 +95,28 @@ function judge(packDir: string, sessionDir: string, winners: Record<string, "bar
 const allMethod = (count: number, practice = "copy", from = 1) =>
   Object.fromEntries(Array.from({ length: count }, (_, index) => [`${practice}-${index + from}`, "method" as const]));
 
+describe("requirements pilot report", () => {
+  it("requires eight human ballots per skill, passes parity including all ties, and fails a loss", () => {
+    const packDir = makePack(practiceCases("copy", 8));
+    const sessionDir = prepare(packDir);
+    const rule = parsePassRule({ requirementsPilot: true });
+    const report = (choices: ("method" | "bare" | "tie" | "skip")[]) => {
+      const verdicts = judge(packDir, sessionDir, Object.fromEntries(choices.map((choice, i) => [`copy-${i + 1}`, choice])));
+      return buildJudgingReport({ packDir, sessionDir, rule, verdicts }).practices[0]!.status;
+    };
+    expect(report(Array(8).fill("tie"))).toBe("pass");
+    expect(report(["method", "bare", ...Array(6).fill("tie")])).toBe("pass");
+    expect(report(["bare", ...Array(7).fill("tie")])).toBe("fail");
+    expect(report(Array(7).fill("method"))).toBe("incomplete");
+    const ties = judge(packDir, sessionDir, Object.fromEntries(practiceCases("copy", 8).map(({ id }) => [id, "tie"])));
+    const rejected = ties.map((entry) => ({ ...entry, verdict: "reject-both" as const }));
+    expect(buildJudgingReport({ packDir, sessionDir, rule, verdicts: rejected }).practices[0]!.status).toBe("fail");
+    const shortPack = makePack(practiceCases("diagnose", 7));
+    expect(() => buildJudgingReport({ packDir: shortPack, sessionDir: prepare(shortPack), rule, verdicts: [] })).toThrow(/eight/);
+    expect(() => parsePassRule({ requirementsPilot: true, minDecided: 1 })).toThrow();
+  });
+});
+
 describe("judging pack", () => {
   it("loads the synthetic sample pack", () => {
     const pack = loadJudgingPack(samplePack);
