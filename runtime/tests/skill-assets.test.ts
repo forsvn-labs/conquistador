@@ -5,6 +5,17 @@ import { describe, expect, it } from "vitest";
 import { loadSkillAssets, skillMethodContext } from "../src/skill-assets.ts";
 
 describe("installed method identity", () => {
+  it("serves every required file within the exact byte limit or rejects the request", () => {
+    for (const [name, task] of [["position", "Position this product"], ["copy", "Write a sales letter"]]) {
+      const assets = loadSkillAssets(name);
+      const full = skillMethodContext(assets, 24_000, { task });
+      const bytes = Buffer.byteLength(full);
+      expect(skillMethodContext(assets, bytes, { task })).toBe(full);
+      expect(() => skillMethodContext(assets, bytes - 1, { task })).toThrow(/budget/);
+      expect(() => skillMethodContext(assets, 4_000, { task })).toThrow(/budget/);
+    }
+  });
+
   it("changes when a nested method changes, bounds context, and rejects symlinks", () => {
     const root = mkdtempSync(resolve(tmpdir(), "skill-assets-review-"));
     try {

@@ -63,9 +63,10 @@ export function skillMethodContext(assets: SkillAssets, maximumBytes = 24_000, {
     // tools and receives only the files below, so the map would be a false instruction here.
     const content = file.content.replace(/<!-- playbooks:start[\s\S]*?<!-- playbooks:end -->\n*/g, "");
     const part = `<skill-method path=${JSON.stringify(path)}>\n${content}\n</skill-method>`;
-    const size = Buffer.byteLength(part);
+    const size = Buffer.byteLength(part) + (parts.length ? 2 : 0);
     if (bytes + size > maximumBytes) {
       if (path === entry) throw new Error("skill front door exceeds method context budget");
+      if (requirements?.includes(path)) throw new Error(`required skill resource exceeds method context budget: ${path}`);
       continue;
     }
     parts.push(part);

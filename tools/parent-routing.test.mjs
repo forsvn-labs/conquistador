@@ -69,13 +69,15 @@ test('natural purpose wording does not become an explicit command, and an opt-ou
 const root = fileURLToPath(new URL('../', import.meta.url));
 const skills = join(root, 'skills');
 const body = name => readFileSync(join(skills, name, 'SKILL.md'), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '').trim();
+const salesReferences = ['references/sales-argument.md', 'references/headline-formulas.md',
+  'references/examples/direct-response-examples.md', 'references/copy-review.md'];
 const referenceCases = [
   ['position', 'research-positioning for our product', ['references/growth-doctrine.md']],
   ['copy', 'use write-copy for our pricing page hero', []],
-  ['copy', '/conquistador copy Write a sales letter opening', [
-    'references/sales-argument.md', 'references/headline-formulas.md',
-    'references/examples/direct-response-examples.md', 'references/copy-review.md',
-  ]],
+  ['copy', '/conquistador copy Write a sales letter opening', salesReferences],
+  ['copy', 'Write a direct-response landing page that sells our subscription', salesReferences],
+  ['copy', 'Write a landing page to sell course tickets', salesReferences],
+  ['copy', 'Write a landing page for our free newsletter', []],
 ];
 
 test('legacy CLI and hosted tool briefs deliver the promoted body and expose every applicable reference', () => {

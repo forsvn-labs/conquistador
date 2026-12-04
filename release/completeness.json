@@ -5041,7 +5041,7 @@
     },
     {
       "path": "tools/method-policy.mjs",
-      "sha256": "81380dfb55bd2cbc1e3ddbd6929ca7c2d052d5fd8d77f33a8f67b2f09cb24845"
+      "sha256": "1db84751a7379d06030bf1c09454cb8c5446a70fd2ec6c0523c29d19952afa59"
     },
     {
       "path": "tools/routing-contract.mjs",

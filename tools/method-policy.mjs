@@ -8,9 +8,12 @@ const kept = new Set(['outreach', 'social', ...UNCHANGED_COMMANDS]);
 // and other copy with its entry alone. Legacy hosts read these same files inside the command.
 const SALES_FILES = ['references/sales-argument.md', 'references/headline-formulas.md',
   'references/examples/direct-response-examples.md', 'references/copy-review.md'];
+const salesDocument = /\bsales[ -]+(?:pages?|letters?)\b/i;
+const pageThatSells = /\b(?:landing|product|offer)[ -]+pages?\s+(?:(?:that|which)\s+sells?|(?:designed\s+)?to\s+sell|selling)\b/i;
+
 export function requirementsFiles(name, task = '') {
   if (name === 'position') return ['ENTRY.md', 'references/growth-doctrine.md'];
-  if (name === 'copy') return /\bsales[ -]+(?:pages?|letters?)\b/i.test(task) ? ['ENTRY.md', ...SALES_FILES] : ['ENTRY.md'];
+  if (name === 'copy') return (salesDocument.test(task) || pageThatSells.test(task)) ? ['ENTRY.md', ...SALES_FILES] : ['ENTRY.md'];
   return null;
 }
 

@@ -129,6 +129,20 @@ test('doctor verifies domain plugin discovery and standalone resource bytes with
   assert.equal(readFileSync(join(path, reference), 'utf8'), 'User edit');
 }));
 
+test('doctor checks standalone copy links in a restricted canonical library', () => temporary(path => {
+  rootBundle(path);
+  writeFileSync(join(path, 'domain-restriction.json'), JSON.stringify({
+    schemaVersion: 'conquistador.domain-restriction/v1', agentPackageSchemaVersion: 'conquistador.agent-package/v2',
+    id: 'domain:writing', allowed: { roles: [], skills: ['conquistador', 'critique', 'copy'], workflows: [], tools: [], knowledgeHandles: [] },
+  }));
+  const skill = 'skills/copy/SKILL.md';
+  const issuesForSkill = () => doctor(path, 1).issues.filter(issue => issue.endsWith(skill));
+  // This fixture retains the full parent library. Inspect the scoped skill's independent integrity result.
+  assert.deepEqual(issuesForSkill(), []);
+  writeFileSync(join(path, skill), 'Modified copy skill');
+  assert.deepEqual(issuesForSkill(), [`Required resource differs from the doctor release manifest: ${skill}`]);
+}));
+
 test('missing and nested-parent-only installations cannot pass', () => temporary(path => {
   assert.equal(doctor(path, 1).library.available, 0);
   assert.equal(existsSync(path), false);

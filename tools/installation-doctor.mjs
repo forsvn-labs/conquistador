@@ -110,7 +110,7 @@ function inspectLibrary(root, manifest, issues) {
   const { layout, internal, entry } = layouts[0];
   const restriction = loadRestriction(root);
   const selection = restriction ? { ...restriction.allowed } : null;
-  const selectedFiles = restriction ? regularFiles(join(distribution, 'skills'), 'conquistador').filter(path => shouldStageSkillPath(`skills/${path}`, selection)) : null;
+  const selectedFiles = restriction ? regularFiles(join(distribution, 'skills'), internal ? 'conquistador' : '').filter(path => shouldStageSkillPath(`skills/${path}`, selection)) : null;
   const resourcePath = path => `${layout}/${internal ? internalPath(path) : path}`;
   const originalBytes = (path, bytes) => {
     if (!internal || !path.endsWith('.md')) return bytes;
