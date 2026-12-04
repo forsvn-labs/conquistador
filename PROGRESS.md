@@ -5,6 +5,8 @@ growth doctrine on real tasks.
 
 ## Shipping
 
+- [Executor beta.79](hosts/executor/README.md#explicit-native-smoke) passed local native checks.
+  [Eve stays at 0.80.1](hosts/eve/runtime/README.md#eve-190-compatibility) pending an adapter and session migration.
 - Summit icon across the project image, docs favicon and logos, and Codex plugin icons:
   merged in [PR #128](https://github.com/forsvn-labs/conquistador/pull/128). Reaches plugin users with the next package release.
 - Freshness check: the weekly run fails because `image-engine-dialects.md` (verified 2026-06) is overdue.

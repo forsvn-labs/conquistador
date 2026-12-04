@@ -180,6 +180,31 @@ prepared app. These checks do not demonstrate
 live Executor connectivity, model quality, approval through a live session, or production
 recovery. Keep `.eve/`, `.output/`, dependencies, and private prepared apps out of Git.
 
+### Eve 1.9.0 compatibility
+
+Keep the 0.80.1 pin for this adapter. On Node 24.21.0, 0.80.1 passed all 21
+contract tests, built a prepared app, and passed the loopback HTTP smoke test.
+The same app failed type checking and the prepared build with 1.9.0, including
+with its supported AI SDK peer (`ai@7.0.172`).
+
+- The agent model and Executor connection use event maps. Eve 1.9.0 requires
+  resolver functions and stops the build when it loads the model.
+- The question tool export is no longer a factory. The sandbox rejects
+  `abortSignal` on `run` and `readFile`. The native reference test also needs
+  the new Just Bash binding.
+- Finish or end jobs on 0.80.1 before deployment. Eve cannot move sessions from
+  that version. The jobs client returns raw events, so check consumers against
+  stream format v27 as part of the migration. [Upstream upgrade guide](https://eve.dev/docs/guides/upgrade)
+
+To repeat the build check, use the prepare command above with a new directory.
+Run the following commands **only in that prepared app**.
+
+```sh
+bun add --exact --ignore-scripts eve@1.9.0 ai@7.0.172
+bun run check
+bun run build
+```
+
 ## Official API references
 
 These were checked against npm `eve@0.80.1` and its packaged documentation. Installed

@@ -15,6 +15,8 @@ import { executorV2Connection, createExecutorV2Api, executorV2SourceFiles, openE
 import { readiness, verify } from '../connect.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const hostPackage = JSON.parse(await readFile(join(root, 'hosts/executor/package.json'), 'utf8'));
+const expectedVersion = hostPackage.devDependencies.executor;
 const argv = process.argv.slice(2);
 if (argv.some((word, index) => !['--out', '--public-github'].includes(word) && argv[index - 1] !== '--out') ||
     argv.filter(word => word === '--out').length > 1 || argv.filter(word => word === '--public-github').length > 1 ||
@@ -86,7 +88,7 @@ try {
   });
   await record('setup recognizes the actual native CLI version and uses v2 instructions', async () => {
     const inspect = await inspectExecutor({ env: { ...env, PATH: [dirname(binary), env.PATH].join(delimiter) } });
-    check(inspect.version === '2.0.0-beta.25' && inspect.generation === 2, 'V2_NATIVE_VERSION_UNRECOGNIZED');
+    check(inspect.version === expectedVersion && inspect.generation === 2, 'V2_NATIVE_VERSION_UNRECOGNIZED');
     check(JSON.stringify(setupGuide(inspect).startLocal) === '["executor serve"]', 'V2_SETUP_USED_REMOVED_COMMAND');
     return { version: inspect.version };
   });
@@ -327,7 +329,7 @@ const sourceHashes = Object.fromEntries(await Promise.all(['tools/e2e/executor-v
   'hosts/executor/bun.lock', 'hosts/executor/client.mjs', 'tools/executor-v2.mjs', 'tools/executor-source.mjs',
   'tools/connect.mjs', 'tools/onboard.mjs'].map(async path => [path, createHash('sha256').update(await readFile(join(root, path))).digest('hex')])));
 const report = { schema: 'conquistador.executor-v2-acceptance/v1', checkedAt: new Date().toISOString(),
-  nativeRuntime: '2.0.0-beta.25', evidence: 'real-isolated-native-runtime', sourceHashes,
+  nativeRuntime: expectedVersion, evidence: 'real-isolated-native-runtime', sourceHashes,
   total: results.filter(result => result.pass !== null).length, passed: results.filter(result => result.pass === true).length,
   notRun: results.filter(result => result.pass === null).length, failed: results.filter(result => result.pass === false).length, results };
 await mkdir(out, { recursive: true });

@@ -14,11 +14,12 @@ npm run check
 npm test
 ```
 
-The reviewed pins are MCP SDK `1.32.1` and Executor `2.0.0-beta.25` (2026-10-19).
+The reviewed pins are MCP SDK `1.32.1` and Executor `2.0.0-beta.79` (2026-12-04).
 The release watcher checks Executor's `beta` tag separately from stable v1.
 `bun.lock` records the resolved packages. The Executor CLI is a development
 dependency for explicit operator use and version monitoring. The ordinary client never
-starts it. The explicit native smoke command below starts one temporary process. Root build and tests do not import this optional package.
+starts it. The beta.79 launcher downloads the native binary on first use and verifies its digest.
+The native smoke command below uses a temporary home for the launcher and service. Root build and tests do not import this optional package.
 
 ## Executor v2
 
