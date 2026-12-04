@@ -1,0 +1,78 @@
+{
+  "verifiedAt": "2026-12-04T11:58:36+00:00",
+  "sourceCommit": "e2d143835ffaaeababceef9bddeba898fd39947f",
+  "release": "https://github.com/forsvn-labs/conquistador/releases/tag/v0.14.0",
+  "publicationRun": "https://github.com/forsvn-labs/conquistador/actions/runs/47328435563",
+  "publicationRetry": "Retried the CLI job after npm exposed the signed main package in the registry.",
+  "releaseAssets": {
+    "count": 7,
+    "allGitHubAssetDigestsMatched": true,
+    "verifiedArchiveChecksums": {
+      "conquistador-0.14.0.zip": "7389374e4e10f7015adb108923210c40fdb587ebc18fed7338a19264aad93f24",
+      "forsvn-conquistador-0.14.0.tgz": "348aa14d2c0f724f8d7d77e15c456e08f766d64a9062883c8ad71d381408da8f",
+      "conquistador-0.14.0.tgz": "baaa49cf4cf48cb38616d7e6c81315aadde23b77784a7759e873f1919b7f1663",
+      "conquistador-skill-0.14.0.zip": "c8631c510f7bf0fac1c29498c1bd8aa0d2e40e8e0ff6b98cb16e535e97acb4e7",
+      "conquistador-plugin-0.14.0.zip": "84d400a5c93fa6fe2ccec1a3a1e4bfba4e17261216500714d0ad6597183aaf66"
+    }
+  },
+  "packages": [
+    {
+      "name": "@forsvn/conquistador",
+      "version": "0.14.0",
+      "latest": "0.14.0",
+      "sha256": "348aa14d2c0f724f8d7d77e15c456e08f766d64a9062883c8ad71d381408da8f",
+      "integrity": "sha512-L7ybRdPgFI3JDHYmEbJV3oPDRw8SoPYsDOkhyK0YE1J2KwhTOnvRwJV026HxdLzJ0D8OtwGCoHToaPrEor1w7Q==",
+      "integrityMatchesReleaseAsset": true,
+      "provenancePredicate": "https://slsa.dev/provenance/v1",
+      "provenanceNamesSourceCommit": true,
+      "exactAliasPin": null
+    },
+    {
+      "name": "conquistador",
+      "version": "0.14.0",
+      "latest": "0.14.0",
+      "sha256": "baaa49cf4cf48cb38616d7e6c81315aadde23b77784a7759e873f1919b7f1663",
+      "integrity": "sha512-EbC1W9tVTAhtPFLCxzKtnwWBPSkpGwlfLl1SC9Ljw6oW4tSNmVloDjAO5zIDCDPHsYM2iLq6d7lvX2B96fgq1g==",
+      "integrityMatchesReleaseAsset": true,
+      "provenancePredicate": "https://slsa.dev/provenance/v1",
+      "provenanceNamesSourceCommit": true,
+      "exactAliasPin": "0.14.0"
+    }
+  ],
+  "installedSmoke": {
+    "source": "Fresh Bun install of conquistador@0.14.0 from the public npm registry",
+    "checks": [
+      "public CLI version",
+      "standalone copy installation matches the release",
+      "standalone position installation matches the release",
+      "published CLI briefs for copy, position and diagnose"
+    ]
+  },
+  "hostedMcp": {
+    "endpoint": "https://mcp.forsvn.com/mcp",
+    "workerVersionId": "c2a53d34-f70a-4113-b1b2-228e73929dc9",
+    "checks": [
+      "Hosted version 0.14.0",
+      "PASS /conquistador copy hero for our toolkit",
+      "PASS use write-copy for our pricing page hero",
+      "PASS write a sales letter for our toolkit",
+      "PASS /conquistador position our analytics tool",
+      "PASS research-positioning for my saas",
+      "PASS /conquistador diagnose why trials stopped converting",
+      "PASS sales landing page offers all four references",
+      "PASS hosted skill bytes copy",
+      "PASS hosted skill bytes position"
+    ]
+  },
+  "candidateChecks": {
+    "sourcePullRequest": "https://github.com/forsvn-labs/conquistador/pull/144",
+    "head": "80cd9460037b61351ca335ced6c0f4d8f348faa1",
+    "localTestsPassed": 1338,
+    "localTestsSkipped": 1,
+    "skippedReason": "Private craft corpus unavailable",
+    "installedParentRoutingCases": 256,
+    "stdioMcpRoutingCases": 256,
+    "routingCommand": "node tools/e2e/parent-routing.mjs"
+  },
+  "skillComparison": "docs/RFC-REQUIREMENTS-SKILLS.md#release-comparison"
+}
