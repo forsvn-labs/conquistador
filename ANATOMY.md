@@ -54,7 +54,8 @@ with OAuth or a named API key before it routes.
 
 ## Sources
 
-- Google Drive, project key `forsvn/conquistador`: business records, research, brand originals, launch media, review captures. Open `OPEN THIS.md` first. Access: Hung's private Drive registry.
+- Doop canvas [Conquistador](https://doop.design/c/YvyR4I2Ae-) (Executor `executor-forsvn`, app `doop-design`): every design, logo and palette version. Rules: [DESIGN.md](DESIGN.md), [TASTE.md](TASTE.md) and the landing records they link.
+- Google Drive, project key `forsvn/conquistador`: business records, research, launch media, review captures. Open `OPEN THIS.md` first. Access: Hung's private Drive registry.
 - GitHub [forsvn-labs/conquistador](https://github.com/forsvn-labs/conquistador): code, releases, PRs.
 - npm: `@forsvn/conquistador` and `conquistador`.
 - Cloudflare account that owns the `conquistador-mcp` Worker and its KV namespaces.
