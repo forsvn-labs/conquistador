@@ -24,11 +24,12 @@ import { createBrief } from './brief.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const shipping = join(root, 'skills');
 const candidates = join(root, 'next/skills');
-const CANDIDATES = ['campaign', 'channels', 'diagnose', 'funnel', 'pricing'];
+const CANDIDATES = ['channels', 'funnel'];
+const PROMOTED = ['campaign', 'copy', 'diagnose', 'position', 'pricing'];
 const folderFor = name => join(CANDIDATES.includes(name) ? candidates : shipping, name);
 const workflows = join(root, 'next/workflows');
 const parent = join(root, 'skills/conquistador');
-const PILOT = ['copy', 'position', ...CANDIDATES];
+const PILOT = [...PROMOTED, ...CANDIDATES];
 const SECTIONS = ['Purpose', 'Inputs', 'Evidence', 'Deliverable', 'Acceptance checks', 'Approvals', 'Recommended tools'];
 const BODY_BUDGET = 3500;
 const read = path => readFileSync(path, 'utf8');
@@ -43,8 +44,8 @@ const links = text => [...text.replace(/```[\s\S]*?```/g, '').matchAll(/\]\(([^)
   .filter(target => !/^(?:[a-z]+:|#)/i.test(target)).map(target => target.split('#')[0]);
 const bodyOf = name => split(read(join(folderFor(name), 'SKILL.md'))).body;
 
-test('only the two winning pilots are discoverable in the shipped skills directory', () => {
-  assert.deepEqual(readdirSync(shipping).sort(), ['conquistador', 'copy', 'position']);
+test('only skills that won their blind comparison are discoverable in the shipped skills directory', () => {
+  assert.deepEqual(readdirSync(shipping).sort(), ['conquistador', ...PROMOTED].sort());
   assert.deepEqual(readdirSync(candidates).sort(), CANDIDATES);
 });
 

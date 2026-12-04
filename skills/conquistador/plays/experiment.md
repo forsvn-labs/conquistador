@@ -12,13 +12,13 @@ legacy: measured-initiative-loop
 
 Use for a campaign or growth initiative that must learn across bounded cycles.
 
-Do the work in your own judgment from the user's facts. Load no other file. Then run only the facts
-check: remove claims the facts do not support, keep fair inferences, and add nothing (no hedges, no
+Do the work in your own judgment from the user's facts. Use the linked requirements at their steps. For the facts
+check, remove claims the facts do not support, keep fair inferences, and add nothing (no hedges, no
 source text, no disclaimers). Return only what the user asked for, as one finished piece of work.
 
 Steps, in order. Skip a step whose condition is false. Each step starts from its own entry.
 
-1. `campaign`.
+1. [`campaign`](../commands/campaign/ENTRY.md).
 2. `outreach`.
 3. `measure`.
 

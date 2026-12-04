@@ -9,6 +9,8 @@ import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { capabilityCatalog, canonicalText, commandNames, internalPath, methodLibrary, regularFiles, skillDiscovery, subsetLinks } from './method-library.mjs';
 import { validatePluginContracts } from './plugin-contracts.mjs';
+// Requirements skills that won a blind comparison and ship as standalone skills.
+const STANDALONE = ['campaign', 'copy', 'diagnose', 'position', 'pricing'];
 import { shouldStageSkillPath, resolveDomainSelection } from './domain-package.mjs';
 import { loadOperatorProfile } from '../hosts/coding-agent/operator.mjs';
 
@@ -98,11 +100,8 @@ test('plugins expose both standalone skills and operators expose only the parent
     invoke(project, 'setup', 'install', '--target', target, '--path', path);
     const plugin = target.includes('plugin');
     const paths = skillDiscovery(path).entries.map(entry => entry.path);
-    assert.deepEqual(paths, plugin ? ['skills/conquistador/SKILL.md', 'skills/copy/SKILL.md', 'skills/position/SKILL.md'] : ['SKILL.md']);
-    if (plugin) {
-      assertStandaloneFiles(path, 'copy');
-      assertStandaloneFiles(path, 'position');
-    }
+    assert.deepEqual(paths, plugin ? ['conquistador', ...STANDALONE].sort().map(name => `skills/${name}/SKILL.md`) : ['SKILL.md']);
+    if (plugin) for (const name of STANDALONE) assertStandaloneFiles(path, name);
     const [library] = methodLibrary(path);
     checkFullParity(join(path, library.layout));
     assert.equal(loadOperatorProfile(path).activation, 'manual');
@@ -139,7 +138,10 @@ test('domain copies have one parent, a filtered catalog, preserved allowed metho
   for (const target of ['codex', 'claude-plugin', 'operator']) {
     const path = join(project, 'owned');
     invoke(project, 'setup', 'install', '--target', target, '--path', path, '--domain', file);
-    assert.equal(skillDiscovery(path).count, 1);
+    // One parent. A plugin also exposes the standalone skills that the domain's roles allow.
+    const exposed = target === 'claude-plugin' ? STANDALONE.filter(name => selection.skills.includes(name)) : [];
+    assert.deepEqual(skillDiscovery(path).entries.map(entry => entry.name), target === 'claude-plugin' ? ['conquistador', ...exposed].sort() : [skillDiscovery(path).entries[0].name]);
+    assert.equal(skillDiscovery(path).count, 1 + exposed.length);
     const library = join(path, methodLibrary(path)[0].layout);
     assert.deepEqual(regularFiles(library).sort(), [...selected.map(internalPath), 'conquistador/catalog.md'].sort());
     assert.equal(existsSync(join(library, 'copy')), false);
@@ -205,7 +207,7 @@ test('explicit installs of copy and position preserve the standalone files and r
   const setup = (...args) => spawnSync(process.execPath, [cli, 'setup', ...args, '--path', path], { cwd: project, encoding: 'utf8' });
   assert.notEqual(setup('install', '--target', 'skill:conquistador').status, 0);
   assert.equal(existsSync(path), false);
-  for (const name of ['copy', 'position']) {
+  for (const name of ['campaign', 'copy', 'diagnose', 'position', 'pricing']) {
     for (const action of ['install', 'update']) {
       const args = action === 'install' ? ['--target', `skill:${name}`] : [];
       invoke(project, 'setup', action, ...args, '--path', path);

@@ -24,7 +24,7 @@ source text, no disclaimers). Return only what the user asked for, as one finish
 Steps, in order. Skip a step whose condition is false. Each step starts from its own entry.
 
 1. [`position`](../commands/position/ENTRY.md), when no accepted positioning in PRODUCT.md or GROWTH.md.
-2. `campaign`.
+2. [`campaign`](../commands/campaign/ENTRY.md).
 3. `social`.
 4. [`copy`](../commands/copy/ENTRY.md).
 5. `creative`, when the launch needs gallery or media assets.
