@@ -32,11 +32,11 @@ Errors say what failed and the next step, with no stack trace by default (brand 
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
-| 2026-12-04 | Designs live in Doop; brand rules live in conquistador-landing; `conquistador-design` retires | One design home | Hung, design home rule |
+| 2026-12-04 | Designs live in Doop; brand rules, tokens and icon builds live in conquistador-landing; the design repository retires | One design home | Hung, design home rule |
 
 ## Open questions for Hung
 
 1. Docs colours: the Mintlify theme uses retired v1 tangerine. Move to the current brand?
 2. CLI palette: adopt the candidate ANSI palette, or keep terminal defaults?
-3. `assets/README.md` tells readers to refresh icons from the archived `conquistador-design`. Where should icon
-   builds live after that repo is deleted?
+3. Answered 2026-12-04: icon builds live in conquistador-landing (`scripts/build-icons.ts`); `assets/README.md`
+   points there.
