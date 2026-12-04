@@ -5,11 +5,8 @@ growth doctrine on real tasks.
 
 ## Shipping
 
-- Release the winning `copy` and `position` skills. Keep the current `diagnose`. [Release comparison](docs/RFC-REQUIREMENTS-SKILLS.md#release-comparison)
 - [Executor beta.79](hosts/executor/README.md#explicit-native-smoke) passed local native checks.
   [Eve stays at 0.80.1](hosts/eve/runtime/README.md#eve-190-compatibility) pending an adapter and session migration.
-- Summit icon across the project image, docs favicon and logos, and Codex plugin icons:
-  merged in [PR #128](https://github.com/forsvn-labs/conquistador/pull/128). Reaches plugin users with the next package release.
 
 ## Next
 
@@ -33,8 +30,8 @@ growth doctrine on real tasks.
 
 ## Shipped
 
+- 2026-12-04 — 0.14.0 ships standalone copy and positioning skills, both hosted methods and the Summit plugin icon. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.14.0)
 - 2026-12-04: Design home moved to the Doop canvas [Conquistador](https://doop.design/c/YvyR4I2Ae-); DESIGN.md and TASTE.md point to the landing brand rules.
-- 2026-11-19: Hosted MCP at `mcp.forsvn.com` runs the 0.13.0 methods with named keys. [Evidence](docs/hosted-0.13.0-verification.json)
 - 2026-11-19: 0.13.1: named API keys, one per agent, CI job, or app. [PR #125](https://github.com/forsvn-labs/conquistador/pull/125)
 - 2026-11-13: Kept the X method; four candidate plays won 4 of 8 blind comparisons, short of two-thirds. [PR #123](https://github.com/forsvn-labs/conquistador/pull/123)
 - 2026-11-11: Freshness check for dated facts and plays, with a weekly workflow. [PR #121](https://github.com/forsvn-labs/conquistador/pull/121)
