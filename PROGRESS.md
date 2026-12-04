@@ -36,6 +36,7 @@ growth doctrine on real tasks.
 
 ## Shipped
 
+- 2026-12-04: Design home moved to the Doop canvas [Conquistador](https://doop.design/c/YvyR4I2Ae-); DESIGN.md and TASTE.md point to the landing brand rules.
 - 2026-11-19: Hosted MCP at `mcp.forsvn.com` runs the 0.13.0 methods with named keys. [Evidence](docs/hosted-0.13.0-verification.json)
 - 2026-11-19: 0.13.1: named API keys, one per agent, CI job, or app. [PR #125](https://github.com/forsvn-labs/conquistador/pull/125)
 - 2026-11-13: Kept the X method; four candidate plays won 4 of 8 blind comparisons, short of two-thirds. [PR #123](https://github.com/forsvn-labs/conquistador/pull/123)
