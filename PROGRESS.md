@@ -41,4 +41,3 @@ growth doctrine on real tasks.
 - 2026-11-06: 0.12.2: visual-first docs with screenshots, recordings, and diagrams. [PR #117](https://github.com/forsvn-labs/conquistador/pull/117)
 - 2026-10-29: 0.12.0: distillation, broader routing, channel facts, and checker rules. [PR #112](https://github.com/forsvn-labs/conquistador/pull/112)
 - 2026-10-27: 0.11.0: thin guidance across package surfaces. [PR #110](https://github.com/forsvn-labs/conquistador/pull/110)
-- 2026-10-23: 0.10.2: four-step installer. [PR #92](https://github.com/forsvn-labs/conquistador/pull/92)
