@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -114,6 +114,33 @@ const draft = (pack: string, id: string, arm: string) => readFileSync(join(pack,
 const sidecar = (pack: string, id: string) => JSON.parse(readFileSync(join(pack, ".generation", id, "generation.json"), "utf8"));
 
 describe("judge:generate", () => {
+  it("loads the pinned thin entry and pilot skill separately, with the matching references", async () => {
+    const packDir = makePack([{ id: "segment", practice: "position" }, { id: "letter" }, { id: "button" }]);
+    writeFileSync(join(packDir, "letter", "case.json"), JSON.stringify({ practice: "copy", mode: "sales" }));
+    const repoDir = temp("requirements-pilot-");
+    git(repoDir, "init", "-q");
+    for (const path of ["next/skills", "skills/conquistador/commands/copy", "skills/conquistador/commands/position", "skills/conquistador/references/growth-doctrine.md"]) {
+      cpSync(resolve(root, "..", path), join(repoDir, path), { recursive: true });
+    }
+    git(repoDir, "add", ".");
+    git(repoDir, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "Pinned entries");
+    const commit = git(repoDir, "rev-parse", "HEAD");
+    writeFileSync(join(repoDir, "next/skills/position/SKILL.md"), "Uncommitted candidate");
+    const log = runnerLog();
+    await generate({ packDir, repoDir, commit, requirementsPilot: true, runner: fake(log.path) });
+    for (const [id, practice] of [["button", "copy"], ["letter", "copy"], ["segment", "position"]] as const) {
+      const record = sidecar(packDir, id);
+      expect(record.bare.briefFiles).toEqual([`skills/conquistador/commands/${practice}/ENTRY.md`]);
+      expect(record.method.briefFiles).toEqual([`next/skills/${practice}/SKILL.md`]);
+      for (const arm of [record.bare, record.method]) {
+        expect(arm.references.length).toBe(id === "button" ? 0 : id === "segment" ? 1 : arm === record.bare ? 5 : 4);
+        const prompt = log.read().find(({ prompt }) => prompt.includes(`hero section for ${id}`) && prompt.includes(git(repoDir, "show", `${commit}:${arm.briefFiles[0]}`)));
+        expect(prompt).toBeDefined();
+        for (const file of arm.references) expect(prompt!.prompt).toContain(git(repoDir, "show", `${commit}:${file}`));
+      }
+    }
+  });
+
   it("writes both arms for every case, keeps the pack loadable, and records a sidecar outside the case folder", async () => {
     const log = runnerLog();
     const pack = makePack([{ id: "hero-1" }, { id: "hero-2" }]);

@@ -419,13 +419,19 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
  */
 export type SequentialRule = { kind: "sequential"; first: { decided: 6; pass: 5; fail: 2; add: 4 }; final: { decided: 10; pass: 8 } };
 export const SEQUENTIAL_RULE: SequentialRule = { kind: "sequential", first: { decided: 6, pass: 5, fail: 2, add: 4 }, final: { decided: 10, pass: 8 } };
-export type ReportRule = PassRule | SequentialRule;
+type PilotRule = { kind: "requirements-pilot" };
+export type ReportRule = PassRule | SequentialRule | PilotRule;
+const isPilot = (rule: ReportRule): rule is PilotRule => "kind" in rule && rule.kind === "requirements-pilot";
 const isSequential = (rule: ReportRule): rule is SequentialRule => "kind" in rule && rule.kind === "sequential";
 
 /** Default rule: at least 6 decided pairs, and the candidate arm wins at least 2/3 of them. */
-export function parsePassRule(input: { minDecided?: string | number; minWinRate?: string | number; sequential?: false }): PassRule;
-export function parsePassRule(input: { minDecided?: string | number; minWinRate?: string | number; sequential?: boolean }): ReportRule;
-export function parsePassRule(input: { minDecided?: string | number; minWinRate?: string | number; sequential?: boolean }): ReportRule {
+export function parsePassRule(input: { minDecided?: string | number; minWinRate?: string | number; sequential?: false; requirementsPilot?: false }): PassRule;
+export function parsePassRule(input: { minDecided?: string | number; minWinRate?: string | number; sequential?: boolean; requirementsPilot?: boolean }): ReportRule;
+export function parsePassRule(input: { minDecided?: string | number; minWinRate?: string | number; sequential?: boolean; requirementsPilot?: boolean }): ReportRule {
+  if (input.requirementsPilot) {
+    invariant(!input.sequential && input.minDecided === undefined && input.minWinRate === undefined, "the requirements pilot has a fixed rule; omit other thresholds");
+    return { kind: "requirements-pilot" };
+  }
   if (input.sequential) {
     invariant(input.minDecided === undefined && input.minWinRate === undefined, "the sequential rule has fixed thresholds; do not combine it with --min-decided or --min-win-rate");
     return SEQUENTIAL_RULE;
@@ -587,6 +593,9 @@ export function buildJudgingReport(input: {
     const decided = result.candidateWins + result.baselineWins;
     let status: PracticeResult["status"];
     let reason: string;
+    if (isPilot(rule)) {
+      invariant(["position", "copy", "diagnose"].includes(practice) && result.pairs === 8, "the requirements pilot needs eight pairs for each pilot skill");
+    }
     if (result.judged < result.pairs) {
       status = "incomplete";
       reason = `${result.pairs - result.judged} of ${result.pairs} pairs not judged`;
@@ -598,6 +607,10 @@ export function buildJudgingReport(input: {
       const decision = sequentialDecision(result.candidateWins, decided, rule);
       practices.push({ ...result, decided, status: decision.status, reason: `${pack.arms.candidate} ${decision.reason}`, nextStep: decision.nextStep, ...(decision.addPairs ? { addPairs: decision.addPairs } : {}) });
       continue;
+    } else if (isPilot(rule)) {
+      const passes = result.candidateWins >= result.baselineWins && result.rejectBoth < result.pairs;
+      status = passes ? "pass" : "fail";
+      reason = result.rejectBoth === result.pairs ? "both drafts rejected in every pair" : `${result.candidateWins} candidate wins, ${result.baselineWins} baseline wins, ${result.ties} ties`;
     } else if (decided < rule.minDecided) {
       status = "fail";
       reason = `${decided} decided pairs; the rule needs at least ${rule.minDecided}`;
@@ -634,6 +647,7 @@ export function formatJudgingReport(report: JudgingReport): string {
     `Blind pairwise report · session ${report.sessionId} · judge ${report.reviewer}`,
     isSequential(rule)
       ? `Rule (sequential): at ${rule.first.decided} decided pairs, PASS at ${rule.first.pass} or more ${candidate} wins, FAIL at ${rule.first.fail} or fewer, otherwise add ${rule.first.add} pairs (EXTEND). At ${rule.final.decided} decided pairs, PASS at ${rule.final.pass} or more, otherwise FAIL.`
+      : isPilot(rule) ? "Rule (requirements pilot): eight judgments per skill. A tied or winning candidate passes. Rejecting both drafts in every pair fails."
       : `Rule: at least ${rule.minDecided} decided pairs, and ${candidate} wins at least ${rule.minWinRate.numerator}/${rule.minWinRate.denominator} of decided pairs.`,
     `Decided means ${candidate} or ${baseline} won. Ties and reject-both are neither wins nor decided.`,
     "",

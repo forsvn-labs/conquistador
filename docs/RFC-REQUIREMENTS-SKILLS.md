@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| Status | Draft. Hung reviews before more commands convert. |
+| Status | Design approved by Hung. Human pilot verdicts are pending. |
 | Date | 2026-12-04 |
-| Replaces | The October 2026 layout in [MIGRATION](../MIGRATION.md): one parent skill, 41 command folders, 21 plays. |
+| Starting point | The October 2026 layout in [MIGRATION](../MIGRATION.md): one parent skill, 41 command folders, 21 plays. |
 | Pilot | `position`, `copy`, `diagnose` skills and the `launch` workflow. See [Pilot](#pilot). |
 
 ## Summary
@@ -35,7 +35,7 @@ legacy route, so `/conquistador copy` and `write-copy` still work.
    other file." That entry is 600 bytes. It has no deliverable spec and no acceptance checks.
    Requirements skills fill that gap without bringing the procedure back.
 
-## What does not change
+## Rules for all skills
 
 - The growth doctrine: the funnel comes first. Every strategy, plan, or diagnosis names its
   funnel stage and metric. Never invent a rate, a benchmark, a quote, or a customer. A
@@ -46,13 +46,14 @@ legacy route, so `/conquistador copy` and `write-copy` still work.
   `social` with its channel notes (X, LinkedIn, Reddit, Hacker News, Product Hunt, Facebook,
   Instagram, email newsletter), and the copy sales-page and sales-letter method.
 - The checker (`conquistador check`, `conquistador_check`), the hooks, and the CLI.
-- The distill rules in [DISTILL](DISTILL.md): own words, no source names, and no new craft in a
-  default method before a human blind test prefers it.
+- New craft still follows [DISTILL](DISTILL.md). The tie rule below applies to a requirements
+  rewrite of an existing method. It does not approve new craft.
 
-## Proposed skills
+## Skill families
 
-25 standalone skills plus the parent. Names are one short word. Merged commands become a
-mode of the new skill, not a separate skill.
+Conquistador owns the 22 growth families below. The parent handles setup, menus, hooks,
+workflows and legacy routes. Three engineering families belong in a separate package.
+The parent is outside the count of 25 families.
 
 | Skill | One line | Old commands |
 |---|---|---|
@@ -78,16 +79,19 @@ mode of the new skill, not a separate skill.
 | `audit` | Review a finished package or rendered asset with fresh eyes and rank the fixes. | `audit`, `critique` |
 | `factcheck` | Check the sources behind a claim for authority, freshness, and conflicts. | `factcheck` (unchanged utility) |
 | `measure` | Plan measurement, or read real results into a keep, change, or stop decision. | `measure`, `results` (modes `ads`, `outreach`, `video`) |
+
+### Engineering package
+
+| Skill | One line | Old commands |
+|---|---|---|
 | `flow` | Map a product flow, then turn it into an implementation-ready UI brief. | `flow`, `ui` |
 | `build` | Design the architecture and build a requested web or iOS app. | `architect`, `build` (modes `web`, `ios`) |
 | `docs` | Write reader-first guides and technical references from verified sources. | `docs` |
-| `conquistador` | Parent: setup, menu, workflows, hooks, and every legacy route. | `init`, `connect`, `doctor`, `pin`, `check`, `review`, `feedback` |
+Until a compatible engineering package is available, the parent continues to serve the
+existing engineering methods. At cutover, verify both the short and legacy routes with and
+without that package installed. Workflows such as `spec` can call `flow` through the parent.
 
-`build`, `flow`, and `docs` are
-engineering work. They stay because users run them today, but they are the first candidates to
-move to a separate package if the skill list grows too long.
-
-## Proposed workflows
+## Parent workflows
 
 Workflows replace plays. A workflow is one file in the parent:
 `skills/conquistador/workflows/<name>.md`. Users type `/conquistador <name>`, the same as a play
@@ -251,11 +255,14 @@ Rules for authors:
 
 ## Distribution
 
+The target Conquistador distribution contains the parent and up to 22 growth skills.
+The engineering package exposes its own three skills.
+
 | Surface | Today | After |
 |---|---|---|
-| Claude Code plugin | Discovers `skills/conquistador/`. Users type `/conquistador <cmd>`. | Discovers every `skills/<name>/`. Users type `/conquistador:copy`, describe the task, or keep typing `/conquistador copy`. |
-| Codex plugin | `"skills": "./skills/"` registers the parent. | The same field registers every skill. Users type `$copy` or describe the task. |
-| Cursor, Copilot, Gemini, Grok plugins | Parent skill only. | Every skill folder. Same layout; no manifest change beyond the file list. |
+| Claude Code plugin | Discovers `skills/conquistador/`. Users type `/conquistador <cmd>`. | Discovers each growth skill in the package. Users type `/conquistador:copy`, describe the task, or keep typing `/conquistador copy`. |
+| Codex plugin | `"skills": "./skills/"` registers the parent. | The same field registers each growth skill in the package. Users type `$copy` or describe the task. |
+| Cursor, Copilot, Gemini, Grok plugins | Parent skill only. | Each growth skill folder. Same layout, no manifest change beyond the file list. |
 | Skill copies (`install skill:<name>`, `pin`) | Builds `SKILL.md` from `COMMAND.md` metadata plus `ENTRY.md`. `pin` writes a shortcut that calls the parent. | Copies `skills/<name>/` as is. `pin` is no longer needed for converted skills; it stays for workflows and unconverted commands. |
 | Hosted MCP `conquistador_brief` | Routes through the contract and inlines the entry. | Routes the same way. For a converted skill it inlines that skill's `SKILL.md`. Old IDs resolve through the alias table. No new tool. |
 | Local MCP, app API | Same engine as the hosted brief. | Same change, same release. |
@@ -293,7 +300,7 @@ Delete these at cutover, per skill, after its blind test passes. Keep them in Gi
 
 Keep:
 
-- Blind-test winners, word for word (see [What does not change](#what-does-not-change)).
+- Blind-test winners, word for word (see [Rules for all skills](#rules-for-all-skills)).
 - Dated platform facts with a review date (field limits, crawler names, ad specs). The weekly
   freshness check still reads them.
 - Worked examples that show the bar, when the skill is creative.
@@ -301,19 +308,20 @@ Keep:
 
 ## Pilot
 
-Branch `rfc/requirements-skills`. The pilot is additive: nothing old is removed or rerouted.
-It lives in `next/`, outside the npm package and the plugin payload, so nothing ships to users
-before this RFC is accepted. The plugin installer stages only `skills/conquistador`, and a test
-requires exactly one discoverable skill in the plugin. Changing that is rollout step 3.
-To try a pilot skill, copy its folder into a host's skill folder (for example
-`cp -R next/skills/copy ~/.claude/skills/copy`).
+The three candidate skills and one workflow live in `next/`. npm, host plugins and MCP
+continue to serve the existing methods. The RFC and evaluation tools can merge before
+Hung votes. A skill can reach a shipping surface only after its own human verdicts pass.
+
+Use the [blind pilot procedure](../next/pilot/README.md) to prepare the ballots and return
+Hung's choices. Each skill gets eight distinct briefs. Only the three skills are judged.
+The workflow has a separate route and handoff test.
 
 | Unit | Kind | Why this one |
 |---|---|---|
 | `next/skills/position/` | Research-heavy skill | The largest method (12 KB procedure, 336 KB folder). Tests the research requirements. |
 | `next/skills/copy/` | Creative skill | Keeps the blind-tested sales-page craft as references. Tests kept craft in a requirements skill. |
 | `next/skills/diagnose/` | Analysis skill | Tests the doctrine's funnel rules as acceptance checks. |
-| `next/workflows/launch.md` | Workflow | Chains two pilot skills and six unconverted commands. Tests mixed routing. |
+| `next/workflows/launch.md` | Workflow | Tests the launch chain and the shorter first-campaign route for `gtm`. |
 
 Byte counts. "Default load" is what the brief inlines today (the thin `ENTRY.md`).
 
@@ -322,48 +330,50 @@ Byte counts. "Default load" is what the brief inlines today (the thin `ENTRY.md`
 | `position` | 578 | 11,936 | 336,350 (38 files) | 3,895 | 11,873 (2 files) |
 | `copy` | 648 | 5,094 | 34,484 (8 files) | 3,494 | 24,168 (5 files) |
 | `diagnose` | 570 | 4,784 | 62,121 (17 files) | 3,228 | 11,206 (2 files) |
-| `launch` | 1,738 (play) | 2,240 | 12,743 | 2,808 (workflow) | n/a |
+| `launch` | 1,738 (play) | 2,240 | 12,743 | 3,289 (workflow) | n/a |
 
 A requirements skill is about 6 times the thin entry and a third of the full method. The
 folder shrinks most where procedure was largest. The `copy` folder keeps 20 KB of blind-tested
 sales-page craft. The `position` and `diagnose` folders each carry an 8 KB doctrine copy.
 
-The test output is in the pull request.
-
 ## Risks
 
-| Risk | Effect | Mitigation |
+| Risk | Effect | Control |
 |---|---|---|
-| Requirements text loses to the 600-byte thin entry in a blind test. `copy` is the highest risk: across 32 blind pairs, every copy method lost 9 to 22 against the same model with no method, except sales-page openings. | Longer context, worse copy. | Blind-test each pilot skill against its current entry before any further conversion. Convert only on a win or a tie with better acceptance pass rate. |
-| Two skills match one request (parent and `copy`). | The host picks either. | Both lead to the same method during the pilot. At cutover the parent description drops the converted commands. |
-| Skill-list size in the host prompt. | 25 descriptions cost about 5 KB in every session. | Descriptions of 200 characters or fewer; workflows stay inside the parent; move `build`, `flow`, `docs` out if needed. |
-| Name collisions with user skills (`copy`, `docs`, `build`). | A skill-copy install refuses or shadows. | Plugins namespace names (`conquistador:copy`). The installer already refuses to overwrite unowned folders. |
-| Declared copies drift. | Two doctrines disagree. | `node tools/method-copies.mjs --check` runs in `npm test`. The pilot checks its own copies in `tools/requirements-skills.test.mjs`. |
-| Hosted MCP and npm drift. | Hosted agents get old text. | Deploy the Worker in the same release as the package. Record both in the release evidence. |
+| A requirements skill makes a worse deliverable than the current thin entry. | Users get worse work and spend more context. | Compare the same eight briefs per skill. A loss keeps the current method. A tie passes. |
+| The wrong baseline or a visible arm label biases the ballot. | The ballot tests a different decision. | Pin both entries and their applicable references to the same commit. Use the same isolated model. Seal drafts before Hung sees them. |
+| A host matches both the parent and a growth skill. | The two paths could give different results. | At cutover, test direct invocation, the parent route and each legacy ID against the same method. |
+| Extra descriptions fill the host prompt. | Every session pays the cost. | Limit each description to 200 characters. Only the 22 growth families and the parent belong in this package. Keep workflows in the parent. |
+| A user already has a skill named `copy`, `docs` or `build`. | A skill copy could shadow the user's skill. | Use the plugin namespace. Preserve the installer check for unowned folders. |
+| A workflow needs an engineering skill before the new package is installed. | A legacy route or a workflow stops midway. | Keep the parent implementation available until the route works in both installation states. |
+| Copies of the doctrine or sales craft drift. | Two entry points give different guidance. | Check the pilot copies against their sources. At cutover, register shared copies with the existing method-copy check. |
+| Hosted MCP and npm serve different versions. | Users get different methods for the same request. | Verify both surfaces in the release that promotes a passing skill. |
 
 ## Rollout
 
-1. Hung reviews this RFC and decides the open questions below.
-2. Hung blind-tests the three pilot skills against their current entries (8 sealed pairs each,
-   the PR #123 method). Pass is two thirds or better.
-3. Move the pilot from `next/` into `skills/`. Wire it into the parent routes, the brief, the
-   installers (`tools/install.mjs` plugin mode, `stageMethodLibrary`), the release manifests,
-   and the one-skill plugin test. Release as a minor version. Deploy hosted MCP in the same release.
-4. Convert the rest in batches of about six, strategy first (`brand`, `pricing`, `channels`,
-   `funnel`, `decide`, `campaign`), then create, then review and learn, then product.
-   Each batch: blind test, release, measure.
-5. Convert the remaining plays to workflows with their skills.
-6. Shrink the routing contract and the overlay. Delete the archived procedures.
-7. Update MIGRATION, the docs site, README, and the plugin descriptions.
+1. Merge this RFC, the candidates in `next/` and the evaluation tools. Production routes still
+   resolve to their current methods.
+2. Hung judges eight sealed pairs for each of `position`, `copy` and `diagnose`. Count
+   preferences per skill. A completed ballot passes when candidate wins equal or exceed
+   baseline wins. Eight explicit ties pass. Missing choices keep the result open. Record
+   rejected pairs separately. If Hung rejects every pair, keep the current method.
+3. Promote passing skills in a separate PR. Keep the current entry for each loss or incomplete
+   ballot. Verify legacy IDs, parent routes, direct discovery, the brief, installers and release
+   manifests. Check the launch and first-campaign chains before routing either to the workflow.
+4. Convert remaining growth skills in small batches. Start with strategy, then creation,
+   then review and measurement. Apply the same human gate per skill. Move engineering skills
+   to their separate package when their compatibility routes have passed.
+5. Move the other workflows into the parent. Route `gtm` to the first-campaign mode of
+   `launch`, `report` to the content mode of `measure`, and `qa` to the asset mode of `audit`.
+6. Measure routing-contract size at each cutover. Archive the superseded procedure after the
+   replacement routes work. Update migration and installation guidance for the release.
 
-## Decisions for Hung
+## Decisions approved by Hung
 
-1. **Skill count.** 25 standalone skills, or merge further (for example `brand` into
-   `position`, `ideas` into `article`)?
-2. **Engineering skills.** Keep `build`, `flow`, `docs` in Conquistador, or move them to a
-   separate package?
-3. **Workflow home.** Workflows inside the parent (recommended), or each workflow as its own
-   discoverable skill?
-4. **Blind-test gate.** Must every converted skill beat its thin entry, or is a tie enough?
-5. **Plays folded into skills.** Accept `report` into `measure` and `qa` into `audit`, and `gtm`
-   into `launch`?
+| Decision | Agreement |
+|---|---|
+| Family count and ownership | 25 families across packages. Conquistador owns the 22 growth families. The engineering package owns `build`, `flow` and `docs`. |
+| Compatibility | Keep every legacy route, including the engineering aliases and pinned shortcuts. |
+| Workflow home | The parent owns the 18 workflows. |
+| Conversion threshold | A requirements skill must not lose its human blind comparison against the current entry. A tie is sufficient. |
+| Folded plays | `gtm` into `launch`, `report` into `measure`, and `qa` into `audit`. |

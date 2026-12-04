@@ -18,7 +18,7 @@ chain:
 Deliver one finished launch package for named channels: the bet, every asset ready to use, and
 the signal that decides keep, change, or stop. Choose your own order inside each step.
 
-## Steps and hand-offs
+## Launch steps and hand-offs
 
 Run each step with its skill. A skill that is not installed as its own skill runs as
 `/conquistador <skill>`, or through `conquistador_brief`. Skip a step whose condition is false.
@@ -36,6 +36,16 @@ Run each step with its skill. A skill that is not installed as its own skill run
 
 Every step starts from the hand-off of the steps before it. Do not repeat discovery that an
 earlier step finished.
+
+## First campaign
+
+For `gtm` or `position-to-campaign`, use the first-campaign mode. Carry one primary asset through these five steps.
+
+1. `position` supplies the audience, promise, proof and main objection.
+2. `campaign` chooses the first campaign and its qualified outcome.
+3. `copy` produces the finished primary asset.
+4. `audit` checks the assembled work and ranks the fixes.
+5. `measure` names the first qualified signal and the condition for reversing the decision.
 
 ## Acceptance checks
 

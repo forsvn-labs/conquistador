@@ -1,5 +1,5 @@
 // Pilot of docs/RFC-REQUIREMENTS-SKILLS.md: standalone requirements skills and one workflow.
-// The pilot lives in next/, outside the npm package and the plugin payload, until Hung accepts the RFC.
+// The pilot lives in next/, outside the npm package and the plugin payload, until the human blind test passes for that skill.
 // Failure modes, listed before the skills were written:
 //  1. a pilot skill folder without SKILL.md, or a front-matter name that differs from its folder;
 //  2. a description longer than 200 characters (every description loads in every host session);
@@ -114,6 +114,14 @@ test('legacy IDs and parent command routes still resolve', () => {
     const brief = createBrief(task, options);
     assert.deepEqual(brief.methods.map(item => item.name), [method], task);
   }
+  for (const [task, name] of [
+    ['/conquistador gtm for our first campaign', 'gtm'], ['position-to-campaign for our first campaign', 'gtm'],
+    ['/conquistador report on our content', 'report'], ['content-performance-review of last month', 'report'],
+    ['/conquistador qa our rendered asset', 'qa'], ['creative-asset-review of this poster', 'qa'],
+  ]) {
+    const { play } = createBrief(task, options);
+    assert.equal(play?.name ?? play, name, task);
+  }
   for (const task of ['launch-product for our new feature', '/conquistador launch our app on Product Hunt']) {
     const { play } = createBrief(task, options);
     assert.equal(play?.name ?? play, 'launch', task);
@@ -130,4 +138,11 @@ test('launch workflow keeps the play chain and names only resolvable skills', ()
   }
   for (const target of links(workflow)) assert.ok(existsSync(resolve(workflows, target)), target);
   assert.match(workflow, /explicit\s+approval/);
+});
+
+test('the launch workflow preserves the shorter legacy first-campaign chain', () => {
+  const firstCampaign = read(join(workflows, 'launch.md')).split('## First campaign')[1]?.split('\n## ')[0] ?? '';
+  const skills = [...firstCampaign.matchAll(/^\d+\. `([a-z]+)`/gm)].map(match => match[1]);
+  const legacy = [...split(read(join(parent, 'plays/gtm.md'))).front.matchAll(/command: ([a-z]+)[ ,}]/g)].map(match => match[1]);
+  assert.deepEqual(skills, legacy);
 });

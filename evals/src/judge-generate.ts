@@ -41,6 +41,7 @@ export type GenerateOptions = {
   runner?: string;
   cases?: string[];
   force?: boolean;
+  requirementsPilot?: boolean;
   /** Repository that holds the commit. Defaults to the checkout that contains this file. */
   repoDir?: string;
   /** Accept a runner this tool cannot check. Claude runners are always checked. */
@@ -194,6 +195,32 @@ function resolveCommit(repoDir: string, commit: string): string {
 
 type MethodContext = { guidance: string; taskLine: string; briefFiles: string[]; references: string[] };
 
+/** The RFC compares two entries at the same commit. Load only references that apply to the case. */
+function pilotContext(repoDir: string, sha: string, packDir: string, entry: { id: string; practice: string; brief: string }, role: ArmRecord["role"]): MethodContext {
+  const { practice } = entry;
+  invariant(["position", "copy", "diagnose"].includes(practice), `unknown pilot skill: ${practice}`);
+  const { mode } = JSON.parse(readFileSync(join(packDir, entry.id, "case.json"), "utf8"));
+  invariant(mode === undefined || (mode === "sales" && practice === "copy"), `unknown pilot mode for ${entry.id}: ${mode}`);
+  const proposed = role === "candidate";
+  const folder = proposed ? `next/skills/${practice}` : `skills/conquistador/commands/${practice}`;
+  const briefFiles = [`${folder}/${proposed ? "SKILL.md" : "ENTRY.md"}`];
+  const references: string[] = [];
+  if (practice !== "copy") {
+    references.push(proposed ? `${folder}/references/growth-doctrine.md` : "skills/conquistador/references/growth-doctrine.md");
+  } else if (mode === "sales") {
+    if (!proposed) references.push(`${folder}/COMMAND.md`);
+    for (const file of ["sales-argument.md", "headline-formulas.md", "examples/direct-response-examples.md", "copy-review.md"]) {
+      references.push(`${folder}/references/${file}`);
+    }
+  }
+  const guidance = [...briefFiles, ...references].map((file) => {
+    const read = git(repoDir, ["show", `${sha}:${file}`]);
+    invariant(read.status === 0, `missing pilot guidance at ${sha}: ${file}`);
+    return read.stdout.trim();
+  }).join("\n\n");
+  return { guidance, taskLine: taskLine(entry.brief)!, briefFiles, references };
+}
+
 /** Check out the commit into a temporary folder, build each case's method guidance, and always remove the checkout. */
 function buildMethodContexts(repoDir: string, sha: string, tasks: Array<{ id: string; task: string }>, log: (line: string) => void): Map<string, MethodContext> {
   const scratch = mkdtempSync(join(tmpdir(), "judge-generate-"));
@@ -257,7 +284,7 @@ export async function generateDrafts(options: GenerateOptions): Promise<{ writte
   const cases = caseIds.map((id) => ({ id, ...readCaseBrief(packDir, id) }));
   const existing: string[] = [];
   for (const entry of cases) {
-    if (arms.includes(candidate)) invariant(taskLine(entry.brief), `case ${entry.id} brief.md has no "Task:" line; add one line "Task: <the request>" so the method brief can be built`);
+    if (arms.includes(candidate) || options.requirementsPilot) invariant(taskLine(entry.brief), `case ${entry.id} brief.md has no "Task:" line; add one line "Task: <the request>" so the method brief can be built`);
     if (arms.includes(baseline)) invariant(!/conquistador/i.test(entry.brief), `case ${entry.id} brief.md names Conquistador; the ${baseline} arm must not see it`);
     for (const arm of arms) if (existsSync(join(packDir, entry.id, `${arm}.md`))) existing.push(`case ${entry.id} already has ${arm}.md`);
   }
@@ -282,7 +309,7 @@ export async function generateDrafts(options: GenerateOptions): Promise<{ writte
   const model = flagValue(argv, "--model") ?? null;
 
   // 3. Method guidance from a temporary checkout of the commit, removed before any drafting.
-  const contexts = arms.includes(candidate)
+  const contexts = !options.requirementsPilot && arms.includes(candidate)
     ? buildMethodContexts(repoDir, sha, cases.map((entry) => ({ id: entry.id, task: taskLine(entry.brief)! })), log)
     : new Map<string, MethodContext>();
 
@@ -292,7 +319,9 @@ export async function generateDrafts(options: GenerateOptions): Promise<{ writte
     const sidecarPath = join(packDir, ".generation", entry.id, "generation.json");
     for (const arm of arms) {
       const role = arm === baseline ? "baseline" : "candidate";
-      const context = role === "candidate" ? contexts.get(entry.id)! : undefined;
+      const context = options.requirementsPilot
+        ? pilotContext(repoDir, sha, packDir, entry, role)
+        : role === "candidate" ? contexts.get(entry.id)! : undefined;
       const prompt = buildPrompt(entry.brief, context?.guidance);
       const result = runIsolated(argv, prompt, { prefix: "judge-runner-", env: cleanEnv(), timeout: timeoutMs });
       invariant(!result.error, `the runner could not finish case ${entry.id}: ${result.error?.message}`);

@@ -12,9 +12,8 @@ growth doctrine on real tasks.
 
 ## Next
 
-- Requirements skills: Hung reviews the RFC and pilot (`position`, `copy`, `diagnose`, `launch`) in
-  draft [PR #136](https://github.com/forsvn-labs/conquistador/pull/136), then blind-tests the pilot
-  against the thin entries before the other commands convert.
+- Hung judges eight sealed pairs each for `position`, `copy` and `diagnose`. A tie passes.
+  Use the [blind pilot procedure](next/pilot/README.md) before promoting any candidate.
 - Growth doctrine on real tasks: blind comparisons. The parent skill body is near its
   6,500-byte limit, so deeper wiring needs room first.
 - Diagnosis, prioritization, campaigns, and measurement follow the same funnel spine.
