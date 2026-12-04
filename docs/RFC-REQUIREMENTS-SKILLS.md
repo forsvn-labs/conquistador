@@ -412,5 +412,5 @@ tested host and supplied facts. They do not measure live conversion or performan
 | Family count and ownership | 25 families across packages. Conquistador owns the 22 growth families. The engineering package owns `build`, `flow` and `docs`. |
 | Compatibility | Keep every legacy route, including the engineering aliases and pinned shortcuts. |
 | Workflow home | The parent owns the 18 workflows. |
-| Conversion threshold | A requirements skill must not lose its human blind comparison against the current entry. A tie is sufficient. |
+| Conversion threshold | The original pilot allowed a tie in a human comparison. For this release, Hung delegated judging and requested only improvements. The [release comparison](#release-comparison) used a strict win threshold. |
 | Folded plays | `gtm` into `launch`, `report` into `measure`, and `qa` into `audit`. |
