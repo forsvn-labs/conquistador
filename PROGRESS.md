@@ -7,8 +7,6 @@ growth doctrine on real tasks.
 
 - Summit icon across the project image, docs favicon and logos, and Codex plugin icons:
   merged in [PR #128](https://github.com/forsvn-labs/conquistador/pull/128). Reaches plugin users with the next package release.
-- Freshness check: the weekly run fails because `image-engine-dialects.md` (verified 2026-06) is overdue.
-  Recheck it against a current source and update its date. See [META-WATCH](docs/META-WATCH.md).
 
 ## Next
 
@@ -44,4 +42,3 @@ growth doctrine on real tasks.
 - 2026-11-06: 0.12.2: visual-first docs with screenshots, recordings, and diagrams. [PR #117](https://github.com/forsvn-labs/conquistador/pull/117)
 - 2026-10-29: 0.12.0: distillation, broader routing, channel facts, and checker rules. [PR #112](https://github.com/forsvn-labs/conquistador/pull/112)
 - 2026-10-27: 0.11.0: thin guidance across package surfaces. [PR #110](https://github.com/forsvn-labs/conquistador/pull/110)
-- 2026-10-23: 0.10.2: four-step installer. [PR #92](https://github.com/forsvn-labs/conquistador/pull/92)

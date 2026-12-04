@@ -81,7 +81,7 @@ DO NOT:
 
 ## Engine Dialect (required)
 
-[The bound `tool_targets.image` engine's dialect — speak its real controls + failure modes (text-in-image reliability above all). When tool-agnostic, give a per-engine hints table covering at least Midjourney / OpenAI (`gpt-image-1` / DALL·E) / Imagen — not a single stub line. Route copy-critical slots away from weak-text engines (Midjourney) toward `gpt-image-1` / Imagen / the headless floor. Param spellings are a snapshot — verify current syntax. Full dialect + per-slot engine choice: [`../references/image-engine-dialects.md`](../references/image-engine-dialects.md).]
+[The bound `tool_targets.image` engine's dialect — speak its real controls + failure modes (text-in-image reliability above all). When tool-agnostic, give a per-engine hints table covering at least Midjourney / OpenAI GPT Image / Google Gemini — not a single stub line. Route copy-critical slots away from weak-text engines (Midjourney) toward a separate typeset layer or the headless floor. Param spellings are a snapshot — verify current syntax. Full dialect + per-slot engine choice: [`../references/image-engine-dialects.md`](../references/image-engine-dialects.md).]
 
 ## Change Log (only on cycle 2+)
 
@@ -103,7 +103,7 @@ DO NOT:
 2. **Renderer-agnostic prompt body.** Don't lock to one tool's syntax. "Subject + composition + style + lighting + camera" works across Midjourney / DALL·E / Imagen / human designers; tool-specific syntax (e.g., Midjourney `--ar 1:1 --stylize 250`) goes in a SEPARATE "Renderer hints" section if the brief specifies a target renderer.
 3. **Verbatim copy + brand tokens.** Renderer is a typesetter, not a copywriter. Spec is spec. Critic Gate 4 + Gate 3 enforce.
 4. **Placeholders > fabrications.** When a brand mark or asset is missing, the prompt instructs the renderer to use a placeholder, never to invent. Critical Gate 2.
-5. **Engine dialect, not just transcription.** Tune the prompt to the bound engine's real controls *and* failure modes — text-in-image reliability above all (route copy-critical slots away from Midjourney toward `gpt-image-1` / Imagen / the headless floor). Tool-agnostic → a multi-engine hints table, never a stub line. Critic Gate 9 enforces presence + specificity. Dialect: [`../references/image-engine-dialects.md`](../references/image-engine-dialects.md).
+5. **Engine dialect, not just transcription.** Tune the prompt to the bound engine's real controls *and* failure modes — text-in-image reliability above all (route copy-critical slots away from Midjourney toward a separate typeset layer or the headless floor). Tool-agnostic → a multi-engine hints table, never a stub line. Critic Gate 9 enforces presence + specificity. Dialect: [`../references/image-engine-dialects.md`](../references/image-engine-dialects.md).
 6. **Compose, don't just place.** One focal subject ranked by size/contrast/placement; the brief's safe zones are *intentional negative space for copy*, not crop margins; reserve the brand accent for the focal point / CTA. Composition craft: same reference, § Composition craft.
 7. **Design against the realized surface.** Carry the brief's realized-surface anchor through into the prompt and feed it to the dialect (`--sref` / reference-image / edit base); if the brief recorded none, copy its explicit fallback line — never silent. Critic Gate 8 enforces. [`../references/realized-surface-grounding.md`](../../ads/references/realized-surface-grounding.md).
 
@@ -142,7 +142,7 @@ If the brief specifies a platform not in this table, copy the brief's platform s
 
 ### Realized-surface + reference-image strategy
 
-The `creative` artifact's `reference_direction` is built from a **realized surface** (a shipped page, an approved exploration, a live exemplar — not generic adjectives). Carry it through verbatim into the required **Realized-Surface Anchor** section, and *feed it to the engine dialect*: pass the surface as Midjourney `--sref` (style) or `--oref` (subject lock), a `gpt-image-1` / Gemini edit base, or the headless-HTML reference. If the brief recorded the explicit no-surface fallback, copy that line — never silent. Style/subject-reference syntax drifts; the per-engine current spellings live in [`../references/image-engine-dialects.md`](../references/image-engine-dialects.md).
+The `creative` artifact's `reference_direction` is built from a **realized surface** (a shipped page, an approved exploration, a live exemplar — not generic adjectives). Carry it through verbatim into the required **Realized-Surface Anchor** section, and *feed it to the engine dialect*: pass the surface as Midjourney `--sref` (style) or `--oref` (subject lock), a GPT Image or Gemini edit base, or the headless-HTML reference. If the brief recorded the explicit no-surface fallback, copy that line — never silent. Style/subject-reference syntax drifts; the per-engine current spellings live in [`../references/image-engine-dialects.md`](../references/image-engine-dialects.md).
 
 ## Self-Check
 
