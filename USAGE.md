@@ -30,6 +30,8 @@ or `--json`. Without a terminal and without `-y`, it prints the plan and exits w
 
 ### Commands and plays
 
+In the plugin, use `copy` for paste-ready copy and `position` for a buyer, promise, and proof. Both also work through `/conquistador copy` and `/conquistador position`.
+
 `/conquistador <command> [target]` or `/conquistador <plain request>`. `init` records
 the funnel, product, and growth context in `PRODUCT.md` and `GROWTH.md`; later commands
 read them. Commands include `position`, `outreach`, `audit`, `diagnose`,

@@ -5,6 +5,7 @@ growth doctrine on real tasks.
 
 ## Shipping
 
+- Release the winning `copy` and `position` skills. Keep the current `diagnose`. [Release comparison](docs/RFC-REQUIREMENTS-SKILLS.md#release-comparison)
 - [Executor beta.79](hosts/executor/README.md#explicit-native-smoke) passed local native checks.
   [Eve stays at 0.80.1](hosts/eve/runtime/README.md#eve-190-compatibility) pending an adapter and session migration.
 - Summit icon across the project image, docs favicon and logos, and Codex plugin icons:
@@ -12,7 +13,6 @@ growth doctrine on real tasks.
 
 ## Next
 
-- Compare revised `position`, `copy` and `diagnose` against the shipping entries on a target coding agent. The original ballot covers earlier drafts. [Pilot findings](docs/RFC-REQUIREMENTS-SKILLS.md#pilot-findings)
 - Growth doctrine on real tasks: blind comparisons. The parent skill body is near its
   6,500-byte limit, so deeper wiring needs room first.
 - Diagnosis, prioritization, campaigns, and measurement follow the same funnel spine.

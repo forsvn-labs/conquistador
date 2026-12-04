@@ -1,8 +1,10 @@
 # Judge the requirements pilot
 
-Hung chooses which draft he would use for each brief. The ballot has eight pairs each for
+The judge chooses which draft they would use for each brief. The ballot has eight pairs each for
 `position`, `copy` and `diagnose`. The result applies to the tested skill and model.
 The launch workflow has a route test and does not appear on the ballot.
+
+The completed [release comparison](../../docs/RFC-REQUIREMENTS-SKILLS.md#release-comparison) used delegated AI judgments. The commit below preserves both entries as tested.
 
 ## Cast and return the votes
 
@@ -36,7 +38,7 @@ verdicts and key private. Share only the ballot with the judge.
    both drafts independently with the same isolated model. Then seal all 24 pairs once.
 
 ```sh
-PILOT_SHA=$(git rev-parse HEAD)
+PILOT_SHA=cc942fe8a1f65eb52c941eb9d256d82dd1cb92d4
 npm run judge:generate -- --requirements-pilot --pack "$PACK" --commit "$PILOT_SHA"
 npm run judge:prepare -- --pack "$PACK" --out "$SESSION" --reviewer hung
 ```
