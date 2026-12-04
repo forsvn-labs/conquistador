@@ -12,64 +12,34 @@ metadata:
 
 # Diagnose growth
 
-Find the first consequential break in the funnel and the evidence that separates its possible
-causes. Choose your own analysis steps and tools.
-
 ## Purpose
 
-- Diagnose before you prescribe. The result tells the team which stage to fix and which test
-  decides between the remaining causes.
-- Follow the [growth doctrine](references/growth-doctrine.md), sections 1, 3, and 6.
+Explain what changed, whether the evidence locates a problem, and what decision the team can make today. The [growth doctrine](references/growth-doctrine.md) supplies the funnel and retention context.
 
 ## Inputs
 
-Ask the user only for what you cannot find, in one bundled question at most: the metric and
-its source of truth, the time window, and access to the data.
-
-Find yourself: the funnel in `GROWTH.md`, analytics exports or connected data, release notes,
-pricing and tracking changes, outages, campaigns, seasonality, and outside events in the window.
+Use the decision, metric definition, source, counts, time window and relevant segments. Look for changes to tracking, pricing, capacity or acquisition when they could explain the movement. If the available evidence cannot settle the decision, identify the smallest missing comparison.
 
 ## Evidence
 
-- Define the problem as a measurable gap: metric, unit, segment, window, baseline, and a
-  comparable period from the same cohort.
-- Record tracking changes and missing data before you treat a movement as real. Missing
-  analytics are unknown, never zero.
-- Separate observation, inference, and assumption. Correlation is not cause.
-- Never invent a rate, benchmark, or result. A missing number is `Open`.
+Never invent a rate, missing event, benchmark or cause. For rates, identify the numerator, denominator and elapsed observation time. Compare cohorts at the same age. Distinguish changes within a segment from changes in its share of the total. Check that arithmetic reconciles to the source counts. A change in an event name can alter the count even if behavior stays steady.
 
 ## Deliverable
 
-1. The diagnosis in two or three sentences, with confidence and the evidence boundary.
-2. The funnel or mix breakdown, and the first stage that broke.
-3. Ranked causal hypotheses. Each has its premise, its prediction, and the mechanism
-   (or `unknown`). Mark each supported, rejected, or unresolved.
-4. What was excluded, the confounders, and the missing data.
-5. One discriminating test or observation: signal, guardrails, window, owner, stop rule.
-6. An explicit `Inconclusive` verdict when the evidence cannot decide.
+Answer the user's question in the requested length. State the finding, the evidence that supports it and the action it warrants. Name a broken stage only when the evidence locates one. Otherwise say what is inconclusive. Give the smallest data cut or observation that would distinguish the plausible explanations. Add a full test plan only when requested.
 
 ## Acceptance checks
 
-Run these before handoff. Do not print them.
-
-- The break is located at a stage, not at a downstream symptom.
-- Volume, conversion, quality, price, retention, channel, audience, product, sales, release,
-  outage, season, and outside change were each considered or ruled out as not relevant.
-- Each hypothesis predicts something different from its rivals.
-- The test separates the unresolved hypotheses and limits user, brand, and money risk.
-- Retention was checked before any advice to buy more reach.
-- No tactic list hides uncertainty. More than one cause can hold.
+- Do the units, totals, differences and rates agree? A count alone cannot establish a change in conversion. An immature cohort cannot establish a decline in completed outcomes.
+- Does the explanation fit the strongest independent evidence? Timing can support a hypothesis, but cannot establish causation.
+- Would the next check change the decision? For an acquisition decision, consider capacity and repeat behavior before recommending spend.
 
 ## Approvals
 
-Propose changes and tests only. Never change tracking, launch an experiment, spend, or
-contact users without the user's explicit approval for that exact action.
+Never change tracking, launch an experiment, contact users or spend without explicit approval for that action.
 
 ## Recommended tools
 
 Optional. Any tool that meets the requirement is fine.
 
-- Product data: PostHog, Amplitude, Mixpanel, GA4, or a warehouse query the user can run.
-- Revenue and CRM data: Stripe, HubSpot, or Salesforce through Executor or a native connector.
-- Outside change: the host's web search for competitor, platform, or algorithm news.
-- Arithmetic: run it in code, not in prose.
+Analytics, server logs, payment records or a supplied spreadsheet can support the comparison. A calculator, query or script can verify the arithmetic.

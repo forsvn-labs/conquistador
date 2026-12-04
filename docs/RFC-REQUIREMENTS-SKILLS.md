@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Design approved by Hung. Human pilot verdicts are pending. |
+| Status | Design approved by Hung. Three revised skills are in the pilot. |
 | Date | 2026-12-04 |
 | Starting point | The October 2026 layout in [MIGRATION](../MIGRATION.md): one parent skill, 41 command folders, 21 plays. |
 | Pilot | `position`, `copy`, `diagnose` skills and the `launch` workflow. See [Pilot](#pilot). |
@@ -225,7 +225,7 @@ Find yourself (product files, GROWTH.md, public sources, connected data):
 - Never invent numbers, quotes, customers, or results.
 
 ## Deliverable
-- The parts the deliverable must contain, in reading order.
+- What the user needs to decide or use. Match the requested format and length.
 
 ## Acceptance checks
 - Pass/fail checks the agent runs on its own work before handoff.
@@ -244,7 +244,8 @@ Rules for authors:
 
 1. Write requirements, not steps. "The deliverable names the first broken stage" is a
    requirement. "First build a logic tree, then run the critic agent" is a step.
-2. A requirement must be checkable. If a reviewer cannot say pass or fail, rewrite it.
+2. A requirement must be checkable. State what must be true of the result. A request for a
+   button label needs an accurate label. It does not need the rest of a page brief.
 3. Recommend tools by the job they do. Never require a tool, an account, or an MCP server.
    Never name a tool in the deliverable.
 4. Keep acceptance checks out of the deliverable. PR #108 removed process text (gates, rubric
@@ -327,14 +328,37 @@ Byte counts. "Default load" is what the brief inlines today (the thin `ENTRY.md`
 
 | Unit | Default load before | Full method before | Folder before | `SKILL.md` after | Folder after |
 |---|---|---|---|---|---|
-| `position` | 578 | 11,936 | 336,350 (38 files) | 3,895 | 11,873 (2 files) |
-| `copy` | 648 | 5,094 | 34,484 (8 files) | 3,494 | 24,168 (5 files) |
-| `diagnose` | 570 | 4,784 | 62,121 (17 files) | 3,228 | 11,206 (2 files) |
+| `position` | 578 | 11,936 | 336,350 (38 files) | 2,611 | 10,589 (2 files) |
+| `copy` | 648 | 5,094 | 34,484 (8 files) | 2,414 | 23,088 (5 files) |
+| `diagnose` | 570 | 4,784 | 62,121 (17 files) | 2,469 | 10,447 (2 files) |
 | `launch` | 1,738 (play) | 2,240 | 12,743 | 3,289 (workflow) | n/a |
 
-A requirements skill is about 6 times the thin entry and a third of the full method. The
+A requirements skill adds about 1.8–2.0 KB to the thin entry. The
 folder shrinks most where procedure was largest. The `copy` folder keeps 20 KB of blind-tested
 sales-page craft. The `position` and `diagnose` folders each carry an 8 KB doctrine copy.
+
+### Pilot findings
+
+Astra judged 24 blinded pairs of drafts from Apple's on-device model against the supplied
+briefs. This was an advisory AI review of the **original** entries. It produced no human votes.
+
+| Skill | Preferred original candidate | Preferred current entry | Rejected both drafts |
+| --- | ---: | ---: | ---: |
+| Position | 1 | 2 | 5 |
+| Copy | 0 | 5 | 3 |
+| Diagnose | 1 | 1 | 6 |
+
+The revised entries narrow the output to the requested decision or asset. They retain the
+requirements for evidence, offer terms and comparable measurements. In three fresh on-device
+checks, copy returned the requested button label. Position claimed a benefit beyond the facts.
+Diagnose missed a price-only revenue decline.
+
+Codex CLI ran the same three briefs in separate read-only sessions with the revised skills.
+Position chose the paying audience and bounded the promise. Copy returned a four-word button.
+Diagnose correctly attributed the $1,200 decline to price and $0 to volume. Its answer used
+66 whitespace-delimited words against a 65-word limit. These were single examples per skill.
+Keep the current production entries. A promotion decision needs a fresh comparison of current
+and revised entries on a target host. The original ballot measures the prior entries.
 
 ## Risks
 
