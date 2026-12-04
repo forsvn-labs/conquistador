@@ -419,6 +419,8 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
  */
 export type SequentialRule = { kind: "sequential"; first: { decided: 6; pass: 5; fail: 2; add: 4 }; final: { decided: 10; pass: 8 } };
 export const SEQUENTIAL_RULE: SequentialRule = { kind: "sequential", first: { decided: 6, pass: 5, fail: 2, add: 4 }, final: { decided: 10, pass: 8 } };
+/** Skills a requirements pilot can compare: the first pilot and conversion batch 1. */
+export const PILOT_SKILLS = ["position", "copy", "diagnose", "funnel", "channels", "campaign", "pricing"];
 type PilotRule = { kind: "requirements-pilot" };
 export type ReportRule = PassRule | SequentialRule | PilotRule;
 const isPilot = (rule: ReportRule): rule is PilotRule => "kind" in rule && rule.kind === "requirements-pilot";
@@ -594,7 +596,7 @@ export function buildJudgingReport(input: {
     let status: PracticeResult["status"];
     let reason: string;
     if (isPilot(rule)) {
-      invariant(["position", "copy", "diagnose"].includes(practice) && result.pairs === 8, "the requirements pilot needs eight pairs for each pilot skill");
+      invariant(PILOT_SKILLS.includes(practice) && result.pairs === 8, "the requirements pilot needs eight pairs for each pilot skill");
     }
     if (result.judged < result.pairs) {
       status = "incomplete";

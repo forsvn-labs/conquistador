@@ -12,7 +12,9 @@ const salesDocument = /\bsales[ -]+(?:pages?|letters?)\b/i;
 const pageThatSells = /\b(?:landing|product|offer)[ -]+pages?\s+(?:(?:that|which)\s+sells?|(?:designed\s+)?to\s+sell|selling)\b/i;
 
 export function requirementsFiles(name, task = '') {
-  if (name === 'position') return ['ENTRY.md', 'references/growth-doctrine.md'];
+  // Batch 1 (2026-12-04): diagnose, campaign, and pricing won their blind comparisons.
+  if (['position', 'diagnose', 'campaign'].includes(name)) return ['ENTRY.md', 'references/growth-doctrine.md'];
+  if (name === 'pricing') return ['ENTRY.md'];
   if (name === 'copy') return (salesDocument.test(task) || pageThatSells.test(task)) ? ['ENTRY.md', ...SALES_FILES] : ['ENTRY.md'];
   return null;
 }

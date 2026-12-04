@@ -258,7 +258,11 @@
       "source": "skills/conquistador/references/growth-doctrine.md",
       "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338",
       "copies": [
+        "skills/campaign/references/growth-doctrine.md",
+        "skills/conquistador/commands/campaign/references/growth-doctrine.md",
+        "skills/conquistador/commands/diagnose/references/growth-doctrine.md",
         "skills/conquistador/commands/position/references/growth-doctrine.md",
+        "skills/diagnose/references/growth-doctrine.md",
         "skills/position/references/growth-doctrine.md"
       ]
     }

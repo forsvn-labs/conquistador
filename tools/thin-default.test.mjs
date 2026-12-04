@@ -44,7 +44,9 @@ const THIN_COMMANDS = ['article', 'audit', 'brand', 'budget', 'campaign', 'chann
 // Ads keep their pass-through. Promoted commands use their tested requirements.
 // The ads campaign test (structure, budget, decision and kill rules) joins them: it never won a blind test.
 const PASS_THROUGH = ['ads'];
-const PROMOTED = ['copy', 'position'];
+const PROMOTED = ['campaign', 'copy', 'diagnose', 'position', 'pricing'];
+// Promoted entries that link the growth doctrine as their one required reference.
+const DOCTRINE_PROMOTED = ['campaign', 'diagnose', 'position'];
 const CRAFT_COMMANDS = ['outreach', 'social'];
 const UNCHANGED_COMMANDS = ['architect', 'build', 'docs', 'ui', 'init', 'doctor', 'pin', 'connect', 'review', 'feedback',
   'check', 'factcheck', 'vietnamese'];
@@ -94,7 +96,7 @@ test('every in-scope brief carries the selected entries and nothing else', async
     // An unchanged utility the request also selected ("in Vietnamese") keeps its files; everything else is an
     // entry. A kept-craft secondary keeps its entry, which links its method.
     const kept = path => UNCHANGED_COMMANDS.some(name => path.startsWith(`skills/conquistador/commands/${name}/`))
-      || (item.methods.some(method => method.name === 'position') && path === entryOf('position').replace('ENTRY.md', 'references/growth-doctrine.md'));
+      || item.methods.some(method => DOCTRINE_PROMOTED.includes(method.name) && path === entryOf(method.name).replace('ENTRY.md', 'references/growth-doctrine.md'));
     const foreign = extra.filter(path => !kept(path) && !factsChannel(path));
     assert.deepEqual(foreign, [], `${item.task}: inlined ${JSON.stringify(extra)}`);
     const deferred = structured.situational.filter(path => !kept(path));
@@ -115,7 +117,7 @@ test('a thin brief stays inside a small budget', async () => {
     const { text, structured } = packBrief(item);
     // A utility the request also selected keeps its files; they do not count against the thin entry.
     const utility = structured.provenance.filter(file => file.status === 'included' && !file.path.endsWith('/ENTRY.md')
-      && (UNCHANGED_COMMANDS.some(name => file.path.startsWith(`skills/conquistador/commands/${name}/`)) || factsChannel(file.path) || file.path.endsWith('/position/references/growth-doctrine.md'))).reduce((sum, file) => sum + file.bytes + 400, 0);
+      && (UNCHANGED_COMMANDS.some(name => file.path.startsWith(`skills/conquistador/commands/${name}/`)) || factsChannel(file.path) || DOCTRINE_PROMOTED.some(name => file.path.endsWith(`/${name}/references/growth-doctrine.md`)))).reduce((sum, file) => sum + file.bytes + 400, 0);
     const lead = PROMOTED.includes(item.methods[0]?.name) ? 5500 : 3500;
     const limit = lead + 2600 * (item.methods.length - 1) + utility;
     assert.ok(Buffer.byteLength(text) <= limit, `${item.task}: ${Buffer.byteLength(text)} bytes`);
@@ -125,7 +127,7 @@ test('a thin brief stays inside a small budget', async () => {
 });
 
 test('every in-scope entry is a pass-through with the facts check and the approval boundary', () => {
-  for (const name of [...THIN_COMMANDS, ...PASS_THROUGH]) {
+  for (const name of [...THIN_COMMANDS.filter(name => !PROMOTED.includes(name)), ...PASS_THROUGH]) {
     const path = `commands/${name}/ENTRY.md`;
     const text = read(path);
     assert.match(text, /^# \S/, `${path} keeps its title`);
@@ -136,7 +138,7 @@ test('every in-scope entry is a pass-through with the facts check and the approv
 });
 
 test('an in-scope entry links no detailed method file for an ordinary request', () => {
-  for (const name of [...THIN_COMMANDS, 'ads']) {
+  for (const name of [...THIN_COMMANDS.filter(name => !PROMOTED.includes(name)), 'ads']) {
     const text = read(`commands/${name}/ENTRY.md`);
     assert.doesNotMatch(text, DETAIL_LINK, `commands/${name}/ENTRY.md`);
     assert.match(text, /load\s+no\s+other\s+file/i, `commands/${name}/ENTRY.md`);
@@ -144,7 +146,7 @@ test('an in-scope entry links no detailed method file for an ordinary request', 
 });
 
 test('no in-scope instruction adds process sections to the deliverable', () => {
-  const files = [...[...THIN_COMMANDS, ...PASS_THROUGH].map(name => `commands/${name}/ENTRY.md`),
+  const files = [...[...THIN_COMMANDS.filter(name => !PROMOTED.includes(name)), ...PASS_THROUGH].map(name => `commands/${name}/ENTRY.md`),
     ...THIN_PLAYS.map(playFile), ...THIN_CHANNELS.map(name => `channels/${name}.md`),
     ...THIN_FORMATS.map(name => `formats/${name}.md`), ...[...THIN_SPECIALISTS, ...PASS_SPECIALISTS].map(name => `specialists/${name}.md`)];
   for (const path of files) {
@@ -192,7 +194,7 @@ test('plays keep their step order, and each in-scope play is thin', () => {
     }
     for (const rule of FACTS_CHECK) assert.match(text, rule, `${name}: ${rule}`);
     assert.match(text, APPROVAL, name);
-    const outsideRequirements = body(text).replace(/\[`(copy|position)`\]\(\.\.\/commands\/\1\/ENTRY\.md\)/g, '`$1`');
+    const outsideRequirements = body(text).replace(/\[`(campaign|copy|diagnose|position|pricing)`\]\(\.\.\/commands\/\1\/ENTRY\.md\)/g, '`$1`');
     assert.doesNotMatch(outsideRequirements, DETAIL_LINK, `${name} links a detailed file`);
   }
 });
