@@ -98,7 +98,8 @@ test('specialist assignments and their resource planner load entries without def
 test('standalone installs expose the entry, retain metadata and archived bytes, and keep sales-page links', t => {
   const temporary = realpathSync(mkdtempSync(join(tmpdir(), 'conquistador-thin-install-')));
   t.after(() => rmSync(temporary, { recursive: true, force: true }));
-  for (const name of [...thin, 'outreach', 'social', 'build']) {
+  // Copy and position ship as standalone skills. The other targets still stage their command folders.
+  for (const name of [...thin.filter(name => !['copy', 'position'].includes(name)), 'outreach', 'social', 'build']) {
     const target = join(temporary, name);
     const result = spawnSync(process.execPath, ['tools/install.mjs', 'install', `skill:${name}`, target], { cwd: root, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);

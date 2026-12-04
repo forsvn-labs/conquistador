@@ -5,7 +5,7 @@ import { writeRoutingContract } from './routing-contract.mjs';
 
 // Transform a selected canonical library inside its one discoverable parent entry.
 export function stageMethodLibrary(source, entry, { include = () => true, subset = false, template } = {}) {
-  const allFiles = regularFiles(source);
+  const allFiles = regularFiles(source, 'conquistador');
   const files = allFiles.filter(include);
   const partial = subset && files.length !== allFiles.length;
   for (const file of files) {

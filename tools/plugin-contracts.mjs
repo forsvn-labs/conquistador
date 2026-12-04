@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { methodLibrary, skillDiscovery } from './method-library.mjs';
+import { loadRestriction } from './domain-package.mjs';
+import { methodLibrary, pluginSkillEntries, skillDiscovery } from './method-library.mjs';
 import { readFileSync, realpathSync, statSync, readdirSync } from 'node:fs';
 import { resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -143,7 +144,8 @@ function finish(root, portable, codex) {
   assert.equal(fields.model, 'inherit');
   assert.ok(agent.includes('${CLAUDE_PLUGIN_ROOT}/skills/conquistador/SKILL.md'), 'Agent must load the bundled parent');
   const internal = methodLibrary(root).some(library => library.internal);
-  if (internal) assert.equal(skillDiscovery(root).count, 1, 'A staged plugin exposes only the parent skill');
+  const entries = skillDiscovery(internal ? root : skills).entries.map(({ name, path }) => ({ name, path: internal ? path : `skills/${path}` }));
+  assert.deepEqual(entries, pluginSkillEntries(loadRestriction(root)?.allowed.skills), 'Plugin skill entries must match the allowed names and locations');
   return { manifestSchema: schema, nativeAgent: 'claude', discovery: internal ? 'parent-first' : 'canonical-specialists', hostActivationVerified: false };
 }
 

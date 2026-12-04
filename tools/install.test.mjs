@@ -1,4 +1,3 @@
-import { methodPath } from './method-library.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -6,7 +5,7 @@ import { mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFile
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canonicalText } from './method-library.mjs';
+import { canonicalText, commandNames, methodPath } from './method-library.mjs';
 import { validatePluginContracts } from './plugin-contracts.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,8 +28,8 @@ test('installed entry points preserve advisory, current-stage guidance', () => t
 test('one entry point contains every method and upgrades without losing user changes', () => temporary(target => {
   install('install', 'conquistador', target);
   assert.match(readFileSync(join(target, 'SKILL.md'), 'utf8'), /library\/conquistador\/METHOD.md/);
-  assert.deepEqual(readdirSync(join(target, 'library')).sort(), skills);
-  for (const name of skills) assert.deepEqual(canonicalText(readFileSync(join(target, 'library', methodPath(name, { internal: true })), 'utf8')), readFileSync(join(root, 'skills', methodPath(name)), 'utf8'));
+  assert.deepEqual(readdirSync(join(target, 'library')), ['conquistador']);
+  for (const name of ['conquistador', ...commandNames(join(root, 'skills'))]) assert.deepEqual(canonicalText(readFileSync(join(target, 'library', methodPath(name, { internal: true })), 'utf8')), readFileSync(join(root, 'skills', methodPath(name)), 'utf8'));
   assert.ok(existsSync(join(target, 'tools/proactive.mjs')));
   assert.ok(existsSync(join(target, 'docs/PROACTIVE.md')));
   assert.deepEqual(readFileSync(join(target, 'docs/PREVIEW.md')), readFileSync(join(root, 'docs/PREVIEW.md')));
@@ -55,7 +54,7 @@ test('portable master contains specialist contracts, declared outcomes and its c
   for (const name of ['ads', 'copy', 'dr-landing', 'saas-landing', 'data-diagnosis', 'campaign-data', 'creative-assets']) {
     assert.ok(existsSync(join(target, agent.canonicalSkillRoot, 'library/conquistador/specialists', `${name}-agent.md`)));
   }
-  assert.deepEqual(readdirSync(join(target, 'library')).sort(), skills);
+  assert.deepEqual(readdirSync(join(target, 'library')), ['conquistador']);
   for (const name of agent.mayLoadSkills) assert.ok(existsSync(join(target, 'library', methodPath(name, { internal: true }))));
   install('remove', 'single-agent', target);
   assert.equal(existsSync(target), false);

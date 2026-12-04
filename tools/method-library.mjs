@@ -4,7 +4,12 @@ import { join, posix } from 'node:path';
 export const methodDocument = 'METHOD.md';
 export const commandDocument = 'COMMAND.md';
 export const parentName = 'conquistador';
-// Library-relative locations. The parent is the only skill; each command lives under it.
+export const standaloneSkillNames = ['copy', 'position'];
+export function pluginSkillEntries(allowedSkills = standaloneSkillNames) {
+  return [parentName, ...standaloneSkillNames.filter(name => allowedSkills.includes(name))]
+    .map(name => ({ name, path: `skills/${name}/SKILL.md` }));
+}
+// Paths inside the parent method library. Standalone skills live alongside it.
 export const methodDirectory = name => name === parentName ? parentName : `${parentName}/commands/${name}`;
 export const methodPath = (name, { internal = false } = {}) => name === parentName
   ? `${parentName}/${internal ? methodDocument : 'SKILL.md'}` : `${methodDirectory(name)}/${commandDocument}`;

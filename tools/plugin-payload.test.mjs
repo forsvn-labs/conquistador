@@ -14,7 +14,7 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 const resource = `skills/${completeness.requiredResources.find(item => item.path.startsWith('conquistador/commands/copy/references/')).path}`;
 
-const checks = ['skills/conquistador/commands/copy/COMMAND.md', resource, 'hooks/conquistador-hook.mjs', '.codex-plugin/plugin.json', 'tools/skills-mcp.mjs', pluginManifestPath];
+const checks = ['skills/conquistador/commands/copy/COMMAND.md', 'skills/copy/SKILL.md', 'skills/position/references/growth-doctrine.md', resource, 'hooks/conquistador-hook.mjs', '.codex-plugin/plugin.json', 'tools/skills-mcp.mjs', pluginManifestPath];
 
 // All writes are disposable synthetic damage to public package copies. No agent binary,
 // account, provider, model, or actual user installation is used by these tests.
@@ -33,7 +33,8 @@ test('generated plugin manifest includes every release method/resource and only 
   for (const method of [completeness.parent, ...completeness.outcomes]) assert.equal(entries.get(`skills/${methodPath(method.name)}`), method.sha256);
 
   for (const item of completeness.requiredResources) assert.equal(entries.get(`skills/${item.path}`), item.sha256);
-  assert.deepEqual([...entries.keys()].filter(path => /(^|\/)SKILL\.md$/.test(path) && path.startsWith('skills/')), ['skills/conquistador/SKILL.md']);
+  assert.deepEqual([...entries.keys()].filter(path => /(^|\/)SKILL\.md$/.test(path) && path.startsWith('skills/')),
+    ['skills/conquistador/SKILL.md', 'skills/copy/SKILL.md', 'skills/position/SKILL.md']);
   // 35 method commands plus 6 meta commands (init, pin, check, connect, review, doctor).
   assert.equal([...entries.keys()].filter(path => /^skills\/conquistador\/commands\/[^/]+\/COMMAND\.md$/.test(path)).length, 41);
   assert.equal(entries.has('hosts/coding-agent/operator.mjs'), false);

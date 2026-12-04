@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path, { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkCopies, copyManifestPath, findDuplicateGroups, readCopyManifest, repoPath, syncCopies, validateCopyManifest } from './method-copies.mjs';
-import { internalPath, internalText, methodOwner, regularFiles, subsetLinks } from './method-library.mjs';
+import { internalPath, internalText, regularFiles, subsetLinks } from './method-library.mjs';
 import { resolveDomainSelection, shouldStageSkillPath } from './domain-package.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -92,6 +92,12 @@ for (const [mode, library] of [['conquistador', 'library'], ['plugin', 'skills/c
   test(`${mode} install carries every declared copy with its source bytes`, t => {
     const target = install(t, mode);
     for (const { key, group } of declared) {
+      if (!key.startsWith('skills/conquistador/')) {
+        const installed = join(target, key);
+        if (mode === 'plugin') assert.equal(readFileSync(installed, 'utf8'), sourceText(group.source), key);
+        else assert.equal(existsSync(installed), false, key);
+        continue;
+      }
       const installed = join(target, library, ...internalPath(key.slice('skills/'.length)).split('/'));
       assert.ok(existsSync(installed), `${mode} is missing ${key}`);
       assert.equal(readFileSync(installed, 'utf8'), internalText(sourceText(group.source)), `${mode}: ${key}`);
@@ -104,13 +110,18 @@ test('domain installs keep selected copies, omit unselected ones, and adapt only
     allowed: { roles: [], skills: ['video', 'social', 'measure', 'creative'], workflows: ['report'], tools: ['host-model'], knowledgeHandles: [] } };
   const target = install(t, 'plugin', ['--domain', parent => { writeFileSync(join(parent, 'domain.json'), JSON.stringify(domain)); return join(parent, 'domain.json'); }]);
   const selection = resolveDomainSelection(root, domain);
-  const files = regularFiles(join(root, 'skills')).filter(file => shouldStageSkillPath(`skills/${file}`, selection));
+  const files = regularFiles(join(root, 'skills'), 'conquistador').filter(file => shouldStageSkillPath(`skills/${file}`, selection));
   let kept = 0, omitted = 0;
   for (const { key, group } of declared) {
+    if (!key.startsWith('skills/conquistador/')) {
+      const installed = join(target, key);
+      if (shouldStageSkillPath(key, selection)) assert.equal(readFileSync(installed, 'utf8'), sourceText(group.source), key);
+      else assert.equal(existsSync(installed), false, key);
+      continue;
+    }
     const libraryKey = key.slice('skills/'.length);
     const installed = join(target, 'skills/conquistador/library', ...internalPath(libraryKey).split('/'));
     if (!files.includes(libraryKey)) { assert.equal(existsSync(installed), false, `unselected ${key}`); omitted += 1; continue; }
-    assert.ok(methodOwner(libraryKey), key);
     assert.equal(readFileSync(installed, 'utf8'), internalText(subsetLinks(sourceText(group.source), libraryKey, files)), `domain: ${key}`);
     kept += 1;
   }
