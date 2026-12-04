@@ -12,8 +12,7 @@ growth doctrine on real tasks.
 
 ## Next
 
-- Hung judges eight sealed pairs each for `position`, `copy` and `diagnose`. A tie passes.
-  Use the [blind pilot procedure](next/pilot/README.md) before promoting any candidate.
+- Compare revised `position`, `copy` and `diagnose` against the shipping entries on a target coding agent. The original ballot covers earlier drafts. [Pilot findings](docs/RFC-REQUIREMENTS-SKILLS.md#pilot-findings)
 - Growth doctrine on real tasks: blind comparisons. The parent skill body is near its
   6,500-byte limit, so deeper wiring needs room first.
 - Diagnosis, prioritization, campaigns, and measurement follow the same funnel spine.

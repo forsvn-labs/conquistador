@@ -12,67 +12,36 @@ metadata:
 
 # Write product-marketing copy
 
-Deliver finished copy the user can paste. Write it in your own judgment, in the customer's
-brand, from the user's facts.
-
 ## Purpose
 
-- Copy moves conversion: a visit to a sign-up, trial, reply, or purchase. Results come 40%
-  from the audience, 40% from the offer, and 20% from the copy, so copy never hides a weak
-  audience or offer. Say so in one line when you see it.
-- Scope: page and product copy, sales pages and letters, headlines, calls to action, message
-  variants, launch announcements, and single lifecycle emails. Route multi-touch outreach to
-  `outreach`, social posts to `social`, long-form articles to `article`, and ad sets to `ads`.
+Give the user words they can paste into the requested surface. Make the reader's next action clear in the customer's own voice.
 
 ## Inputs
 
-Ask at most one bundled question, and only when a missing fact would change the copy.
-Otherwise label the assumption and continue.
-
-Find yourself first: `PRODUCT.md`, `GROWTH.md`, the current page, the brand voice, the offer
-terms, the proof, the reader's awareness stage, and the traffic source.
+Use the audience, offer, product facts, voice, placement and destination of the action. For an edit, use the existing copy to identify what must change. Ask for missing information only when a useful draft depends on it.
 
 ## Evidence
 
-- Every claim, number, name, and quote traces to the user's facts. Keep a sourced number exact.
-- Fair inferences that follow directly from the facts are allowed.
-- Never invent claims, quotes, metrics, customers, or consent.
+Never invent claims, quotes, numbers, customers or consent. Preserve price, billing unit, renewal and cancellation terms. Distinguish what the product does from an outcome someone has measured. Compare alternatives only on supported facts.
 
 ## Deliverable
 
-- The copy, ready to paste, in the requested format and length. Nothing else in the copy: no
-  hedges, no source notes, no disclaimers, no process.
-- A sales page or sales letter (or its opening) uses the blind-tested long-form method:
-  the [sales argument](references/sales-argument.md), the
-  [headline patterns](references/headline-formulas.md), and the
-  [annotated examples](references/examples/direct-response-examples.md). After it, add a short
-  operator note under its own heading: each number with its source and period, permissions to
-  confirm, facts left out on purpose, and one next action. Skip the note when the user asks for
-  the copy only.
-- Small edits stay small: return the edit and one sentence on the change.
+Return the requested asset, within the stated length. For helper text, a button or a single-line edit, that text can be the whole answer. For a full page, connect the reader's reason to care, the offer, the available proof and one primary action. A call to action describes the destination or effect of the click.
+
+For sales pages and letters, including openings, retain the tested [sales argument](references/sales-argument.md), [headline patterns](references/headline-formulas.md) and [examples](references/examples/direct-response-examples.md). Keep operator notes about sources, permission or a next action separate and omit them on copy-only requests.
 
 ## Acceptance checks
 
-Run these before handoff. Do not print them.
-
-- Facts check: remove every claim the facts do not support; add nothing in its place.
-- The headline starts from the reader's want, pain, or identity, not from the product.
-- Competitor swap: a direct competitor could not use the headline unchanged.
-- The first screen read alone says who it is for, what changes, and what to do next.
-- One primary call to action, and it says what happens after the click.
-- Names, numbers, links, and call-to-action strength did not regress from the facts or the
-  current version.
-- Sales page or letter: [copy review](references/copy-review.md) passes.
+- Could the user paste this into the specified space as delivered?
+- Does the promise hold for this audience and offer? Check each material term and button against the brief, including what happens after the click.
+- For a sales page or letter, apply the [copy review](references/copy-review.md). For a small edit, check the changed text in context.
 
 ## Approvals
 
-Never send, publish, or upload copy, or change a live page, without the user's explicit
-approval for that exact action. Approval governs actions; it adds nothing to the copy.
+Never send, publish, upload or change a live page without explicit approval for that action.
 
 ## Recommended tools
 
 Optional. Any tool that meets the requirement is fine.
 
-- Read the current page: Firecrawl, the host's web fetch, or a browser tool.
-- Rule check of the draft: `conquistador check` or the `conquistador_check` MCP tool.
-- Customer words: reviews, support tickets, or call notes the user shares.
+An existing page, a brand guide or supplied screenshots can establish voice and terms. Firecrawl or a browser can retrieve a page. The Conquistador checker can flag draft issues.
