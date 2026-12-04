@@ -1328,7 +1328,7 @@
     },
     {
       "path": "skills/conquistador/commands/creative/agents/prompt-author-agent.md",
-      "sha256": "f3630f93d4e31581648dd94867f32fe56c81dadd3364b2477e151d8cb3bd0179"
+      "sha256": "cb0a4068a1fd11ce5f59d03c1b06339f52d94a209d5a4711bdc2e857bad06f9b"
     },
     {
       "path": "skills/conquistador/commands/creative/agents/prompt-craft-agent.md",
@@ -1368,7 +1368,7 @@
     },
     {
       "path": "skills/conquistador/commands/creative/references/asset-format-conventions.md",
-      "sha256": "62b27d65b03bff5f23980e0a9e5a02caa733b62ca4a8ca9ab4fe922ea7d7dfd9"
+      "sha256": "defdfba432237bd36db4154bcc487d12bd425eff98c0017abcac5547725ff057"
     },
     {
       "path": "skills/conquistador/commands/creative/references/asset-types.md",
@@ -1408,7 +1408,7 @@
     },
     {
       "path": "skills/conquistador/commands/creative/references/image-engine-dialects.md",
-      "sha256": "41b290afa654a4def8ca271360b8f265b4eb049a559fe0ecb3bd1b4f7f8f5ecb"
+      "sha256": "df426314edb949da9d477180e12a640e6d19990923dc30f14a39e5fb8f864685"
     },
     {
       "path": "skills/conquistador/commands/creative/references/ooh-anti-patterns.md",
@@ -5096,7 +5096,7 @@
     },
     {
       "path": "tools/search-index.json",
-      "sha256": "bd75ee25a4c990f93297fec2e10d42c13c39bb6c947fe25a8299748e532aa906"
+      "sha256": "74bc377bd887e55228e548cb0b14c35ec47eb5d3c4ec832734f890822f70410a"
     },
     {
       "path": "tools/skills-mcp.mjs",

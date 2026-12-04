@@ -7,8 +7,6 @@ growth doctrine on real tasks.
 
 - Summit icon across the project image, docs favicon and logos, and Codex plugin icons:
   merged in [PR #128](https://github.com/forsvn-labs/conquistador/pull/128). Reaches plugin users with the next package release.
-- Freshness check: the weekly run fails because `image-engine-dialects.md` (verified 2026-06) is overdue.
-  Recheck it against a current source and update its date. See [META-WATCH](docs/META-WATCH.md).
 
 ## Next
 

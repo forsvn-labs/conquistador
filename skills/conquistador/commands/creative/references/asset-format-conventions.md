@@ -155,9 +155,9 @@ DO NOT:
 
 [The bound `tool_targets.image` engine's dialect, OR a multi-engine hints table when tool-agnostic (≥3 families). Speak real controls + the text-in-image routing caveat; route copy-critical slots to a strong-text engine. Spellings are a snapshot — verify current syntax. Full dialect: `references/image-engine-dialects.md`. Examples:]
 
-**Midjourney (v7):** `--ar [aspect] --style raw --stylize [0-1000]`; style ref `--sref [url] --sw [0-1000]`; subject lock `--oref [url] --ow [0-1000]`; negative `--no [x]`. Weak in-image text → typeset copy separately or route elsewhere.
-**OpenAI `gpt-image-1`:** `size` `[1024x1024 | 1536x1024 | 1024x1536]`; `quality` `[low|medium|high]`; `background` `[transparent|opaque]`. Strong text → prefer for copy-heavy / alpha slots.
-**Imagen 4 (Vertex AI):** `aspectRatio` `[1:1 | 3:4 | 4:3 | 9:16 | 16:9]`; `negativePrompt`; disable default LLM prompt-enhancement for exact brand control.
+**Midjourney:** give the aspect ratio and style reference, plus the subject-reference control for the selected version.
+**GPT Image:** specify the output size, background, and format supported by the selected model.
+**Gemini:** provide the reference image and describe the change. Use the selected model's image configuration for the aspect ratio.
 **Headless HTML + `@font-face`:** pixel-exact copy + exact hex; the floor for copy-critical OG/social cards (`references/render-engines.md`).
 ```
 

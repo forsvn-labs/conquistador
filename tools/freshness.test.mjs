@@ -159,7 +159,7 @@ test('C5 an unknown option or a bad date is a usage error', () => {
 
 test('C6 the method library has dated blocks and none is invalid', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'conquistador');
-  const report = scan(root, { now: day('2026-11-11') });
+  const report = scan(root);
   assert.ok(report.blocks.length >= 20, `found ${report.blocks.length}`);
   assert.deepEqual(report.invalid.map(block => `${block.file}:${block.line} ${block.invalid}`), []);
 });
