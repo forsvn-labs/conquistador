@@ -29,7 +29,6 @@ growth doctrine on real tasks.
 - Marketplace listing checks after distribution approval.
 - Gemini CLI hooks, consent-bound memory, and wider method-quality evaluations.
 - Open lint diagnostics and optional Promptfoo and node-forge findings.
-- Publish the doctrine's teaching page on the docs site? Hung decides.
 
 ## Shipped
 

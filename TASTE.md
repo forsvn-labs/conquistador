@@ -33,10 +33,4 @@ Errors say what failed and the next step, with no stack trace by default (brand 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
 | 2026-12-04 | Designs live in Doop; brand rules, tokens and icon builds live in conquistador-landing; the design repository retires | One design home | Hung, design home rule |
-
-## Open questions for Hung
-
-1. Docs colours: the Mintlify theme uses retired v1 tangerine. Move to the current brand?
-2. CLI palette: adopt the candidate ANSI palette, or keep terminal defaults?
-3. Answered 2026-12-04: icon builds live in conquistador-landing (`scripts/build-icons.ts`); `assets/README.md`
-   points there.
+| 2026-12-04 | Use Night camp colors in the docs. Keep the CLI on terminal defaults. | The docs share the site identity. Terminal users control their own color scheme. | Hung, brand decisions |

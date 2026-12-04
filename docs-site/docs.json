@@ -4,10 +4,11 @@
   "name": "Conquistador",
   "description": "Growth, marketing, sales, and product playbooks for AI coding agents and deployed agents. Install, use, copy check, hosted MCP, and reference.",
   "colors": {
-    "primary": "#B8400E",
-    "light": "#FF8A4C",
-    "dark": "#B8400E"
+    "primary": "#08070E",
+    "light": "#FFC24B",
+    "dark": "#08070E"
   },
+  "background": { "color": { "dark": "#08070E" } },
   "favicon": "/favicon.svg",
   "logo": {
     "light": "/logo/light.svg",
@@ -39,7 +40,7 @@
           "install/update-remove"
         ]
       },
-      { "group": "Use", "pages": ["use/overview", "use/commands", "use/plays", "use/your-playbooks"] },
+      { "group": "Use", "pages": ["use/overview", "use/growth-doctrine", "use/commands", "use/plays", "use/your-playbooks"] },
       { "group": "Copy check", "pages": ["check"] },
       {
         "group": "Deployed agents",

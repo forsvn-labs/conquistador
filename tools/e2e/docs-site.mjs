@@ -165,7 +165,7 @@ const perMinute = /name = "MCP_LIMITER"[\s\S]*?limit = (\d+)/.exec(read('wrangle
 const facts = {
   'install/overview': ['--surface', '--apps', '--executor-name', '--bot-out', '--json', '--plain'],
   'install/hosted-mcp': ['conquistador login', 'conquistador whoami', 'conquistador logout', 'conquistador keys create', '/signup', 'cq_', `${perMinute} requests per minute`],
-  'install/executor': ['addServer', '1.5.40', 'executor daemon run'],
+  'install/executor': ['mcp install --executor', 'Connect an agent', 'Executor 2', 'Executor 1'],
   'install/mcp-apps': ['conquistador-backup', 'Cursor'],
 };
 const factGaps = Object.entries(facts).flatMap(([name, needles]) => needles.filter(needle => !page(name).includes(needle)).map(needle => `${name}: ${needle}`));

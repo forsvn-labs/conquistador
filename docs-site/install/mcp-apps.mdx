@@ -33,7 +33,9 @@ Review and install only the selected MCP connections:
 npx conquistador@latest mcp install --apps=zed,vscode
 ```
 
-The installer stages a stable server copy and preserves other client settings.
+The installer stages a stable server copy. Before changing an existing configuration file,
+it saves the original beside it with a `.conquistador-backup` suffix. If you use the
+Cursor plugin, it already supplies the MCP server.
 It does not register skills or hooks. Run `npx conquistador@latest doctor` to check
 managed entries and `npx conquistador@latest remove` to review their removal.
 
