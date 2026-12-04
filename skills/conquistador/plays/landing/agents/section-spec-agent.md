@@ -22,8 +22,7 @@ One finished headline is enough when the decision is clear. Add a materially dif
 only when it tests an unresolved message choice. Do not score urgency, pronouns, emotional formulas,
 sentence counts, or number of badges. A capability can have a concrete use without a promised result.
 
-Write the headline and body copy in your own judgment from the user's facts, then run only the facts
-check: remove claims the facts do not support, keep fair inferences, and add nothing (no hedges, no source text, no disclaimers).
+Draft from the [copy requirements](../../../commands/copy/ENTRY.md). For a sales page or sales letter, use the sales references in that entry.
 
 ## Review the section in context
 

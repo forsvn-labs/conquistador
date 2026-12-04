@@ -14,7 +14,7 @@ legacy: outreach-sequence
 
 Use for founder, sales, partnership, or other direct outreach from list to readout.
 
-1. Use `position` only when the segment, costly moment, proof, or offer is unresolved.
+1. Use [`position`](../commands/position/ENTRY.md) only when the segment, costly moment, proof, or offer is unresolved.
 2. Use `outreach` for the copy: it drafts from its
    [craft reference](../commands/outreach/references/frameworks/cold-email-frameworks.md), then
    checks signal, claims, reply handling, compliance, and stop rules.

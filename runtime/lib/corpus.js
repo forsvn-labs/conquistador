@@ -1,7 +1,7 @@
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import { posix, resolve } from "node:path";
 import { canonicalJson, deepFreeze, sha256 } from "./canonical.js";
-import { commandDocumentFor, isThinCommand, isThinPlay } from "../../tools/method-policy.mjs";
+import { commandDocumentFor, isThinCommand, isThinPlay, requirementsFiles } from "../../tools/method-policy.mjs";
 import { PARENT_JOBS, requestedEngineeringOutcome, isEngineeringOutcome, isEngineeringWorkflow, } from "./routing-manifest.js";
 const JOB_MARKERS = [
     "launch or grow this",
@@ -155,16 +155,19 @@ function selectionFor(files, descriptor, prompt) {
         && selectedWorkflows.every(file => isThinPlay(PLAY_DOCUMENT.exec(file.id)[1]));
     // Rank the original method metadata so changing the served document cannot change the route.
     const entries = new Set();
-    const frontDoors = selectedOutcomes.map(file => {
-        const document = commandDocumentFor(commandId(file.id), prompt);
-        if (document === "COMMAND.md")
-            return file;
-        const id = file.id.replace(/COMMAND\.md$/, document);
-        const entry = byId.get(id);
-        if (!entry)
-            throw new Error(`[conquistador.corpus] method entry is missing: ${id}`);
-        entries.add(id);
-        return entry;
+    const frontDoors = selectedOutcomes.flatMap(file => {
+        const name = commandId(file.id);
+        const documents = requirementsFiles(name, prompt) ?? [commandDocumentFor(name, prompt)];
+        return documents.map(document => {
+            if (document === "COMMAND.md")
+                return file;
+            const id = file.id.replace(/COMMAND\.md$/, document);
+            const entry = byId.get(id);
+            if (!entry)
+                throw new Error(`[conquistador.corpus] method entry is missing: ${id}`);
+            entries.add(id);
+            return entry;
+        });
     });
     const required = passThrough ? [] : requiredIds.map((id) => byId.get(id)).filter((file) => Boolean(file));
     const initial = [...frontDoors, ...selectedWorkflows, ...selectedContext];

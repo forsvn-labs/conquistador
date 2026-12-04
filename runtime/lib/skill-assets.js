@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
 import { posix, resolve } from "node:path";
 import { sha256 } from "./canonical.js";
-import { commandDocumentFor } from "../../tools/method-policy.mjs";
+import { commandDocumentFor, requirementsFiles } from "../../tools/method-policy.mjs";
 const sourceSkillsRoot = resolve(import.meta.dirname, "../../skills/skills");
 export const DEFAULT_SKILLS_ROOT = existsSync(resolve(sourceSkillsRoot, "conquistador/SKILL.md"))
     ? sourceSkillsRoot
@@ -46,7 +46,8 @@ export function skillMethodContext(assets, maximumBytes = 24_000, { task = "" } 
     const entry = commandDocumentFor(assets.skillId, task);
     if (!byPath.get(entry)?.content)
         throw new Error("skill entry is missing");
-    const queue = [entry];
+    const requirements = requirementsFiles(assets.skillId, task);
+    const queue = [...(requirements ?? [entry])];
     const seen = new Set();
     const parts = [];
     let bytes = 0;
@@ -56,8 +57,11 @@ export function skillMethodContext(assets, maximumBytes = 24_000, { task = "" } 
             continue;
         seen.add(path);
         const file = byPath.get(path);
-        if (!file || file.content === null)
+        if (!file || file.content === null) {
+            if (requirements)
+                throw new Error(`required skill resource is missing: ${path}`);
             continue;
+        }
         // The generated playbook map tells tool-using hosts what to read. A served step has no file
         // tools and receives only the files below, so the map would be a false instruction here.
         const content = file.content.replace(/<!-- playbooks:start[\s\S]*?<!-- playbooks:end -->\n*/g, "");

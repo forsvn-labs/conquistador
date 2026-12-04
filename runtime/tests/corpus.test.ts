@@ -65,15 +65,16 @@ describe("frozen authored corpus", () => {
 describe("bounded progressive method context", () => {
   it("limits transitive reference fanout without silently claiming omitted files", () => {
     const root = fixture();
+    mkdirSync(resolve(root, "conquistador/commands/outreach"));
     const links: string[] = [];
     for (let index = 0; index < 50; index += 1) {
       links.push(`[reference ${index}](reference-${index}.md)`);
-      writeFileSync(resolve(root, `conquistador/commands/copy/reference-${index}.md`), "method detail ".repeat(2000));
+      writeFileSync(resolve(root, `conquistador/commands/outreach/reference-${index}.md`), "method detail ".repeat(2000));
     }
-    writeFileSync(resolve(root, "conquistador/commands/copy/COMMAND.md"), `Write copy.\n${links.join("\n")}`);
-    const selected = loadRuntimeCorpus(root).resolve("/conquistador copy Write a sales page");
+    writeFileSync(resolve(root, "conquistador/commands/outreach/COMMAND.md"), `Write outreach.\n${links.join("\n")}`);
+    const selected = loadRuntimeCorpus(root).resolve("/conquistador outreach Write cold emails");
     expect(Buffer.byteLength(selected.systemInstructions)).toBeLessThan(82_000);
-    expect(selected.fileIds).toContain("conquistador/commands/copy/COMMAND.md");
+    expect(selected.fileIds).toContain("conquistador/commands/outreach/COMMAND.md");
     expect(selected.omittedFileIds.length).toBeGreaterThan(0);
     expect(selected.systemInstructions).toContain("do not claim to have read omitted references");
   });

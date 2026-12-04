@@ -13,9 +13,7 @@ produces it, material objections, real proof, the terms, and the next action. Sp
 evidence and responsive behavior needed to support that argument. Finish with one test that can
 distinguish the main conversion hypothesis.
 
-Write the page copy in your own judgment from the user's facts, then run only the facts check: remove
-claims the facts do not support, keep fair inferences, and add nothing (no hedges, no source text, no
-disclaimers). When the page is a sales page or sales letter, `copy` uses its long-form method instead.
+Draft from the [copy requirements](../commands/copy/ENTRY.md). For a sales page or sales letter, use the sales references in that entry.
 
 Do not guarantee results, shame the buyer, hide terms, fabricate scarcity, or choose an implementation
 stack unless the assignment includes a verified stack and a build request. Deployment and publication

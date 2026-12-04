@@ -92,7 +92,8 @@ test('the always-read context standard ties growth work to the funnel', () => {
 // 9. Brief-only clients (MCP, CLI, app imports) never see the parent skill, so a strategy brief that
 //    does not name the doctrine leaves them without it; a thin entry that forbids every other file
 //    conflicts; inlining the doctrine would break the thin-route budget.
-const strategy = ['funnel', 'diagnose', 'prioritize', 'position', 'channels', 'budget', 'campaign', 'shape', 'measure'];
+// Position now ships its own doctrine with its requirements entry.
+const strategy = ['funnel', 'diagnose', 'prioritize', 'channels', 'budget', 'campaign', 'shape', 'measure'];
 test('strategy briefs name the doctrine and the funnel rule; their entries allow it', async () => {
   const { createBrief, packBrief, formatReadingList } = await import('./brief.mjs');
   for (const command of strategy) {
