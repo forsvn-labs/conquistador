@@ -302,25 +302,43 @@ Keep:
 ## Pilot
 
 Branch `rfc/requirements-skills`. The pilot is additive: nothing old is removed or rerouted.
+It lives in `next/`, outside the npm package and the plugin payload, so nothing ships to users
+before this RFC is accepted. The plugin installer stages only `skills/conquistador`, and a test
+requires exactly one discoverable skill in the plugin. Changing that is rollout step 3.
+To try a pilot skill, copy its folder into a host's skill folder (for example
+`cp -R next/skills/copy ~/.claude/skills/copy`).
 
 | Unit | Kind | Why this one |
 |---|---|---|
-| `skills/position/` | Research-heavy skill | The largest method (12 KB procedure, 336 KB folder). Tests the research requirements. |
-| `skills/copy/` | Creative skill | Keeps the blind-tested sales-page craft as references. Tests kept craft in a requirements skill. |
-| `skills/diagnose/` | Analysis skill | Tests the doctrine's funnel rules as acceptance checks. |
-| `skills/conquistador/workflows/launch.md` | Workflow | Chains two pilot skills and six unconverted commands. Tests mixed routing. |
+| `next/skills/position/` | Research-heavy skill | The largest method (12 KB procedure, 336 KB folder). Tests the research requirements. |
+| `next/skills/copy/` | Creative skill | Keeps the blind-tested sales-page craft as references. Tests kept craft in a requirements skill. |
+| `next/skills/diagnose/` | Analysis skill | Tests the doctrine's funnel rules as acceptance checks. |
+| `next/workflows/launch.md` | Workflow | Chains two pilot skills and six unconverted commands. Tests mixed routing. |
 
-The pilot results, the byte counts, and the test output are in the pull request.
+Byte counts. "Default load" is what the brief inlines today (the thin `ENTRY.md`).
+
+| Unit | Default load before | Full method before | Folder before | `SKILL.md` after | Folder after |
+|---|---|---|---|---|---|
+| `position` | 578 | 11,936 | 336,350 (38 files) | 3,895 | 11,873 (2 files) |
+| `copy` | 648 | 5,094 | 34,484 (8 files) | 3,494 | 24,168 (5 files) |
+| `diagnose` | 570 | 4,784 | 62,121 (17 files) | 3,228 | 11,206 (2 files) |
+| `launch` | 1,738 (play) | 2,240 | 12,743 | 2,808 (workflow) | n/a |
+
+A requirements skill is about 6 times the thin entry and a third of the full method. The
+folder shrinks most where procedure was largest. The `copy` folder keeps 20 KB of blind-tested
+sales-page craft. The `position` and `diagnose` folders each carry an 8 KB doctrine copy.
+
+The test output is in the pull request.
 
 ## Risks
 
 | Risk | Effect | Mitigation |
 |---|---|---|
-| Requirements text loses to the 600-byte thin entry in a blind test. | Longer context, no gain. | Blind-test each pilot skill against its current entry before any further conversion. Convert only on a win or a tie with better acceptance pass rate. |
+| Requirements text loses to the 600-byte thin entry in a blind test. `copy` is the highest risk: across 32 blind pairs, every copy method lost 9 to 22 against the same model with no method, except sales-page openings. | Longer context, worse copy. | Blind-test each pilot skill against its current entry before any further conversion. Convert only on a win or a tie with better acceptance pass rate. |
 | Two skills match one request (parent and `copy`). | The host picks either. | Both lead to the same method during the pilot. At cutover the parent description drops the converted commands. |
 | Skill-list size in the host prompt. | 25 descriptions cost about 5 KB in every session. | Descriptions of 200 characters or fewer; workflows stay inside the parent; move `build`, `flow`, `docs` out if needed. |
 | Name collisions with user skills (`copy`, `docs`, `build`). | A skill-copy install refuses or shadows. | Plugins namespace names (`conquistador:copy`). The installer already refuses to overwrite unowned folders. |
-| Declared copies drift. | Two doctrines disagree. | `node tools/method-copies.mjs --check` runs in `npm test`. |
+| Declared copies drift. | Two doctrines disagree. | `node tools/method-copies.mjs --check` runs in `npm test`. The pilot checks its own copies in `tools/requirements-skills.test.mjs`. |
 | Hosted MCP and npm drift. | Hosted agents get old text. | Deploy the Worker in the same release as the package. Record both in the release evidence. |
 
 ## Rollout
@@ -328,8 +346,9 @@ The pilot results, the byte counts, and the test output are in the pull request.
 1. Hung reviews this RFC and decides the open questions below.
 2. Hung blind-tests the three pilot skills against their current entries (8 sealed pairs each,
    the PR #123 method). Pass is two thirds or better.
-3. Wire the pilot skills into the parent routes, the brief, and the installers. Release as a
-   minor version. Deploy hosted MCP in the same release.
+3. Move the pilot from `next/` into `skills/`. Wire it into the parent routes, the brief, the
+   installers (`tools/install.mjs` plugin mode, `stageMethodLibrary`), the release manifests,
+   and the one-skill plugin test. Release as a minor version. Deploy hosted MCP in the same release.
 4. Convert the rest in batches of about six, strategy first (`brand`, `pricing`, `channels`,
    `funnel`, `decide`, `campaign`), then create, then review and learn, then product.
    Each batch: blind test, release, measure.
