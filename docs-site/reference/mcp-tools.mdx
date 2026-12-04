@@ -39,6 +39,11 @@ The text result has the route and the full text of the playbooks to read now. Fr
 | `readNow` | Required files left out for space. Read each with `conquistador_read` before drafting |
 | `readAtStep` | Files to read when a play reaches a step: `step` and `path` |
 | `situational` | Files to read only when the task reaches their topic |
+| `mode` | Routing result: `none`, `assist`, `command`, or `workflow` |
+| `reason` | Why the router chose that result |
+| `provenance` | Which files the brief used or deferred |
+| `budgetBytes` | Size limit for the brief in bytes |
+| `callerContextStatus` | Whether caller facts were absent, included, or retained by the caller to fit the size limit |
 
 ## `conquistador_check`
 
