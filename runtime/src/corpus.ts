@@ -3,7 +3,7 @@ import { posix, resolve } from "node:path";
 
 import { canonicalJson, deepFreeze, sha256, type Sha256 } from "./canonical.ts";
 import type { CorpusDescriptor } from "./contracts.ts";
-import { commandDocumentFor, isThinCommand, isThinPlay } from "../../tools/method-policy.mjs";
+import { commandDocumentFor, isThinCommand, isThinPlay, requirementsFiles } from "../../tools/method-policy.mjs";
 import {
   PARENT_JOBS,
   requestedEngineeringOutcome,
@@ -181,14 +181,17 @@ function selectionFor(files: readonly CorpusFile[], descriptor: CorpusDescriptor
     && selectedWorkflows.every(file => isThinPlay(PLAY_DOCUMENT.exec(file.id)![1]));
   // Rank the original method metadata so changing the served document cannot change the route.
   const entries = new Set<string>();
-  const frontDoors = selectedOutcomes.map(file => {
-    const document = commandDocumentFor(commandId(file.id)!, prompt);
-    if (document === "COMMAND.md") return file;
-    const id = file.id.replace(/COMMAND\.md$/, document);
-    const entry = byId.get(id);
-    if (!entry) throw new Error(`[conquistador.corpus] method entry is missing: ${id}`);
-    entries.add(id);
-    return entry;
+  const frontDoors = selectedOutcomes.flatMap(file => {
+    const name = commandId(file.id)!;
+    const documents = requirementsFiles(name, prompt) ?? [commandDocumentFor(name, prompt)];
+    return documents.map(document => {
+      if (document === "COMMAND.md") return file;
+      const id = file.id.replace(/COMMAND\.md$/, document);
+      const entry = byId.get(id);
+      if (!entry) throw new Error(`[conquistador.corpus] method entry is missing: ${id}`);
+      entries.add(id);
+      return entry;
+    });
   });
   const required = passThrough ? [] : requiredIds.map((id) => byId.get(id)).filter((file): file is CorpusFile => Boolean(file));
   const initial = [...frontDoors, ...selectedWorkflows, ...selectedContext];

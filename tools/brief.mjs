@@ -11,14 +11,14 @@ import { contextFiles } from './context-files.mjs';
 import { explicitInvocation, normalizeRequest } from './request-text.mjs';
 import { loadRoutingContract } from './routing-contract.mjs';
 import { methodOwner } from './method-library.mjs';
-import { isThinCommand, isThinPlay, UNCHANGED_COMMANDS } from './method-policy.mjs';
+import { isThinCommand, isThinPlay, requirementsFiles, UNCHANGED_COMMANDS } from './method-policy.mjs';
 import { packageRootOf } from './module-root.mjs';
 
 export const BRIEF_SCHEMA = 'conquistador.brief/v1';
 // Strategy briefs name the funnel-first growth doctrine, because brief-only clients (MCP, CLI, app
 // imports) never read the parent skill that links it. The file stays optional, so thin routes stay thin.
 const DOCTRINE_PATH = 'skills/conquistador/references/growth-doctrine.md';
-const DOCTRINE_COMMANDS = new Set(['funnel', 'diagnose', 'prioritize', 'position', 'channels', 'budget', 'campaign', 'shape', 'measure']);
+const DOCTRINE_COMMANDS = new Set(['funnel', 'diagnose', 'prioritize', 'channels', 'budget', 'campaign', 'shape', 'measure']);
 const doctrineFor = brief => brief.mode !== 'assist' && DOCTRINE_COMMANDS.has(brief.methods?.[0]?.name) ? DOCTRINE_PATH : null;
 const doctrineLines = path => path ? [
   'Tie the work to the funnel stage and metric it moves. Ask only for a missing fact that changes it; leave other gaps open.',
@@ -336,22 +336,14 @@ export const START_CONTEXT = Object.freeze({
   ask: 'First ask me what the product is, who it is for, and the goal.',
 });
 const START_LEAD = /^\s*Use Conquistador:\s*/i;
-// Copy is a pass-through except a sales page or sales letter. In blind tests every copy rule set made
-// a strong model's copy worse; only sales page openings improved. Other copy carries no copy file.
-const SALES_PAGE = /\bsales (?:pages?|letters?)\b/;
 // Ad drafting is a pass-through too: across three blind tests every ads rule set lost or tied, each
 // creating the opposite fault of the last. A campaign test (structure, budget, decision and kill rules)
 // is decision work and keeps the ads method; drafting carries the ads entry alone.
 // A headline or a platform name inside an ad request does not add copy or social, unless the request
 // also names one of their own deliverables.
 const OWN_DELIVERABLE = { copy: /\b(?:pages?|emails?|sales letters?|newsletters?|taglines?)\b/, social: /\b(?:posts?|captions?|threads?|tweets?)\b/ };
-// Thin by default (owner decision, 27 Oct 2026). Across about 100 blind pairs, a method beat the same model
-// alone only for outbound and social; copy, ads, and decision work lost or tied, and the method drafts added
-// process the user did not ask for. A practice whose method has not won a blind test is a pass-through: its
-// brief carries its entry alone, and its detailed files stay in the library, unlinked, until a blind test
-// brings the craft back. Kept: the winners (outreach and the outbound play, social, copy's sales page and
-// sales letter) and work that is not marketing craft (engineering, platform utilities, factcheck,
-// vietnamese, and the spec play).
+// Most entries ship alone. Position ships the growth doctrine, and sales copy keeps its
+// tested references. Other methods that kept their craft still rank their method resources.
 const UNCHANGED_METHODS = new Set(UNCHANGED_COMMANDS);
 const AD_CAMPAIGN = /\b(?:campaigns?|budgets?|kill (?:rules?|criteria)|(?:ads?|paid) tests?|test (?:plans?|structure|design)|account (?:structure|setup)|bids?|bidding|spend|optimi[sz]ation events?|scal(?:e|ing) rules?|media plan|turn (?:ads|it|them) off)\b/;
 export const taskOf = prompt => Object.values(START_CONTEXT).reduce((rest, sentence) => rest.split(sentence).join(' '), prompt).replace(START_LEAD, '').trim();
@@ -384,11 +376,10 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
   if (!methods.length && !play && !platforms.length && !(explicit || force)) {
     return { schema: BRIEF_SCHEMA, action: 'none', reason: routed.reason ?? 'no-relevant-capability', methods: [], must: [], situational: [], platforms: [], packageRoot };
   }
-  const salesPage = SALES_PAGE.test(normalizeRequest(prompt));
-  // A resource whose stated condition the request meets ranks like a required file: the sales page method
-  // leads a sales page brief by rule, not by a keyword-score margin.
-  const required = new Set([...methods.flatMap(item => item.requiredResources ?? []),
-    ...(salesPage ? (methods[0]?.resourceConditions ?? []).filter(item => /\bsales page or sales letter\b/i.test(item.when)).map(item => item.path) : [])]
+  const referencesFor = method => (requirementsFiles(method.name, prompt) ?? []).slice(1)
+    .map(file => posix.join(posix.dirname(method.path), file));
+  const promotedReferences = methods.flatMap(referencesFor);
+  const required = new Set(methods.flatMap(method => method.requiredResources ?? [])
     .map(path => path.slice(libraryRoot.length + 1)));
   const passThrough = play ? isThinPlay(play.name) : methods.length > 0 && isThinCommand(methods[0].name, prompt);
   // A thin route inlines every selected entry. Only a utility the request also selected keeps its files
@@ -397,7 +388,8 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
   const ownerOf = doc => (doc.source === 'method' && selectedNames.has(doc.method)) || (doc.source === 'play' && doc.method === play?.name) ? doc.method : null;
   const scoreDoc = (doc, owned) => {
     if (doc.kind === 'process' || doc.key === 'conquistador/welcome.md') return null;
-    if (!salesPage && doc.source === 'method' && doc.method === 'copy') return null;
+    // Promoted entries have an exact, task-specific reading list. Never rank their archives.
+    if (doc.source === 'method' && requirementsFiles(doc.method, prompt)) return null;
     if (adDrafting && doc.source === 'method' && doc.method === 'ads') return null;
     const factsChannel = doc.kind === 'channel' && FACTS_CHANNELS.has(posix.basename(doc.key, '.md')) && platforms.includes(posix.basename(doc.key, '.md'));
     if (passThrough && doc.kind !== 'user' && !(doc.source === 'method' && utilities.has(doc.method)) && !factsChannel) return null;
@@ -441,6 +433,11 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
     bytes += item.doc.bytes;
     return true;
   };
+  const deferredRequired = [];
+  for (const path of promotedReferences) {
+    const doc = index.docs.find(item => `${libraryRoot}/${item.key}` === path);
+    if (!doc || !take({ doc, score: 0, lexical: 0, sibling: false, owner: doc.method }, true)) deferredRequired.push(path);
+  }
   // The user's own playbooks outrank generic method knowledge.
   // Keep only strong matches: within 60% of the best user playbook for this task.
   const userHits = scored.filter(entry => entry.doc.kind === 'user');
@@ -453,7 +450,6 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
   }
   // The primary command's required files come before keyword-ranked extras. A small edit keeps
   // its one-file budget. A required file that does not fit is named, never dropped silently.
-  const deferredRequired = [];
   if (!assist && !passThrough) {
     const byKey = new Map(scored.map(entry => [entry.doc.key, entry]));
     for (const key of (methods[0]?.requiredResources ?? []).map(path => path.slice(libraryRoot.length + 1))) {
@@ -507,7 +503,8 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
     const label = record?.label ?? name.replaceAll('-', ' ');
     const now = position === firstStep;
     let playbooks = [];
-    if (!passThrough && !now && step.command && (salesPage || step.command !== 'copy')) {
+    const requirements = step.command && requirementsFiles(step.command, prompt);
+    if (!passThrough && !now && step.command && !requirements) {
       playbooks = index.docs.filter(doc => doc.source === 'method' && doc.method === step.command && doc.kind === 'playbook'
         && (!step.mode || !doc.key.includes('/references/modes/') || doc.key.includes(`/references/modes/${step.mode}`)))
         .map(doc => ({ doc, score: rank(doc) + (record.requiredResources ?? []).includes(`${libraryRoot}/${doc.key}`) * 3 }))
@@ -515,12 +512,15 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
         .filter(item => !seen.has(item.doc.digest)).map(view);
     }
     // A thin play's command step starts from that command's entry, not its detailed procedure.
-    const path = passThrough && step.command ? step.path.replace(/COMMAND\.md$/, 'ENTRY.md') : step.path;
+    const path = step.command && (passThrough || requirements) ? step.path.replace(/COMMAND\.md$/, 'ENTRY.md') : step.path;
     return { step: position + 1, ...(step.command ? { command: step.command } : { method: step.method }), label, path, absolute: join(packageRoot, path),
       ...(step.mode ? { mode: step.mode } : {}), ...(step.when ? { when: step.when } : {}), ...(step.for ? { for: step.for } : {}), now, playbooks };
   }) : [];
   for (const step of steps) for (const item of step.playbooks) seen.add(createHash('sha256').update(readText(item.absolute) ?? '').digest('hex'));
-  for (const path of deferredRequired) seen.add(index.docs.find(doc => `${libraryRoot}/${doc.key}` === path).digest);
+  for (const path of deferredRequired) {
+    const doc = index.docs.find(doc => `${libraryRoot}/${doc.key}` === path);
+    if (doc) seen.add(doc.digest);
+  }
   const situational = passThrough ? [] : scored.filter(item => !seen.has(item.doc.digest) && seen.add(item.doc.digest)).slice(0, LIMITS.situationalFiles);
   return {
     schema: BRIEF_SCHEMA,
@@ -629,17 +629,21 @@ Use the original request to choose the next action. This is the parent entry, no
   const budget = brief.mode === 'assist' ? 4000 : compact ? 8000 : 16000;
   limit = Number.isFinite(limit) ? Math.min(budget, Math.max(0, Math.floor(limit))) : budget;
   const primary = brief.methods[0];
+  const promoted = Boolean(requirementsFiles(primary?.name));
+  const smallRequirements = promoted && brief.mode === 'assist';
   const lead = brief.play?.steps.find(step => step.now);
   const start = lead ? `Start here: step ${lead.step} of ${brief.play.name}, ${lead.label} [${lead.command ?? lead.method}].`
     : `Start here: ${primary?.label ?? 'Selected guidance'} [${primary?.name ?? 'guidance'}].`;
-  const lines = [
+  const lines = smallRequirements ? [`Start here: ${primary.name}. Use the supplied facts.`] : [
     '# Conquistador brief', '', start,
     `Scope: ${brief.mode ?? 'command'}. Apply only to the requested deliverable.`,
     hosted ? `Hosted: you have no repository here. Return requested artifacts in the answer instead of .forsvn/ files.${brief.passThrough ? '' : ' If specialist support is unavailable, use fallbacks/sequential.md when needed.'}` : '',
     '', 'Rules for this task:',
     // A pass-through brief asks for the work alone: no method rules, labels, or review sections (thin by default).
     ...(brief.passThrough ? [
-      'Do the requested work in your own judgment from the user\'s facts. Keep small edits small.',
+      brief.methods.some(method => requirementsFiles(method.name))
+        ? "Apply the supplied requirements to the user's facts. Keep small edits small."
+        : "Do the requested work in your own judgment from the user's facts. Keep small edits small.",
       'Never invent metrics, quotes, or product facts. Preserve host permissions for sending, publishing, spending, and account changes.',
       'Return only the deliverable the user asked for.',
       ...doctrineLines(doctrineFor(brief)),
@@ -655,9 +659,10 @@ Use the original request to choose the next action. This is the parent entry, no
   // Required files lead every list. A required file this pack does not inline is named before the
   // file blocks, so the budget never drops it silently. It stays optional, not readNow (#86).
   const required = [...brief.must.filter(item => item.required).map(item => item.path), ...(brief.deferredRequired ?? [])];
-  let callerContextStatus = 'absent';
-  if (callerContext) {
-    const context = callerContext.replace(/<!--(\s*\/?\s*conquistador-file)/gi, '&lt;!--$1');
+  // Reserve space for the winning entry before repeating context the caller already holds.
+  const context = callerContext?.replace(/<!--(\s*\/?\s*conquistador-file)/gi, '&lt;!--$1');
+  let callerContextStatus = context && promoted ? 'retained-by-caller' : 'absent';
+  if (context && !promoted) {
     if (Buffer.byteLength(context) < limit / 2) {
       lines.push('', '## Caller context', '', context);
       callerContextStatus = 'included';
@@ -671,6 +676,9 @@ Use the original request to choose the next action. This is the parent entry, no
   let headerEnd = output.length;
   const inlined = [];
   const note = () => {
+    // Small requirements entries already link every applicable reference. The structured
+    // list gives their absolute library paths; repeating them here would evict the entry.
+    if (smallRequirements) return '';
     const missing = required.filter(path => !inlined.some(item => item.path === path));
     return missing.length ? `\nRequired references not inlined (budget): ${missing.join(', ')}. Expand them with conquistador_read before the stage that uses them.\n` : '';
   };
@@ -678,7 +686,8 @@ Use the original request to choose the next action. This is the parent entry, no
   const includedBlocks = [];
   const deferred = [...(brief.deferredRequired ?? []), ...(compact ? brief.must : []).map(item => item.path), ...brief.situational.map(item => item.path)];
   const provenance = [...(brief.deferredRequired ?? []), ...(compact ? brief.must : []).filter(item => item.required).map(item => item.path)]
-    .map(path => ({ path, reason: 'required by the command', bytes: 0, sha256: null, status: 'deferred', required: true }));
+    .map(path => ({ path, reason: smallRequirements ? 'required' : 'required by the command', bytes: 0,
+      sha256: null, status: 'deferred', required: true }));
   for (const item of entries) {
     let body;
     try { body = readBundled && item.source !== 'user' ? readBundled(item) : readText(item.absolute); }
@@ -706,6 +715,11 @@ Use the original request to choose the next action. This is the parent entry, no
     // Optional deferred paths go before inlined guidance: a long path name must not push out a method file.
     const optional = () => structured.situational.findLastIndex(path => !isRequired(path));
     while (encodedBytes() > limit && optional() >= 0) structured.situational.splice(optional(), 1);
+    // Staged libraries have longer paths. Deferred references remain in situational even
+    // when the small-edit budget cannot repeat their paths in provenance.
+    while (smallRequirements && encodedBytes() > limit && provenance.some(record => record.status === 'deferred')) {
+      provenance.splice(provenance.findLastIndex(record => record.status === 'deferred'), 1);
+    }
     while (encodedBytes() > limit && includedBlocks.length) {
       const block = includedBlocks.pop();
       const item = inlined.pop();
@@ -719,6 +733,15 @@ Use the original request to choose the next action. This is the parent entry, no
       structured.callerContextStatus = 'retained-by-caller';
     }
     while (encodedBytes() > limit && structured.situational.length) structured.situational.pop();
+  }
+  if (context && promoted) {
+    const block = `\n## Caller context\n\n${context}\n`;
+    // Budget the escaped JSON string, including newlines and quotes.
+    if (encodedBytes() + Buffer.byteLength(JSON.stringify(block)) <= limit) {
+      output = output.slice(0, headerEnd) + block + output.slice(headerEnd);
+      headerEnd += block.length;
+      structured.callerContextStatus = 'included';
+    }
   }
   return { structured, text: clipUtf8(render(), limit) };
 }

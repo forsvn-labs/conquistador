@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
@@ -119,8 +119,19 @@ describe("judge:generate", () => {
     writeFileSync(join(packDir, "letter", "case.json"), JSON.stringify({ practice: "copy", mode: "sales" }));
     const repoDir = temp("requirements-pilot-");
     git(repoDir, "init", "-q");
-    for (const path of ["next/skills", "skills/conquistador/commands/copy", "skills/conquistador/commands/position", "skills/conquistador/references/growth-doctrine.md"]) {
-      cpSync(resolve(root, "..", path), join(repoDir, path), { recursive: true });
+    // This commit represents the pre-promotion layout, independent of the current release.
+    const current = "skills/conquistador/commands";
+    const proposed = "next/skills";
+    const references = ["sales-argument.md", "headline-formulas.md", "examples/direct-response-examples.md", "copy-review.md"];
+    for (const file of [
+      ...["copy", "position"].flatMap(name => [`${current}/${name}/ENTRY.md`, `${proposed}/${name}/SKILL.md`]),
+      "skills/conquistador/references/growth-doctrine.md", `${proposed}/position/references/growth-doctrine.md`,
+      `${current}/copy/COMMAND.md`,
+      ...references.flatMap(name => [`${current}/copy/references/${name}`, `${proposed}/copy/references/${name}`]),
+    ]) {
+      const path = join(repoDir, file);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, `Pinned guidance from ${file}.`);
     }
     git(repoDir, "add", ".");
     git(repoDir, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "Pinned entries");

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "conquistador.plugin-completeness/v1",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -8,15 +8,15 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "2bdcb0ec5d6cc94b6a2484ec5a45fe6722c7738cfcac4bde24c09614b8fe643c"
+      "sha256": "1d4b9d696a07eba9315a85f619a894c2dc0a41a7ef532792ed0315013faa30b6"
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "ba75708d3dca7b7422d8c4c786469f26ddad856ac1db6ea3539ce70a1f2af24d"
+      "sha256": "8a3b63b431224ff26add9feca302976cad031d6c5c49b81c75c927659f1ed272"
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "3f782b213676827a9a2d56dc099550d90d40f662bdc96d1399ec5cda308c591d"
+      "sha256": "3483f45ed32cdf6470f34cb815c2e2a06e6dddb21cb54e25292d69bf89469edc"
     },
     {
       "path": ".cursor-plugin/marketplace.json",
@@ -24,7 +24,7 @@
     },
     {
       "path": ".cursor-plugin/plugin.json",
-      "sha256": "e23a76f3eba0759213a78cbbd932b85ade075fc4c7274d1c0adfc3c65e998f09"
+      "sha256": "99c86dcdc26248ea02450d670afa7db33932be7daad02dd8d133eb2d2cf5b694"
     },
     {
       "path": "agents/conquistador.md",
@@ -84,15 +84,15 @@
     },
     {
       "path": "package.json",
-      "sha256": "632ff98934084d8cfb594f99b1b65c7476b3888303ba1705ec3b77fd940dd575"
+      "sha256": "73f62ce3f304b3c6d5353b4e1daa41c8c8456ee772e304727043fb42bb642287"
     },
     {
       "path": "plugin.json",
-      "sha256": "02d851db0df7377edaaf45e83b87dbc30ce7791311d8fbe4a218e733bc834911"
+      "sha256": "ec44e10f96209eb533e077688fbdc31128925fb2387baae7f82568f59a865e01"
     },
     {
       "path": "README.md",
-      "sha256": "cb2418ab9d07f7df20777c6e664157d293c3d141a8d2b13ec52e8e7cd32c4266"
+      "sha256": "13c653d9e75a9bf085ef5dce90b0a7cf6718ac8bf8cc81688ea1559226d7bbcd"
     },
     {
       "path": "SKILL.md",
@@ -1260,7 +1260,7 @@
     },
     {
       "path": "skills/conquistador/commands/copy/ENTRY.md",
-      "sha256": "3b21335bd37db8ccb44456591656530008370ca3c37fdd3af28d599469041293"
+      "sha256": "a84257071ddbd4735598ed79b683b0f6566e40cd773ca117a8f077741d2fc19c"
     },
     {
       "path": "skills/conquistador/commands/copy/references/copy-review.md",
@@ -2600,11 +2600,11 @@
     },
     {
       "path": "skills/conquistador/commands/position/COMMAND.md",
-      "sha256": "fbc5568420f5950377b73c7cc7fbcad9da8eaa1dc5ba7c9e7183c8549d2fee35"
+      "sha256": "085891a9a97358929aaf29c79d3c307a4886a4af31fbe467d2a32a28560c2524"
     },
     {
       "path": "skills/conquistador/commands/position/ENTRY.md",
-      "sha256": "1387b7dc26586f07536bbdedbb868983140cb79e18a0b8fb753574c227470e81"
+      "sha256": "19ffc23a5a2257793ae58dd5c98c63d60dde09d2757d92159a463e8978c0e31f"
     },
     {
       "path": "skills/conquistador/commands/position/fallbacks/sequential.md",
@@ -2645,6 +2645,10 @@
     {
       "path": "skills/conquistador/commands/position/references/gap-analysis-template.md",
       "sha256": "6a8e1e6000b061ad8158868aef9ef8b43e3972b68f21742cc57d6f5b5b6b02de"
+    },
+    {
+      "path": "skills/conquistador/commands/position/references/growth-doctrine.md",
+      "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338"
     },
     {
       "path": "skills/conquistador/commands/position/references/habitat-mapping.md",
@@ -4148,7 +4152,7 @@
     },
     {
       "path": "skills/conquistador/plays/appstore.md",
-      "sha256": "e8590af781d864f70016b7eaddc2f1cf6f1a7b9f8b7df0c8b6f26a27b64c753a"
+      "sha256": "af662ad6d58a954c8c3019d8c29911f09178eda8355f3809d6095ba78a644a67"
     },
     {
       "path": "skills/conquistador/plays/appstore/COMMAND.md",
@@ -4220,7 +4224,7 @@
     },
     {
       "path": "skills/conquistador/plays/gtm.md",
-      "sha256": "75e52bb55728275e3c43cc586e7949c06da5e564444e0d224cea03480b087647"
+      "sha256": "6a715e7957a39e2e8aa85617d954b2c8390cefacc2dc39049495edc251b2fa34"
     },
     {
       "path": "skills/conquistador/plays/gtm/COMMAND.md",
@@ -4264,7 +4268,7 @@
     },
     {
       "path": "skills/conquistador/plays/landing.md",
-      "sha256": "4d547fa5d7c0ba0ce3c8ec0d2fe7a674668e3f8388e038c77d76273b150d9426"
+      "sha256": "bd0e1898cd31f3b5f849d821368f2e45e61d79d59920dea2b4cb8deff2dfe9ef"
     },
     {
       "path": "skills/conquistador/plays/landing/agents/architecture-agent.md",
@@ -4300,7 +4304,7 @@
     },
     {
       "path": "skills/conquistador/plays/landing/agents/section-spec-agent.md",
-      "sha256": "2282f871dca2e07aac1fc6e1475c23b446fa531ce70e02c817bf6129c475015f"
+      "sha256": "e8f89b8d1a092bbd5519afa2f9d2233d396ca7dc493dcfea4d7def4aec0ff6e4"
     },
     {
       "path": "skills/conquistador/plays/landing/COMMAND.md",
@@ -4380,7 +4384,7 @@
     },
     {
       "path": "skills/conquistador/plays/launch.md",
-      "sha256": "f7e9c112eae5ecfdf5d36495bf193b8bd96bb7e40a91d51fc00b5e4cb5f4d3f0"
+      "sha256": "366e1e1f122b8363d8d1fc9a4f6dfbbb8a4abbfc073f1b0c422d7f604cae035e"
     },
     {
       "path": "skills/conquistador/plays/launch/agents/bundle-critic-agent.md",
@@ -4408,7 +4412,7 @@
     },
     {
       "path": "skills/conquistador/plays/lifecycle.md",
-      "sha256": "7497ae8e543d8af8eae38240d1a30ef4e58113e2f07ea5047f43c7cb6680c79c"
+      "sha256": "047de858c92061546406036eeed670e3105ffc19931b4591a5fbc577a6b29d84"
     },
     {
       "path": "skills/conquistador/plays/lifecycle/agents/copy.md",
@@ -4460,11 +4464,11 @@
     },
     {
       "path": "skills/conquistador/plays/outbound.md",
-      "sha256": "83b4b2be2d8a7046fd51664d3790a2d8579bdaffee651fe6aa3738b6ca6efacd"
+      "sha256": "a7bb1b8923d330206af3130c6f0f3b1994871cc5094efc47de5b2aa738df34cd"
     },
     {
       "path": "skills/conquistador/plays/paid.md",
-      "sha256": "e2c65524e3864ae3c05683a7cb27c332b73554d59524c5f8d9078db6303e059b"
+      "sha256": "46d68ee20071d7c97fcb7b5fc62fd8b2ff5190ad1a3e5c52fefa1453b94508e5"
     },
     {
       "path": "skills/conquistador/plays/paid/COMMAND.md",
@@ -4480,7 +4484,7 @@
     },
     {
       "path": "skills/conquistador/plays/press.md",
-      "sha256": "603225468dd190c2d28730985a18a168c9687934edaa04243e6d4edc2167d801"
+      "sha256": "ea4a857b76484cbc6af29df2f72f267e31125b88df46459a43cc2dce072ed4ce"
     },
     {
       "path": "skills/conquistador/plays/press/COMMAND.md",
@@ -4488,7 +4492,7 @@
     },
     {
       "path": "skills/conquistador/plays/pseo.md",
-      "sha256": "b6e4bc175f3403e75bb7090f489f21f1a00a0f0978178fb24fe2b20edda3a25c"
+      "sha256": "5164789c2bfc70be721fd4ebbe82239978e019c34e83a812586ae535983d2bb2"
     },
     {
       "path": "skills/conquistador/plays/pseo/COMMAND.md",
@@ -4540,7 +4544,7 @@
     },
     {
       "path": "skills/conquistador/plays/referral.md",
-      "sha256": "f8cdcbc972dedce2c773eeda104095f17202dc4171349ca956ef1b188f8ddc58"
+      "sha256": "9454a5fcb3ed62caba28bc75b6ec1c98f887605a00499f6dfef87b1fe1e3683b"
     },
     {
       "path": "skills/conquistador/plays/referral/agents/critic.md",
@@ -4908,11 +4912,11 @@
     },
     {
       "path": "skills/conquistador/routing-contract.json",
-      "sha256": "097018b29bf7971b4bbcdb1ac43d3d2e16d000084e9867771a27ee604ca2b0df"
+      "sha256": "8ad20a1253c920f9be964bbfbf6d665547979de37b6f1466ffc9ff2101b12e0c"
     },
     {
       "path": "skills/conquistador/routing-overlay.json",
-      "sha256": "2125a327d1b75d5de64c5a58e9e8336ed56fe42f597250eb80c792781d4c6ca9"
+      "sha256": "91994f4388bbd510bc94ec9de7caf1a38293e5bb78dd8b64f1e9a845a5fe6e23"
     },
     {
       "path": "skills/conquistador/rubrics/composition.md",
@@ -4940,7 +4944,7 @@
     },
     {
       "path": "skills/conquistador/specialists/copy-agent.md",
-      "sha256": "df4b0c0b2dffa5d03dc649815139f1270c46dd7c5155ecf758dcf1bf1820de25"
+      "sha256": "3e748c4d1d4335b38e6b7fbcb59e6d04d129b6a0b447e43d3ab2cf7269d14d5f"
     },
     {
       "path": "skills/conquistador/specialists/creative-assets-agent.md",
@@ -4964,7 +4968,7 @@
     },
     {
       "path": "skills/conquistador/specialists/dr-landing-agent.md",
-      "sha256": "02a6fe52c42b5c2b1dc9473710e7801aaa537a49b5e6e588f46bdd7a447d409d"
+      "sha256": "2562e3f83878513757b111fea25184729f6f8f56125ee90af54f37016c4655a1"
     },
     {
       "path": "skills/conquistador/specialists/roster.md",
@@ -4972,7 +4976,7 @@
     },
     {
       "path": "skills/conquistador/specialists/saas-landing-agent.md",
-      "sha256": "697995b08c99df5fd3e7882a0a88876fd7674632f2937e734534982a4521ca8c"
+      "sha256": "28d1fa057827acbbc865f554995e77e10b9b2bf30d60fe1350f7fd454c81bf9e"
     },
     {
       "path": "skills/conquistador/standards/context.md",
@@ -5015,8 +5019,36 @@
       "sha256": "5d3193312b3787d341864bd82af34204fbb400a7bd912a6dbf22ac15a65a9821"
     },
     {
+      "path": "skills/copy/references/copy-review.md",
+      "sha256": "9e8f085597bb475c85c4d875e5092180b04964d70e1ed12ff417cc756828ae97"
+    },
+    {
+      "path": "skills/copy/references/examples/direct-response-examples.md",
+      "sha256": "b9cc34b9881a0786d8328cf08f776e0e3bf1075c191989c8d6ee0ffd2d2f45f4"
+    },
+    {
+      "path": "skills/copy/references/headline-formulas.md",
+      "sha256": "98e6b83ed2261fa7409e1d08cb376f9661f4c44ecabd13a2d745ac105e04eda3"
+    },
+    {
+      "path": "skills/copy/references/sales-argument.md",
+      "sha256": "daab5f668aa9f4b75407e602b4f1b368b2c7c1a1e311f90662c85d725a4df3ec"
+    },
+    {
+      "path": "skills/copy/SKILL.md",
+      "sha256": "48718b7daa7b2eb07c034e081827b1aa2cf2fc53b76b92625ba3695c639205a5"
+    },
+    {
+      "path": "skills/position/references/growth-doctrine.md",
+      "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338"
+    },
+    {
+      "path": "skills/position/SKILL.md",
+      "sha256": "63863dd5f0fe09e2766e6a75cbf14fbce0762cb80d397743b6b2e5ef30e75324"
+    },
+    {
       "path": "tools/brief.mjs",
-      "sha256": "fa04e89a534eaf74ecf93a5c16cedb45239646c976f8dc46399187f643d3c723"
+      "sha256": "e72b8b7d5637b37d868637254880c6e594bcdfe316d18b35ac4fc095816870ea"
     },
     {
       "path": "tools/check-receipt.mjs",
@@ -5060,11 +5092,11 @@
     },
     {
       "path": "tools/method-library.mjs",
-      "sha256": "3bc7a32d1fb4d3ad66ed24ddcf525cdad560494cfbe41459e46f59281ad9af05"
+      "sha256": "aaab9d856aa60fd5dc5f5b0a7d6e5d3198ad220c8d6523d85d86f86d286c4a42"
     },
     {
       "path": "tools/method-policy.mjs",
-      "sha256": "3583e25b8be8840e44f481ce6aadd6e5f0c87ee882a8250c656564472bcd7a5b"
+      "sha256": "1db84751a7379d06030bf1c09454cb8c5446a70fd2ec6c0523c29d19952afa59"
     },
     {
       "path": "tools/module-root.mjs",
@@ -5072,7 +5104,7 @@
     },
     {
       "path": "tools/plugin-contracts.mjs",
-      "sha256": "358f61f266a456674723fa1026a3f5b90a11c8f7c2c5c7896cf5009fec4418a1"
+      "sha256": "ba2eafbfd0a84cd4675b321e918b2444b141fe42cb40417ded54c37f75860394"
     },
     {
       "path": "tools/prompt-advice.mjs",
@@ -5088,7 +5120,7 @@
     },
     {
       "path": "tools/routing-contract.mjs",
-      "sha256": "d86a7bffe9c9413da0ddf752607baf736063895e5b27c9dc3d53cd99b3061611"
+      "sha256": "c2fae46a28a3360d2c1be071305d83e564812203c677b304f6204d9cc258ad95"
     },
     {
       "path": "tools/rubric-gate.mjs",
@@ -5096,7 +5128,7 @@
     },
     {
       "path": "tools/search-index.json",
-      "sha256": "74bc377bd887e55228e548cb0b14c35ec47eb5d3c4ec832734f890822f70410a"
+      "sha256": "e31c9cee49d55dc50874e9d294adf714c8f6a886f3fcad5a09e5e0e16a64fcf0"
     },
     {
       "path": "tools/skills-mcp.mjs",

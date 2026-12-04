@@ -5,7 +5,7 @@ export const routes = [
   { id: 'operator', label: 'Complete project operator', targets: ['operator'], mode: 'single-agent', folder: '.conquistador',
     contents: complete, boundary: 'Shared project files and the explicit BB team adapter. Default onboarding selects one host. Use --advanced or --hosts to combine hosts. Your host supplies execution; setup does not register BB or automatic request routing.' },
   { id: 'plugin', label: 'Native host plugin', targets: ['claude-plugin', 'codex-plugin', 'copilot-plugin', 'agent-plugins'], mode: 'plugin', folder: '.conquistador-plugin',
-    contents: complete, boundary: 'Prefer your native host manager. Setup prepares a local source only. Claude local scope is project-local; Codex and Copilot registration is user-level. The manager owns activated copies, updates, and removal.' },
+    contents: `${complete} Hosts can also discover the standalone copy and position skills when the domain allows them.`, boundary: 'Prefer your native host manager. Setup prepares a local source only. Claude local scope is project-local; Codex and Copilot registration is user-level. The manager owns activated copies, updates, and removal.' },
   { id: 'skill', label: 'Native host skills', targets: ['codex', 'claude-code', 'copilot', 'cursor', 'skill'], mode: 'conquistador', folder: '.agents/skills/conquistador',
     contents: 'One discoverable parent with all 38 internal methods and the manual operator profile. No portable agent schemas or BB adapter.',
     boundary: 'Your host discovers the parent and loads selected methods after routing. Choose skill:NAME explicitly for just one specialist. This compact copy is not the complete executable operator.' },

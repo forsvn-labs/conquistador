@@ -1,5 +1,5 @@
 // Pilot of docs/RFC-REQUIREMENTS-SKILLS.md: standalone requirements skills and one workflow.
-// The pilot lives in next/, outside the npm package and the plugin payload, until the human blind test passes for that skill.
+// The promoted skills ship in skills/. The remaining candidate stays in next/.
 // Failure modes, listed before the skills were written:
 //  1. a pilot skill folder without SKILL.md, or a front-matter name that differs from its folder;
 //  2. a description longer than 200 characters (every description loads in every host session);
@@ -22,7 +22,9 @@ import { fileURLToPath } from 'node:url';
 import { createBrief } from './brief.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const skills = join(root, 'next/skills');
+const shipping = join(root, 'skills');
+const candidates = join(root, 'next/skills');
+const folderFor = name => join(name === 'diagnose' ? candidates : shipping, name);
 const workflows = join(root, 'next/workflows');
 const parent = join(root, 'skills/conquistador');
 const PILOT = ['copy', 'diagnose', 'position'];
@@ -38,11 +40,16 @@ const field = (front, name) => front.match(new RegExp(`^${name}:\\s*"?(.*?)"?$`,
 const files = directory => readdirSync(directory, { recursive: true }).map(name => join(directory, name)).filter(path => statSync(path).isFile());
 const links = text => [...text.replace(/```[\s\S]*?```/g, '').matchAll(/\]\(([^)\s]+)\)/g)].map(match => match[1])
   .filter(target => !/^(?:[a-z]+:|#)/i.test(target)).map(target => target.split('#')[0]);
-const bodyOf = name => split(read(join(skills, name, 'SKILL.md'))).body;
+const bodyOf = name => split(read(join(folderFor(name), 'SKILL.md'))).body;
+
+test('only the two winning pilots are discoverable in the shipped skills directory', () => {
+  assert.deepEqual(readdirSync(shipping).sort(), ['conquistador', 'copy', 'position']);
+  assert.deepEqual(readdirSync(candidates), ['diagnose']);
+});
 
 for (const name of PILOT) {
   test(`${name}: discoverable skill with a short description and a bounded body`, () => {
-    const { front, body } = split(read(join(skills, name, 'SKILL.md')));
+    const { front, body } = split(read(join(folderFor(name), 'SKILL.md')));
     assert.equal(field(front, 'name'), name);
     const description = field(front, 'description');
     assert.ok(description && description.length <= 200, `${name} description is ${description?.length} characters`);
@@ -56,7 +63,7 @@ for (const name of PILOT) {
   });
 
   test(`${name}: every link resolves inside the skill folder`, () => {
-    const folder = join(skills, name);
+    const folder = folderFor(name);
     for (const path of files(folder).filter(file => file.endsWith('.md'))) {
       for (const target of links(read(path))) {
         const absolute = resolve(dirname(path), target);
@@ -81,7 +88,7 @@ for (const name of PILOT) {
   });
 
   test(`${name}: carries no deleted procedure`, () => {
-    const folder = join(skills, name);
+    const folder = folderFor(name);
     assert.ok(!existsSync(join(folder, 'agents')) && !existsSync(join(folder, 'fallbacks')) && !existsSync(join(folder, 'scripts')));
     assert.doesNotMatch(bodyOf(name), /^#+ *Step \d|-agent\.md|sequential fallback/im);
   });
@@ -91,13 +98,13 @@ test('copy keeps the blind-tested sales-page craft word for word', () => {
   const source = join(parent, 'commands/copy/references');
   for (const path of ['sales-argument.md', 'headline-formulas.md', 'copy-review.md', 'examples/direct-response-examples.md']) {
     const original = read(join(source, path)).replace(/\]\(((?:\.\.\/)+)ENTRY\.md\)/g, ']($1SKILL.md)');
-    assert.equal(read(join(skills, 'copy/references', path)), original, path);
+    assert.equal(read(join(folderFor('copy'), 'references', path)), original, path);
   }
 });
 
 test('growth-doctrine copies match the parent doctrine byte for byte', () => {
   const doctrine = read(join(parent, 'references/growth-doctrine.md'));
-  for (const name of ['diagnose', 'position']) assert.equal(read(join(skills, name, 'references/growth-doctrine.md')), doctrine, name);
+  for (const name of ['diagnose', 'position']) assert.equal(read(join(folderFor(name), 'references/growth-doctrine.md')), doctrine, name);
 });
 
 test('legacy IDs and parent command routes still resolve', () => {
@@ -134,7 +141,7 @@ test('launch workflow keeps the play chain and names only resolvable skills', ()
   const workflow = read(join(workflows, 'launch.md'));
   assert.deepEqual(chain(workflow), chain(read(join(parent, 'plays/launch.md'))));
   for (const name of new Set([...split(workflow).front.matchAll(/skill: ([a-z-]+)/g)].map(match => match[1]))) {
-    assert.ok(existsSync(join(skills, name, 'SKILL.md')) || existsSync(join(parent, 'commands', name, 'ENTRY.md')), name);
+    assert.ok(existsSync(join(folderFor(name), 'SKILL.md')) || existsSync(join(parent, 'commands', name, 'ENTRY.md')), name);
   }
   for (const target of links(workflow)) assert.ok(existsSync(resolve(workflows, target)), target);
   assert.match(workflow, /explicit\s+approval/);

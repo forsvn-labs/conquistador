@@ -1,5 +1,5 @@
 import { methodLibrary, methodPath, playPath } from '../../tools/method-library.mjs';
-import { commandDocumentFor, isThinCommand, isThinPlay } from '../../tools/method-policy.mjs';
+import { isThinCommand, isThinPlay } from '../../tools/method-policy.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -208,21 +208,19 @@ export async function loadAssignment(root, task, { authorize = () => {}, resolve
   const paths = passThrough ? [] : [...contract.requiredStandards];
   if (task.role === 'parent' && !passThrough) paths.push(`${skillsRoot}/${methodPath('conquistador', { internal })}`);
   else if (Object.hasOwn(roleFiles, task.role)) paths.push(roleFiles[task.role].replace(/^skills/, skillsRoot));
+  const extra = [];
+  const deferred = [];
   for (const skill of task.skills) {
     assert.ok(manifest.mayLoadSkills.includes(skill), `Undeclared skill ${skill}`);
-    const document = preserved.has(skill) ? 'COMMAND.md' : commandDocumentFor(skill, task.goal);
-    paths.push(`${skillsRoot}/${methodPath(skill, { internal }).replace(/COMMAND\.md$/, document)}`);
+    const prepared = prepareAssignmentResources(root, skill, { task: task.goal, preserveMethod: preserved.has(skill) });
+    const [entry, ...resources] = prepared.required;
+    paths.push(entry);
+    extra.push(...resources);
+    deferred.push(...prepared.deferred);
   }
   for (const workflow of task.workflows) {
     assert.ok(manifest.mayLoadWorkflows.includes(workflow), `Undeclared workflow ${workflow}`);
     paths.push(`${skillsRoot}/${playPath(workflow)}`);
-  }
-  const extra = [];
-  const deferred = [];
-  for (const skill of task.skills) {
-    const prepared = prepareAssignmentResources(root, skill, { task: task.goal, preserveMethod: preserved.has(skill) });
-    extra.push(...prepared.required.filter(path => !paths.includes(path)));
-    deferred.push(...prepared.deferred);
   }
   const loaded = loadBoundedDocuments(root, [...paths, ...extra]);
   const knowledge = [];

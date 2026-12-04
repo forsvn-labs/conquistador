@@ -15,9 +15,7 @@ Use `gtm`, `landing`, or `outbound` only when the assignment
 needs that full composition. Load the direct-response or SaaS landing specialist when the page type
 changes the argument.
 
-Write the copy in your own judgment from the user's facts, then run only the facts check: remove
-claims the facts do not support, keep fair inferences, and add nothing (no hedges, no source text, no
-disclaimers). A sales page or sales letter uses the `copy` long-form method instead.
+Draft from the [copy requirements](../commands/copy/ENTRY.md). For a sales page or sales letter, use the sales references in that entry.
 
 Return the finished copy alone. Do not invent customer language, results, testimonials, urgency, or
 first-person experience. Sending and publishing remain human actions; they add nothing to the copy.

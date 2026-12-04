@@ -17,16 +17,16 @@ legacy: launch-product
 
 Use for a focused product launch or relaunch on one or more named channels.
 
-Do the work in your own judgment from the user's facts. Load no other file. Then run only the facts
-check: remove claims the facts do not support, keep fair inferences, and add nothing (no hedges, no
+Do the work in your own judgment from the user's facts. Use the linked requirements at their steps. For the facts
+check, remove claims the facts do not support, keep fair inferences, and add nothing (no hedges, no
 source text, no disclaimers). Return only what the user asked for, as one finished piece of work.
 
 Steps, in order. Skip a step whose condition is false. Each step starts from its own entry.
 
-1. `position`, when no accepted positioning in PRODUCT.md or GROWTH.md.
+1. [`position`](../commands/position/ENTRY.md), when no accepted positioning in PRODUCT.md or GROWTH.md.
 2. `campaign`.
 3. `social`.
-4. `copy`.
+4. [`copy`](../commands/copy/ENTRY.md).
 5. `creative`, when the launch needs gallery or media assets.
 6. `event`, when the launch has timed people, rooms, demos, or live dependencies.
 7. `audit`.

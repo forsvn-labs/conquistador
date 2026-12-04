@@ -3,7 +3,7 @@ import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { containedPath } from './plugin-contracts.mjs';
 import { commandNames, methodDocument, methodLibrary, methodPath, playPath } from './method-library.mjs';
-import { isThinCommand } from './method-policy.mjs';
+import { isThinCommand, requirementsFiles } from './method-policy.mjs';
 import { assertLoadAllowed, loadRestriction } from './domain-package.mjs';
 import { packageRootOf } from './module-root.mjs';
 
@@ -210,7 +210,8 @@ export function buildRoutingContract(root = moduleRoot) {
       if (dependencies.some(value => !overlay.methods[value])) fail(`Play ${name} chains an unknown command.`);
       if (dependencies.some(value => !methods[value])) continue;
       const steps = meta.chain.map(step => step.command
-        ? { command: step.command, path: methods[step.command].path, ...(step.mode ? { mode: step.mode } : {}), ...(step.when ? { when: step.when } : {}), ...(step.for ? { for: step.for } : {}) }
+        ? { command: step.command, path: requirementsFiles(step.command)
+            ? methods[step.command].path.replace(/COMMAND\.md$/, 'ENTRY.md') : methods[step.command].path, ...(step.mode ? { mode: step.mode } : {}), ...(step.when ? { when: step.when } : {}), ...(step.for ? { for: step.for } : {}) }
         : { method: step.method, path: posix.join(parentPath, 'methods', `${step.method}.md`), ...(step.when ? { when: step.when } : {}), ...(step.for ? { for: step.for } : {}) });
       for (const step of steps) if (step.method) readContained(root, step.path);
       plays.push({
@@ -376,11 +377,12 @@ export function prepareAssignmentResources(root, methodName, { extra = [], inclu
   const contract = loadRoutingContract(root);
   const method = contract.methods[methodName];
   if (!method) fail(`Unknown method: ${methodName}`);
-  if (!preserveMethod && isThinCommand(methodName, task)) {
-    const entry = method.path.replace(/COMMAND\.md$/, 'ENTRY.md');
-    if (!entry || !resourceExists(root, entry)) fail(`Required method entry missing: ${methodName}`);
-    if (extra.some(path => path !== entry)) fail('Thin assignments load only their entry. Read archived resources explicitly.');
-    return { method: methodName, required: [entry], deferred: [] };
+  const requirements = requirementsFiles(methodName, task);
+  if (requirements || (!preserveMethod && isThinCommand(methodName, task))) {
+    const required = (requirements ?? ['ENTRY.md']).map(file => method.path.replace(/COMMAND\.md$/, file));
+    for (const path of required) if (!resourceExists(root, path)) fail(`Required method entry missing: ${path}`);
+    if (extra.some(path => !required.includes(path))) fail('Read archived resources explicitly.');
+    return { method: methodName, required, deferred: [] };
   }
   const required = [method.path, ...contract.requiredStandards, ...method.requiredResources];
   const deferred = [

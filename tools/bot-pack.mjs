@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { knowledgeIndex } from './brief.mjs';
-import { commandDocumentFor, isThinCommand, isThinPlay } from './method-policy.mjs';
+import { commandDocumentFor, isThinCommand, isThinPlay, requirementsFiles } from './method-policy.mjs';
 import { productRoot, version } from './agents.mjs';
 import { AREAS } from './tour.mjs';
 
@@ -33,7 +33,7 @@ For every task:
 2. If the user's own playbooks are attached (99-your-playbooks.md), apply them first; they outrank the built-in guidance.
 3. Ask at most one question, and only when a missing fact would change the plan. Otherwise state the assumption and continue.
 4. Return only the requested deliverable. Approval rules govern actions and add nothing to the deliverable.
-5. For a sales page or sales letter, and only for that request, read 12-sales-pages-and-letters.md. Other copy uses its thin entry alone.
+5. For a sales page or sales letter, and only for that request, read 12-sales-pages-and-letters.md. Other copy uses the copy requirements alone.
 6. Check the facts after drafting: remove unsupported claims, keep fair inferences, and add nothing. Never invent metrics, customer quotes, testimonials, or product capabilities.
 7. Nothing is published, sent, purchased, or changed externally without the user's approval for that exact action.
 8. Use the user's brand and voice, not yours.
@@ -103,6 +103,9 @@ function writeBotPack(out, index, includeUser) {
       if (!method) continue;
       lines.push(`- ${method.label}: ${method.description.split('. ')[0]}.`);
       parts.push(`\n\n# METHOD: ${method.label}\n\n${read(method.path.replace(/COMMAND\.md$/, commandDocumentFor(name)))}`);
+      for (const ref of (requirementsFiles(name) ?? []).slice(1)) {
+        parts.push(read(posix.join(posix.dirname(method.path), ref)));
+      }
       if (isThinCommand(name)) continue;
 
       for (const doc of index.docs.filter(item => item.source === 'method' && item.method === name && keep(item)).sort((a, b) => a.key.localeCompare(b.key))) {
@@ -134,10 +137,10 @@ function writeBotPack(out, index, includeUser) {
   if (methods.copy) {
     const salesPaths = new Set((methods.copy.resourceConditions ?? [])
       .filter(item => /\bsales page or sales letter\b/i.test(item.when ?? '')).map(item => item.path));
-    const procedure = read(methods.copy.path).replace(/<!-- playbooks:start[\s\S]*?<!-- playbooks:end -->\n*/g, '');
+    const entry = read(methods.copy.path.replace(/COMMAND\.md$/, 'ENTRY.md'));
     const sales = index.docs.filter(doc => salesPaths.has(`${index.libraryRoot}/${doc.key}`));
     write('knowledge/12-sales-pages-and-letters.md', ['# Sales pages and sales letters only',
-      'Read this file only when the user requests a sales page or sales letter. All other copy uses its short entry.', procedure,
+      'Read this file only when the user requests a sales page or sales letter. All other copy uses its entry.', entry,
       ...sales.map(doc => `\n\n## PLAYBOOK: ${doc.key}\n\n${fs.readFileSync(doc.absolute, 'utf8')}`)].join('\n\n'));
     written.push('12-sales-pages-and-letters.md');
     lines.push('## 12-sales-pages-and-letters.md', '- Copy craft for a requested sales page or sales letter only. Never load for other copy.', '');

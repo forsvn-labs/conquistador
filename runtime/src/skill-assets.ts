@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
 import { posix, resolve } from "node:path";
 import { sha256, type Sha256 } from "./canonical.ts";
-import { commandDocumentFor } from "../../tools/method-policy.mjs";
+import { commandDocumentFor, requirementsFiles } from "../../tools/method-policy.mjs";
 
 const sourceSkillsRoot = resolve(import.meta.dirname, "../../skills/skills");
 export const DEFAULT_SKILLS_ROOT = existsSync(resolve(sourceSkillsRoot, "conquistador/SKILL.md"))
@@ -45,7 +45,8 @@ export function skillMethodContext(assets: SkillAssets, maximumBytes = 24_000, {
   const byPath = new Map(assets.files.map((file) => [file.path, file]));
   const entry = commandDocumentFor(assets.skillId, task);
   if (!byPath.get(entry)?.content) throw new Error("skill entry is missing");
-  const queue: string[] = [entry];
+  const requirements = requirementsFiles(assets.skillId, task);
+  const queue = [...(requirements ?? [entry])];
   const seen = new Set<string>();
   const parts: string[] = [];
   let bytes = 0;
@@ -54,14 +55,18 @@ export function skillMethodContext(assets: SkillAssets, maximumBytes = 24_000, {
     if (seen.has(path)) continue;
     seen.add(path);
     const file = byPath.get(path);
-    if (!file || file.content === null) continue;
+    if (!file || file.content === null) {
+      if (requirements) throw new Error(`required skill resource is missing: ${path}`);
+      continue;
+    }
     // The generated playbook map tells tool-using hosts what to read. A served step has no file
     // tools and receives only the files below, so the map would be a false instruction here.
     const content = file.content.replace(/<!-- playbooks:start[\s\S]*?<!-- playbooks:end -->\n*/g, "");
     const part = `<skill-method path=${JSON.stringify(path)}>\n${content}\n</skill-method>`;
-    const size = Buffer.byteLength(part);
+    const size = Buffer.byteLength(part) + (parts.length ? 2 : 0);
     if (bytes + size > maximumBytes) {
       if (path === entry) throw new Error("skill front door exceeds method context budget");
+      if (requirements?.includes(path)) throw new Error(`required skill resource exceeds method context budget: ${path}`);
       continue;
     }
     parts.push(part);

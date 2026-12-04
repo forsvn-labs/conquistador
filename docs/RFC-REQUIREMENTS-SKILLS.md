@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Design approved by Hung. Three revised skills are in the pilot. |
+| Status | Copy and position selected for release. Diagnose keeps its current entry. |
 | Date | 2026-12-04 |
 | Starting point | The October 2026 layout in [MIGRATION](../MIGRATION.md): one parent skill, 41 command folders, 21 plays. |
 | Pilot | `position`, `copy`, `diagnose` skills and the `launch` workflow. See [Pilot](#pilot). |
@@ -309,18 +309,14 @@ Keep:
 
 ## Pilot
 
-The three candidate skills and one workflow live in `next/`. npm, host plugins and MCP
-continue to serve the existing methods. The RFC and evaluation tools can merge before
-Hung votes. A skill can reach a shipping surface only after its own human verdicts pass.
-
-Use the [blind pilot procedure](../next/pilot/README.md) to prepare the ballots and return
-Hung's choices. Each skill gets eight distinct briefs. Only the three skills are judged.
-The workflow has a separate route and handoff test.
+The [blind pilot procedure](../next/pilot/README.md) compares eight distinct briefs per
+skill. The launch workflow has a separate route and handoff test. The two winning skills
+live in the production skills directory. The diagnosis candidate stays in `next/`.
 
 | Unit | Kind | Why this one |
 |---|---|---|
-| `next/skills/position/` | Research-heavy skill | The largest method (12 KB procedure, 336 KB folder). Tests the research requirements. |
-| `next/skills/copy/` | Creative skill | Keeps the blind-tested sales-page craft as references. Tests kept craft in a requirements skill. |
+| `skills/position/` | Research-heavy skill | The largest method (12 KB procedure, 336 KB folder). Tests the research requirements. |
+| `skills/copy/` | Creative skill | Keeps the blind-tested sales-page craft as references. Tests kept craft in a requirements skill. |
 | `next/skills/diagnose/` | Analysis skill | Tests the doctrine's funnel rules as acceptance checks. |
 | `next/workflows/launch.md` | Workflow | Tests the launch chain and the shorter first-campaign route for `gtm`. |
 
@@ -357,8 +353,25 @@ Codex CLI ran the same three briefs in separate read-only sessions with the revi
 Position chose the paying audience and bounded the promise. Copy returned a four-word button.
 Diagnose correctly attributed the $1,200 decline to price and $0 to volume. Its answer used
 66 whitespace-delimited words against a 65-word limit. These were single examples per skill.
-Keep the current production entries. A promotion decision needs a fresh comparison of current
-and revised entries on a target host. The original ballot measures the prior entries.
+These checks led to the matched comparison below.
+
+### Release comparison
+
+At commit `cc942fe`, Codex CLI 0.172.0 generated 48 drafts from 24 new fictional briefs
+using `gpt-6.2-astra` at medium reasoning effort. Each pair used the same facts and model,
+separate sessions and its version’s applicable references. The current entries matched release
+0.13.1. Hung delegated the release decision. Astra judged the shuffled pairs before revealing
+which draft each skill produced. A skill needed more wins than losses and no new material
+factual or action error. Equally usable answers counted as ties.
+
+| Skill | Revised wins | Current wins | Ties | Decision |
+| --- | ---: | ---: | ---: | --- |
+| Copy | 3 | 0 | 5 | Ship the revised skill |
+| Position | 3 | 2 | 3 | Ship the revised skill |
+| Diagnose | 2 | 3 | 3 | Keep the current skill |
+
+All 24 pairs had at least one usable draft. These are delegated AI preferences for the
+tested host and supplied facts. They do not measure live conversion or performance on other models.
 
 ## Risks
 
@@ -399,5 +412,5 @@ and revised entries on a target host. The original ballot measures the prior ent
 | Family count and ownership | 25 families across packages. Conquistador owns the 22 growth families. The engineering package owns `build`, `flow` and `docs`. |
 | Compatibility | Keep every legacy route, including the engineering aliases and pinned shortcuts. |
 | Workflow home | The parent owns the 18 workflows. |
-| Conversion threshold | A requirements skill must not lose its human blind comparison against the current entry. A tie is sufficient. |
+| Conversion threshold | The original pilot allowed a tie in a human comparison. For this release, Hung delegated judging and requested only improvements. The [release comparison](#release-comparison) used a strict win threshold. |
 | Folded plays | `gtm` into `launch`, `report` into `measure`, and `qa` into `audit`. |

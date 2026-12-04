@@ -8,7 +8,7 @@ import { DOMAIN_SCHEMA_VERSION, PARENT_SKILL, RESTRICTION_NAME, REVIEW_SKILL, pa
 import { operatorFiles } from './operator-package.mjs';
 import { containsPath } from './install-paths.mjs';
 import { stageMethodLibrary } from './stage-method-library.mjs';
-import { methodDirectory, methodOwner, methodPath } from './method-library.mjs';
+import { methodDirectory, methodOwner, methodPath, standaloneSkillNames } from './method-library.mjs';
 import { isThinCommand } from './method-policy.mjs';
 import { projectSkillOwner, skillsManagerOwner } from './project-installation.mjs';
 
@@ -113,6 +113,10 @@ function stage(mode, target, selection) {
   };
   const skill = (name, into = 'skills') => {
     if (selection && !selection.skills.includes(name)) return;
+    if (standaloneSkillNames.includes(name)) {
+      copy(`skills/${name}`, `${into}/${name}`);
+      return;
+    }
     if (!/^[a-z][a-z0-9-]*$/.test(name) || !existsSync(join(root, 'skills', methodPath(name)))) fail(`Unknown skill: ${name}`);
     copy(`skills/${methodDirectory(name)}`, `${into}/${name}`);
     const directory = join(target, into, name);
@@ -164,6 +168,7 @@ function stage(mode, target, selection) {
     for (const path of ['plugin.json', 'mcp.json', '.claude-plugin', '.codex-plugin', '.cursor-plugin', '.agents', 'assets', 'hooks', 'mcp/server.mjs', 'tools/skills-mcp.mjs', 'tools/mcp-http.mjs', 'package.json']) copy(path);
     copy('agents/conquistador.md');
     library('skills/conquistador');
+    for (const name of standaloneSkillNames) skill(name);
   } else if (mode.startsWith('skill:')) {
     const name = mode.slice(6);
     skill(name);
@@ -200,7 +205,7 @@ function stage(mode, target, selection) {
         : mode === 'grok-bot'
           ? 'Use bot-profile.md and packaged-skills through the official Grok Bot app import controls, if supported. Read capabilities.md. Grok CLI is a different host.'
           : mode === 'plugin'
-            ? 'Add this directory as a local marketplace in Claude Code or Codex, then install conquistador@conquistador. Other Agent Plugins clients load plugin.json. Only skills/conquistador/SKILL.md is discoverable as a skill; its library/ contains internal METHOD.md files. Claude also discovers the Conquistador agent. Native dispatch imports hosts/coding-agent/*.mjs from this folder. The operator profile defaults to manual activation. No service, hook, watcher, or schedule starts on install; methods declare prerequisites when needed.'
+            ? 'Add this directory as a local marketplace in Claude Code or Codex, then install conquistador@conquistador. Other Agent Plugins clients load plugin.json. The host discovers the parent skill and the included standalone skills under skills/. The parent keeps its command library under skills/conquistador/library/. Claude also discovers the Conquistador agent. Native dispatch imports hosts/coding-agent/*.mjs from this folder. The operator profile defaults to manual activation. No service, hook, watcher, or schedule starts on install; methods declare prerequisites when needed.'
             : `Point your host at skills/${mode.slice(6)}. Read its SKILL.md for inputs, outputs and invocation prerequisites.`;
   writeFileSync(join(target, 'README.md'), `# Conquistador ${mode}\n\n${usage}\n\nRead [Use Conquistador](docs/USAGE.md) for requests, review and correction. Read [Master-agent modes](docs/MASTER-AGENT.md) for specialist execution and host limits. This staged folder contains methods and usage documentation. Run setup status, setup doctor, installation, upgrade, removal, runtime, build, test and package commands from the complete distribution, not this folder. The proactive helper is available only when tools/proactive.mjs is included.${selection ? (mode === 'conquistador' ? ' Domain selection filters the copied methods. This compact skill has no callable loader; its host must enforce domain-restriction.json before loading additional methods or tools.' : ' domain-restriction.json is the load-time allowlist for the callable coordinator; undeclared siblings are refused there even if copied later.') + ' Private knowledge roots stay in operator-owned configuration outside this folder. Direct host file and tool access requires host enforcement.' : ''}\n\nPrepared locally, not live-host verified. This folder is installer-owned. Keep user artifacts elsewhere. Use setup update or setup uninstall with this absolute destination through the original installer. Project operators manage all their paired native skills too. Modified files are preserved by refusing replacement.\n`);
   if (selection) {

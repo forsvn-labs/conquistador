@@ -27,8 +27,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const skills = join(root, 'skills');
 // Independent owner scope, rather than the policy under test.
 const thin = ['ads', 'article', 'audit', 'brand', 'budget', 'campaign', 'channels', 'convert', 'creative', 'critique',
-  'decide', 'diagnose', 'event', 'flow', 'funnel', 'ideas', 'measure', 'position', 'pricing', 'prioritize', 'results',
-  'seo', 'shape', 'video', 'watch', 'copy'];
+  'decide', 'diagnose', 'event', 'flow', 'funnel', 'ideas', 'measure', 'pricing', 'prioritize', 'results',
+  'seo', 'shape', 'video', 'watch'];
 const kept = ['outreach', 'social', 'architect', 'build', 'ui', 'init', 'doctor', 'pin', 'connect', 'review',
   'feedback', 'check', 'factcheck', 'vietnamese'];
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -45,7 +45,8 @@ test('served method context starts with the same thin entry as the brief', () =>
   }
   for (const name of kept) assert.match(skillMethodContext(loadSkillAssets(name, skills)), /path="COMMAND.md"/, name);
   const sales = skillMethodContext(loadSkillAssets('copy', skills), 24_000, { task: 'Write a sales page for our course' });
-  assert.match(sales, /path="COMMAND.md"/);
+  assert.match(sales, /path="ENTRY.md"/);
+  assert.doesNotMatch(sales, /path="COMMAND.md"/);
   assert.match(sales, /sales-argument/);
 });
 
@@ -71,7 +72,7 @@ test('app corpus serves thin entries without the parent process or archived chan
     assert.ok(!selected.fileIds.includes('conquistador/standards/quality.md'), task);
   }
   for (const name of kept) assert.ok(corpus.resolve(`/conquistador ${name}`).fileIds.includes(`conquistador/commands/${name}/COMMAND.md`), name);
-  assert.ok(corpus.resolve('/conquistador copy Write a sales letter').fileIds.includes('conquistador/commands/copy/COMMAND.md'));
+  assert.ok(corpus.resolve('/conquistador copy Write a sales letter').fileIds.includes('conquistador/commands/copy/references/sales-argument.md'));
 });
 
 test('specialist assignments and their resource planner load entries without deferred pipelines', async () => {
@@ -84,7 +85,7 @@ test('specialist assignments and their resource planner load entries without def
     assert.deepEqual(prepared.deferred, [], name);
   }
   const sales = await loadAssignment(root, assignment({ skills: ['copy'], goal: 'Write a sales page for our course' }));
-  assert.ok(sales.methods.some(item => item.path.endsWith('/copy/COMMAND.md')));
+  assert.ok(sales.methods.some(item => item.path.endsWith('/copy/ENTRY.md')));
   const spec = await loadAssignment(root, assignment({ skills: ['flow'], workflows: ['spec'] }));
   assert.ok(spec.methods.some(item => item.path.endsWith('/flow/COMMAND.md')));
   const mixed = await loadAssignment(root, assignment({ skills: ['pricing'], workflows: ['spec'] }));
@@ -98,7 +99,8 @@ test('specialist assignments and their resource planner load entries without def
 test('standalone installs expose the entry, retain metadata and archived bytes, and keep sales-page links', t => {
   const temporary = realpathSync(mkdtempSync(join(tmpdir(), 'conquistador-thin-install-')));
   t.after(() => rmSync(temporary, { recursive: true, force: true }));
-  for (const name of [...thin, 'outreach', 'social', 'build']) {
+  // Copy and position ship as standalone skills. The other targets still stage their command folders.
+  for (const name of [...thin.filter(name => !['copy', 'position'].includes(name)), 'outreach', 'social', 'build']) {
     const target = join(temporary, name);
     const result = spawnSync(process.execPath, ['tools/install.mjs', 'install', `skill:${name}`, target], { cwd: root, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
@@ -134,7 +136,7 @@ test('team integration and correction cannot restore the parent method for thin 
 test('MCP discovery advertises entry paths and hides archived files from default thin discovery', () => {
   const access = createMethodAccess(skills);
   const methods = access.methods().methods;
-  for (const name of thin) {
+  for (const name of [...thin, 'copy', 'position']) {
     assert.equal(methods.find(item => item.method === name)?.path, `conquistador/commands/${name}/ENTRY.md`, name);
     assert.deepEqual(access.files(name).files, [`conquistador/commands/${name}/ENTRY.md`], name);
   }
@@ -163,7 +165,9 @@ test('bot knowledge exports thin entries and keeps sales-page craft in a conditi
   assert.doesNotMatch(prompt, /End with "Playbooks applied"|Then give two to four reasons/);
   assert.match(prompt, /sales page or sales letter/);
   const sales = readFileSync(join(out, 'knowledge/12-sales-pages-and-letters.md'), 'utf8');
+  assert.ok(sales.includes(read('skills/conquistador/commands/copy/ENTRY.md')));
   assert.ok(sales.includes(read('skills/conquistador/commands/copy/references/sales-argument.md')));
+  assert.ok(readFileSync(join(out, 'knowledge/02-positioning-and-brand.md'), 'utf8').includes(read('skills/position/references/growth-doctrine.md')));
   assert.doesNotMatch(sales, /## PLAYBOOK: .*lifecycle-sequences/);
   const shared = readFileSync(join(out, 'knowledge/11-channels-standards-workflows.md'), 'utf8');
   assert.doesNotMatch(shared, /## conquistador\/references\//);

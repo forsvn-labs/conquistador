@@ -7,13 +7,14 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpat
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { capabilityCatalog, canonicalText, commandNames, internalPath, methodLibrary, regularFiles, skillDiscovery } from './method-library.mjs';
+import { capabilityCatalog, canonicalText, commandNames, internalPath, methodLibrary, regularFiles, skillDiscovery, subsetLinks } from './method-library.mjs';
+import { validatePluginContracts } from './plugin-contracts.mjs';
 import { shouldStageSkillPath, resolveDomainSelection } from './domain-package.mjs';
 import { loadOperatorProfile } from '../hosts/coding-agent/operator.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cli = join(root, 'runtime/bin/conquistador.js');
-const canonical = regularFiles(join(root, 'skills'));
+const canonical = regularFiles(join(root, 'skills'), 'conquistador');
 const template = readFileSync(join(root, 'tools/entrypoint/SKILL.md'), 'utf8');
 function invoke(project, ...args) {
   const result = spawnSync(process.execPath, [cli, ...args], { cwd: project, encoding: 'utf8' });
@@ -37,6 +38,13 @@ function checkLinks(library) {
       assert.ok(existsSync(join(library, target)), `${path}: missing ${href}`);
     }
   }
+}
+function assertStandaloneFiles(path, name) {
+  const source = join(root, 'skills', name);
+  const installed = join(path, 'skills', name);
+  const files = regularFiles(source);
+  assert.deepEqual(regularFiles(installed), files, name);
+  for (const file of files) assert.deepEqual(readFileSync(join(installed, file)), readFileSync(join(source, file)), `${name}/${file}`);
 }
 function checkFullParity(library) {
   const files = regularFiles(library);
@@ -83,12 +91,18 @@ test('every native skill target exposes one concise parent and preserves all met
   }
 });
 
-test('plugin and operator packages expose one parent while retaining the complete adapter and profile', async t => {
+test('plugins expose both standalone skills and operators expose only the parent while retaining all methods', async t => {
   const project = temporary(t);
   for (const target of ['claude-plugin', 'codex-plugin', 'copilot-plugin', 'agent-plugins', 'operator', 'harness']) {
     const path = join(project, 'owned');
     invoke(project, 'setup', 'install', '--target', target, '--path', path);
-    assert.equal(skillDiscovery(path).count, 1);
+    const plugin = target.includes('plugin');
+    const paths = skillDiscovery(path).entries.map(entry => entry.path);
+    assert.deepEqual(paths, plugin ? ['skills/conquistador/SKILL.md', 'skills/copy/SKILL.md', 'skills/position/SKILL.md'] : ['SKILL.md']);
+    if (plugin) {
+      assertStandaloneFiles(path, 'copy');
+      assertStandaloneFiles(path, 'position');
+    }
     const [library] = methodLibrary(path);
     checkFullParity(join(path, library.layout));
     assert.equal(loadOperatorProfile(path).activation, 'manual');
@@ -141,11 +155,11 @@ test('domain copies have one parent, a filtered catalog, preserved allowed metho
       await assert.rejects(load(path, assignment('copy')), /forbids role copy/);
       await assert.rejects(load(path, assignment('outcome', { skills: ['copy'] })), /forbids skill copy/);
     }
-    // These selected outcomes retain their entire canonical contract and supporting files.
-    for (const source of selected.filter(file => !file.startsWith('conquistador/'))) {
+    // Only links to files outside the domain may change in a selected command.
+    for (const source of selected.filter(file => file.startsWith('conquistador/commands/'))) {
       const actual = readFileSync(join(library, internalPath(source)));
       const expected = readFileSync(join(root, 'skills', source));
-      if (source.endsWith('.md')) assert.equal(canonicalText(actual.toString('utf8')), expected.toString('utf8'), source);
+      if (source.endsWith('.md')) assert.equal(canonicalText(actual.toString('utf8')), subsetLinks(expected.toString('utf8'), source, selected), source);
       else assert.deepEqual(actual, expected, source);
     }
     invoke(project, 'setup', 'update', '--path', path);
@@ -154,21 +168,64 @@ test('domain copies have one parent, a filtered catalog, preserved allowed metho
   }
 });
 
-test('one explicitly selected specialist remains canonical and has its own owned lifecycle', t => {
-  const project = temporary(t), path = join(project, 'specialist');
-  const invalid = spawnSync(process.execPath, [cli, 'setup', 'install', '--target', 'skill:conquistador', '--path', path], { cwd: project, encoding: 'utf8' });
-  assert.notEqual(invalid.status, 0);
+test('a staged domain plugin exposes only its allowed standalone skills across updates', t => {
+  const project = temporary(t), path = join(project, 'plugin'), manifest = join(project, 'domain.json');
+  for (const [name, omitted] of [['copy', 'position'], ['position', 'copy']]) {
+    writeFileSync(manifest, JSON.stringify({ schemaVersion: 'conquistador.domain-package/v1', id: 'domain:writing',
+      agentPackageSchemaVersion: 'conquistador.agent-package/v2',
+      allowed: { roles: [], skills: [name], workflows: [], tools: [], knowledgeHandles: [] } }));
+    for (const action of ['install', 'update']) {
+      const args = action === 'install' ? ['--target', 'agent-plugins', '--domain', manifest] : [];
+      invoke(project, 'setup', action, ...args, '--path', path);
+      assert.deepEqual(skillDiscovery(path).entries.map(entry => entry.name), ['conquistador', name]);
+      assertStandaloneFiles(path, name);
+      const library = join(path, 'skills/conquistador/library');
+      assert.deepEqual(regularFiles(library).filter(file => !file.startsWith('conquistador/')), []);
+      assert.ok(existsSync(join(library, 'conquistador/commands', name, 'ENTRY.md')));
+      assert.equal(existsSync(join(library, 'conquistador/commands', omitted)), false);
+      validatePluginContracts(path);
+    }
+    const installed = join(path, 'skills', name);
+    const wrong = join(path, 'skills', omitted);
+    mkdirSync(wrong);
+    copyFileSync(join(root, 'skills', omitted, 'SKILL.md'), join(wrong, 'SKILL.md'));
+    assert.throws(() => validatePluginContracts(path));
+    rmSync(wrong, { recursive: true });
+    const original = readFileSync(join(installed, 'SKILL.md'));
+    rmSync(join(installed, 'SKILL.md'));
+    assert.throws(() => validatePluginContracts(path));
+    writeFileSync(join(installed, 'SKILL.md'), original);
+    invoke(project, 'setup', 'uninstall', '--path', path);
+  }
+});
+
+test('explicit installs of copy and position preserve the standalone files and refuse unowned or edited destinations', t => {
+  const project = temporary(t);
+  const path = join(project, 'specialist');
+  const setup = (...args) => spawnSync(process.execPath, [cli, 'setup', ...args, '--path', path], { cwd: project, encoding: 'utf8' });
+  assert.notEqual(setup('install', '--target', 'skill:conquistador').status, 0);
   assert.equal(existsSync(path), false);
-  invoke(project, 'setup', 'install', '--target', 'skill:copy', '--path', path);
-  assert.deepEqual(skillDiscovery(path).entries.map(entry => entry.name), ['copy']);
-  const files = regularFiles(join(root, 'skills/conquistador/commands/copy'));
-  for (const file of files) assert.deepEqual(readFileSync(join(path, 'skills/copy', file)), readFileSync(join(root, 'skills/conquistador/commands/copy', file)));
-  const entry = readFileSync(join(path, 'skills/copy/SKILL.md'), 'utf8');
-  assert.match(entry, /^---\nname: copy\n/);
-  assert.ok(entry.includes(readFileSync(join(root, 'skills/conquistador/commands/copy/ENTRY.md'), 'utf8')));
-  assert.equal(existsSync(join(path, 'skills/conquistador')), false);
-  invoke(project, 'setup', 'update', '--path', path);
-  invoke(project, 'setup', 'uninstall', '--path', path);
+  for (const name of ['copy', 'position']) {
+    for (const action of ['install', 'update']) {
+      const args = action === 'install' ? ['--target', `skill:${name}`] : [];
+      invoke(project, 'setup', action, ...args, '--path', path);
+      assert.deepEqual(skillDiscovery(path).entries.map(entry => entry.path), [`skills/${name}/SKILL.md`]);
+      assertStandaloneFiles(path, name);
+    }
+    const skill = join(path, 'skills', name, 'SKILL.md');
+    const original = readFileSync(skill);
+    writeFileSync(skill, 'User edits');
+    for (const action of ['update', 'uninstall']) assert.notEqual(setup(action).status, 0);
+    assert.equal(readFileSync(skill, 'utf8'), 'User edits');
+    writeFileSync(skill, original);
+    invoke(project, 'setup', 'uninstall', '--path', path);
+    assert.equal(existsSync(path), false);
+  }
+  mkdirSync(path);
+  const userFile = join(path, 'SKILL.md');
+  writeFileSync(userFile, 'My skill');
+  for (const action of ['install', 'update', 'uninstall']) assert.notEqual(setup(action, '--target', 'skill:copy').status, 0);
+  assert.equal(readFileSync(userFile, 'utf8'), 'My skill');
 });
 
 test('unchanged v1 canonical copies migrate without leaving legacy entries or widening a domain', t => {

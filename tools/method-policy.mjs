@@ -4,11 +4,22 @@ export const UNCHANGED_COMMANDS = Object.freeze(['architect', 'build', 'ui', 'in
   'connect', 'review', 'feedback', 'check', 'factcheck', 'vietnamese']);
 export const KEPT_PLAYS = Object.freeze(['outbound', 'spec']);
 const kept = new Set(['outreach', 'social', ...UNCHANGED_COMMANDS]);
-const SALES_PAGE = /\bsales (?:pages?|letters?)\b/i;
+// The pilot compared positioning with the doctrine, sales copy with four references,
+// and other copy with its entry alone. Legacy hosts read these same files inside the command.
+const SALES_FILES = ['references/sales-argument.md', 'references/headline-formulas.md',
+  'references/examples/direct-response-examples.md', 'references/copy-review.md'];
+const salesDocument = /\bsales[ -]+(?:pages?|letters?)\b/i;
+const pageThatSells = /\b(?:landing|product|offer)[ -]+pages?\s+(?:(?:that|which)\s+sells?|(?:designed\s+)?to\s+sell|selling)\b/i;
 
-export function isThinCommand(name, task = '') {
-  return !kept.has(name) && !(name === 'copy' && SALES_PAGE.test(task));
+export function requirementsFiles(name, task = '') {
+  if (name === 'position') return ['ENTRY.md', 'references/growth-doctrine.md'];
+  if (name === 'copy') return (salesDocument.test(task) || pageThatSells.test(task)) ? ['ENTRY.md', ...SALES_FILES] : ['ENTRY.md'];
+  return null;
+}
+
+export function isThinCommand(name) {
+  return !kept.has(name);
 }
 
 export const isThinPlay = name => !KEPT_PLAYS.includes(name);
-export const commandDocumentFor = (name, task = '') => isThinCommand(name, task) ? 'ENTRY.md' : 'COMMAND.md';
+export const commandDocumentFor = name => isThinCommand(name) ? 'ENTRY.md' : 'COMMAND.md';

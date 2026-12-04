@@ -15,13 +15,13 @@ legacy: paid-campaign-loop
 
 Use when paid-media creation and actual-result evaluation must share one decision spine.
 
-Do the work in your own judgment from the user's facts. Load no other file. Then run only the facts
-check: remove claims the facts do not support, keep fair inferences, and add nothing (no hedges, no
+Do the work in your own judgment from the user's facts. Use the linked requirements at their steps. For the facts
+check, remove claims the facts do not support, keep fair inferences, and add nothing (no hedges, no
 source text, no disclaimers). Return only what the user asked for, as one finished piece of work.
 
 Steps, in order. Skip a step whose condition is false. Each step starts from its own entry.
 
-1. `position`, when segment, offer, or proof is unresolved.
+1. [`position`](../commands/position/ENTRY.md), when segment, offer, or proof is unresolved.
 2. `ads`.
 3. `budget`, when allocation goes beyond the campaign test budget.
 4. `creative`, when a separate visual or video brief is needed.

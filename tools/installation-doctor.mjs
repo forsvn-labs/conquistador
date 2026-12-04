@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { loadRestriction, shouldStageSkillPath } from './domain-package.mjs';
 import { validateContractAgainstInstall } from './routing-contract.mjs';
 import { isRuntimeExecutable } from './install-paths.mjs';
-import { canonicalText, capabilityCatalog, internalPath, internalText, methodLibrary, methodPath, skillDiscovery, regularFiles, subsetLinks } from './method-library.mjs';
+import { canonicalText, capabilityCatalog, internalPath, internalText, methodLibrary, methodPath, pluginSkillEntries, skillDiscovery, regularFiles, subsetLinks } from './method-library.mjs';
 
 const distribution = fileURLToPath(new URL('../', import.meta.url));
 const manifestPath = 'release/completeness.json';
@@ -110,7 +110,7 @@ function inspectLibrary(root, manifest, issues) {
   const { layout, internal, entry } = layouts[0];
   const restriction = loadRestriction(root);
   const selection = restriction ? { ...restriction.allowed } : null;
-  const selectedFiles = restriction ? regularFiles(join(distribution, 'skills')).filter(path => shouldStageSkillPath(`skills/${path}`, selection)) : null;
+  const selectedFiles = restriction ? regularFiles(join(distribution, 'skills'), internal ? 'conquistador' : '').filter(path => shouldStageSkillPath(`skills/${path}`, selection)) : null;
   const resourcePath = path => `${layout}/${internal ? internalPath(path) : path}`;
   const originalBytes = (path, bytes) => {
     if (!internal || !path.endsWith('.md')) return bytes;
@@ -138,10 +138,13 @@ function inspectLibrary(root, manifest, issues) {
   for (const resource of manifest.requiredResources) {
     if (restriction && !shouldStageSkillPath(`skills/${resource.path}`, selection)) continue;
     if (resource.path === 'conquistador/routing-contract.json' && internal) continue;
-    const path = resourcePath(resource.path);
+    const standalone = internal && !resource.path.startsWith('conquistador/');
+    if (standalone && layout !== 'skills/conquistador/library') continue;
+    const path = standalone ? `skills/${resource.path}` : resourcePath(resource.path);
     try {
-      const expectedHash = restriction && resource.path.endsWith('.md') ? hash(subsetLinks(textAt(join(distribution, 'skills'), resource.path), resource.path, selectedFiles)) : resource.sha256;
-      if (hash(originalBytes(path, bytesAt(root, path))) !== expectedHash) issues.push(`Required resource differs from the doctor release manifest: ${path}`);
+      const expectedHash = !standalone && restriction && resource.path.endsWith('.md') ? hash(subsetLinks(textAt(join(distribution, 'skills'), resource.path), resource.path, selectedFiles)) : resource.sha256;
+      const bytes = bytesAt(root, path);
+      if (hash(standalone ? bytes : originalBytes(path, bytes)) !== expectedHash) issues.push(`Required resource differs from the doctor release manifest: ${path}`);
     } catch { issues.push(`Missing or unreadable resource: ${path}`); }
   }
   try {
@@ -220,7 +223,13 @@ export function inspectInstallation(path, inspectReceipt) {
   if (bundleRoot && library.internal) {
     try {
       discovery = skillDiscovery(bundleRoot);
-      if (discovery.count !== 1) issues.push('Lazy package must contain exactly one discoverable SKILL.md.');
+      const expected = library.layout === 'skills/conquistador/library'
+        ? pluginSkillEntries(loadRestriction(bundleRoot)?.allowed.skills)
+        : [{ name: 'conquistador', path: library.entry }];
+      if (discovery.count !== expected.length || expected.some(({ name, path }, index) => {
+        const entry = discovery.entries[index];
+        return entry.name !== name || entry.path !== path;
+      })) issues.push(`Expected discoverable skills: ${expected.map(entry => entry.path).join(', ')}.`);
     } catch { issues.push('Cannot inspect skill discovery safely.'); }
   }
   let routing = { consistent: false, issues: ['Routing overlay was not checked.'] };
@@ -277,7 +286,7 @@ export function runInstallationDoctor(args, inspectReceipt) {
     console.log(`Source commit: ${result.identity.sourceCommit ?? 'unavailable'}. Receipt: ${result.receipt.state}.`);
     const parent = result.library.methods.find(method => method.name === 'conquistador');
     console.log(`Parent version: ${parent?.version ?? 'unavailable'}. Receipt product version: ${result.receipt.productVersion ?? 'unavailable'}.`);
-    if (result.discovery) console.log(`Discovery: ${result.discovery.count} skill entry; name, description and path use ${result.discovery.metadataCharacters} characters. Host loading remains unverified.`);
+    if (result.discovery) console.log(`Discovery: ${result.discovery.count} skill ${result.discovery.count === 1 ? 'entry' : 'entries'}; name, description and path use ${result.discovery.metadataCharacters} characters. Host loading remains unverified.`);
     for (const hook of result.hooks) console.log(`Hook ${hook.host}: ${hook.state}; routing ${hook.routingAvailable ? 'available' : 'unavailable'}; activation and task observation unverified.${hook.repairRequired ? ' Re-enable through conquistador hooks to repair saved executable paths.' : ''}`);
     if (result.connector) console.log(`Saved MCP Node executable: ${result.connector.nodeExecutable ? 'available' : 'unavailable'}. Package executable: ${result.connector.packageExecutable ? 'available' : 'unavailable'}.`);
     console.log(`BB adapter files: ${result.bbAdapterPresent ? 'present; execution unverified' : 'not present'}.`);

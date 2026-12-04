@@ -1134,19 +1134,19 @@
       "conditionalResources": [
         {
           "path": "references/sales-argument.md",
-          "when": "Load for a sales page or sales letter only. All other copy is a pass-through and loads no resource."
+          "when": "Load for a sales page or sales letter, including its opening."
         },
         {
           "path": "references/headline-formulas.md",
-          "when": "Load for a sales page or sales letter only. All other copy is a pass-through and loads no resource."
+          "when": "Load for a sales page or sales letter, including its opening."
         },
         {
           "path": "references/examples/direct-response-examples.md",
-          "when": "Load for a sales page or sales letter only. All other copy is a pass-through and loads no resource."
+          "when": "Load for a sales page or sales letter, including its opening."
         },
         {
           "path": "references/copy-review.md",
-          "when": "Load for a sales page or sales letter only. All other copy is a pass-through and loads no resource."
+          "when": "Load for a sales page or sales letter, including its opening."
         },
         {
           "path": "references/lifecycle-sequences.md",
@@ -2486,7 +2486,7 @@
           "when": "Load before the corresponding stage or mode required by the method; if inaccessible, report the stage blocked."
         }
       ],
-      "optionalResources": [],
+      "optionalResources": ["references/growth-doctrine.md"],
       "legacy": [
         "research-positioning"
       ],

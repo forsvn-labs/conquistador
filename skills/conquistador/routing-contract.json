@@ -1410,19 +1410,19 @@
       "resourceConditions": [
         {
           "path": "skills/conquistador/commands/copy/references/sales-argument.md",
-          "when": "Load for a sales page or sales letter only. All other copy is a pass-through and loads no resource."
+          "when": "Load for a sales page or sales letter, including its opening."
         },
         {
           "path": "skills/conquistador/commands/copy/references/headline-formulas.md",
-          "when": "Load for a sales page or sales letter only. All other copy is a pass-through and loads no resource."
+          "when": "Load for a sales page or sales letter, including its opening."
         },
         {
           "path": "skills/conquistador/commands/copy/references/examples/direct-response-examples.md",
-          "when": "Load for a sales page or sales letter only. All other copy is a pass-through and loads no resource."
+          "when": "Load for a sales page or sales letter, including its opening."
         },
         {
           "path": "skills/conquistador/commands/copy/references/copy-review.md",
-          "when": "Load for a sales page or sales letter only. All other copy is a pass-through and loads no resource."
+          "when": "Load for a sales page or sales letter, including its opening."
         },
         {
           "path": "skills/conquistador/commands/copy/references/lifecycle-sequences.md"
@@ -3072,7 +3072,9 @@
           "path": "skills/conquistador/commands/position/references/market-anti-patterns.md"
         }
       ],
-      "optionalResources": [],
+      "optionalResources": [
+        "skills/conquistador/commands/position/references/growth-doctrine.md"
+      ],
       "plays": [
         "gtm",
         "landing",
@@ -4608,7 +4610,7 @@
         },
         {
           "command": "copy",
-          "path": "skills/conquistador/commands/copy/COMMAND.md",
+          "path": "skills/conquistador/commands/copy/ENTRY.md",
           "for": "name, subtitle, description"
         },
         {
@@ -4807,7 +4809,7 @@
       "chain": [
         {
           "command": "position",
-          "path": "skills/conquistador/commands/position/COMMAND.md"
+          "path": "skills/conquistador/commands/position/ENTRY.md"
         },
         {
           "command": "campaign",
@@ -4815,7 +4817,7 @@
         },
         {
           "command": "copy",
-          "path": "skills/conquistador/commands/copy/COMMAND.md",
+          "path": "skills/conquistador/commands/copy/ENTRY.md",
           "for": "the finished primary asset"
         },
         {
@@ -4922,12 +4924,12 @@
       "chain": [
         {
           "command": "position",
-          "path": "skills/conquistador/commands/position/COMMAND.md",
+          "path": "skills/conquistador/commands/position/ENTRY.md",
           "when": "audience, promise, proof, or alternatives are unresolved"
         },
         {
           "command": "copy",
-          "path": "skills/conquistador/commands/copy/COMMAND.md",
+          "path": "skills/conquistador/commands/copy/ENTRY.md",
           "for": "section argument and final copy"
         },
         {
@@ -4985,7 +4987,7 @@
       "chain": [
         {
           "command": "position",
-          "path": "skills/conquistador/commands/position/COMMAND.md",
+          "path": "skills/conquistador/commands/position/ENTRY.md",
           "when": "no accepted positioning in PRODUCT.md or GROWTH.md"
         },
         {
@@ -4999,7 +5001,7 @@
         },
         {
           "command": "copy",
-          "path": "skills/conquistador/commands/copy/COMMAND.md",
+          "path": "skills/conquistador/commands/copy/ENTRY.md",
           "for": "launch page and email"
         },
         {
@@ -5075,7 +5077,7 @@
         },
         {
           "command": "copy",
-          "path": "skills/conquistador/commands/copy/COMMAND.md",
+          "path": "skills/conquistador/commands/copy/ENTRY.md",
           "for": "the smallest finished message set"
         },
         {
@@ -5123,7 +5125,7 @@
       "chain": [
         {
           "command": "position",
-          "path": "skills/conquistador/commands/position/COMMAND.md",
+          "path": "skills/conquistador/commands/position/ENTRY.md",
           "when": "segment, proof, or offer is unresolved"
         },
         {
@@ -5178,7 +5180,7 @@
       "chain": [
         {
           "command": "position",
-          "path": "skills/conquistador/commands/position/COMMAND.md",
+          "path": "skills/conquistador/commands/position/ENTRY.md",
           "when": "segment, offer, or proof is unresolved"
         },
         {
@@ -5304,7 +5306,7 @@
         },
         {
           "command": "position",
-          "path": "skills/conquistador/commands/position/COMMAND.md",
+          "path": "skills/conquistador/commands/position/ENTRY.md",
           "for": "the newsworthy story"
         },
         {
@@ -5364,7 +5366,7 @@
         },
         {
           "command": "copy",
-          "path": "skills/conquistador/commands/copy/COMMAND.md",
+          "path": "skills/conquistador/commands/copy/ENTRY.md",
           "for": "a page template with page-specific content"
         },
         {
@@ -5465,7 +5467,7 @@
         },
         {
           "command": "copy",
-          "path": "skills/conquistador/commands/copy/COMMAND.md",
+          "path": "skills/conquistador/commands/copy/ENTRY.md",
           "for": "invite and recovery messages"
         },
         {

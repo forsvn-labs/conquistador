@@ -18,8 +18,9 @@ In a fresh host session, select Conquistador from the skill picker or use the ho
 `/conquistador:conquistador` name. If an invocation is unavailable, check the host's plugin listing
 rather than assume that installed files are active.
 
-The plugin exposes one skill, `conquistador`, with 35 commands and 21 plays under it. A staged
-compact skill or project operator also exposes one entry and loads its commands after selection.
+In the plugin, choose `copy` for finished marketing copy, `position` for a buyer and a defensible promise,
+or `conquistador` for other commands and workflows. The compact parent install and project operator
+load their commands after selection. Existing requests such as `/conquistador copy` still work.
 
 Include the outcome, audience, source facts, constraints, and output you want. Say whether you
 want a **draft**, **specification**, or **implementation**. Use readable file paths or paste a

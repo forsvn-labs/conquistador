@@ -15,16 +15,16 @@ legacy: create-landing-page
 
 Use when the user needs a complete page argument and implementation-ready handoff.
 
-Do the work in your own judgment from the user's facts. Load no other file. Then run only the facts
-check: remove claims the facts do not support, keep fair inferences, and add nothing (no hedges, no
+Do the work in your own judgment from the user's facts. Use the linked requirements at their steps. For the facts
+check, remove claims the facts do not support, keep fair inferences, and add nothing (no hedges, no
 source text, no disclaimers). Return only what the user asked for, as one finished piece of work.
 
-A sales page or sales letter uses the `copy` command's long-form method instead.
+For a sales page or sales letter, use the sales references in the copy entry.
 
 Steps, in order. Skip a step whose condition is false. Each step starts from its own entry.
 
-1. `position`, when audience, promise, proof, or alternatives are unresolved.
-2. `copy`.
+1. [`position`](../commands/position/ENTRY.md), when audience, promise, proof, or alternatives are unresolved.
+2. [`copy`](../commands/copy/ENTRY.md).
 3. `creative`.
 4. `convert`.
 5. `share-card-verification`, when the page must render correctly when shared.

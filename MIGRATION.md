@@ -4,9 +4,15 @@ This file maps earlier names to current ones. Old command IDs still route: the r
 records each one as a legacy name and an alias, so `/conquistador write-copy` and "use write-copy" load
 `copy`.
 
+## Version 0.14.0
+
+The plugin exposes `copy` and `position` alongside the parent skill. Existing parent commands and
+legacy names select the same requirements. Both skills choose their output format from the task.
+The [comparison](docs/RFC-REQUIREMENTS-SKILLS.md#release-comparison) covers the two promotions and the decision to keep the existing diagnosis method.
+
 ## October 2026: one skill, commands, and plays
 
-Hosts now register one skill, `conquistador`. Each method is a command in
+The October release registered one skill, `conquistador`. Each method is a command in
 `skills/conquistador/commands/<command>/COMMAND.md`, and each multi-skill workflow is a play in
 `skills/conquistador/plays/<command>.md`. Users type `/conquistador <command> [target]`.
 

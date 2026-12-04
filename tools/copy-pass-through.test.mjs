@@ -1,4 +1,4 @@
-// Copy is a pass-through, except a sales page or sales letter (copy, convert, landing play, three specialists).
+// Copy uses the promoted requirements. Sales pages and letters retain four long-form references.
 // Across 32 blind pairs, copy written with any version of the copy method lost 9–22 to the same model with
 // no method. The one consistent method win was sales page openings (4 of 5).
 // Failure modes, listed and checked before the change:
@@ -71,10 +71,10 @@ const RETIRED = ['agents/body-agent.md', 'agents/critic-agent.md', 'agents/cta-a
   .map(path => `commands/copy/${path}`).concat(['commands/convert/references/page-conversion-craft.md',
     'commands/convert/references/examples/signup-page-rewrite.md']);
 // Every instruction that drafts marketing copy. Each must name the pass-through.
-const DRAFTING = ['commands/copy/ENTRY.md', 'commands/copy/COMMAND.md', 'commands/convert/ENTRY.md',
-  'commands/convert/COMMAND.md', 'commands/convert/fallbacks/sequential.md', 'plays/landing.md',
-  'plays/landing/agents/section-spec-agent.md', 'specialists/copy-agent.md', 'specialists/dr-landing-agent.md',
-  'specialists/saas-landing-agent.md'];
+const COPY_ROLES = ['specialists/copy-agent.md', 'specialists/dr-landing-agent.md', 'specialists/saas-landing-agent.md',
+  'plays/landing/agents/section-spec-agent.md'];
+const DRAFTING = ['commands/copy/COMMAND.md', 'commands/convert/ENTRY.md',
+  'commands/convert/COMMAND.md', 'commands/convert/fallbacks/sequential.md', 'plays/landing.md'];
 // The facts check, in the words every drafting instruction uses.
 const FACTS_CHECK = [/own\s+judgment/i, /user's\s+facts/i, /remove\s+claims\s+the\s+facts\s+do\s+not\s+support/i,
   /keep\s+fair\s+inferences/i, /add\s+nothing/i, /no\s+hedges/i, /no\s+source\s+text/i, /no\s+disclaimers/i];
@@ -99,7 +99,8 @@ test('copy drafting briefs carry the copy entry and nothing else', () => {
     assert.equal(structured.command, 'copy', `${task} routes to copy`);
     assert.deepEqual(structured.inlined.map(item => item.path), [ENTRY], task);
     assert.deepEqual(structured.situational, [], `${task} lists deferred files`);
-    for (const rule of RULES) assert.doesNotMatch(text.replace(/\*\*Sales page or sales letter\*\*[^\n]*\n[^\n]*\n?/, ''), rule, `${task} brief carries ${rule}`);
+    // Entry equality also rejects archived procedures in the default body.
+    assert.ok(text.includes(readFileSync(join(root, 'skills/copy/SKILL.md'), 'utf8').split('\n---\n')[1].trim()), task);
     assert.match(text, /approval/i, `${task} keeps the approval boundary`);
   }
 });
@@ -136,7 +137,7 @@ test('copy declares no required resources', () => {
   }
 });
 
-test('every drafting instruction is a pass-through with a facts check that adds nothing', () => {
+test('archived copy and adjacent conversion instructions keep a pass-through with a facts check that adds nothing', () => {
   for (const path of DRAFTING) {
     const text = passage(path);
     assert.ok(text, `${path} names the pass-through`);
@@ -144,6 +145,13 @@ test('every drafting instruction is a pass-through with a facts check that adds 
     assert.doesNotMatch(text, ADDS, `${path}: the facts check adds text`);
     for (const rule of RULES) assert.doesNotMatch(text, rule, `${path} pass-through carries ${rule}`);
     for (const target of links(text)) assert.match(target, /copy\/(?:ENTRY|COMMAND)\.md$|^COMMAND\.md$/, `${path} pass-through links ${target}`);
+  }
+});
+
+test('specialists that draft marketing copy use the promoted requirements', () => {
+  for (const path of COPY_ROLES) {
+    assert.ok(links(read(path)).some(target => target.endsWith('commands/copy/ENTRY.md')), path);
+    assert.doesNotMatch(read(path), /then run only the facts check/i);
   }
 });
 
@@ -167,7 +175,9 @@ test('sales page and sales letter requests keep the long-form method', () => {
     assert.ok(inlined.includes(SALES), `${task}: ${JSON.stringify(inlined)}`);
   }
   for (const path of LONG_FORM) assert.ok(existsSync(join(library, path)), path);
-  assert.match(read('commands/copy/ENTRY.md'), /sales page or sales letter[\s\S]{0,200}references\/sales-argument\.md/i);
+  const entry = read('commands/copy/ENTRY.md');
+  assert.match(entry, /sales pages and letters, including openings/i);
+  assert.deepEqual(links(entry).map(path => 'commands/copy/' + path).sort(), [...LONG_FORM].sort());
 });
 
 test('the long-form method keeps every rule it held when it won sales page openings', () => {
@@ -191,7 +201,7 @@ test('the long-form method keeps every rule it held when it won sales page openi
 test('approval boundaries stay in every drafting instruction and the long-form method', () => {
   // The section spec and the convert entry hold no boundary on main; their play and COMMAND hold it.
   const holders = DRAFTING.filter(path => !/section-spec|convert\/ENTRY/.test(path));
-  for (const path of [...holders, 'commands/copy/references/sales-argument.md']) {
+  for (const path of [...holders, ...COPY_ROLES.filter(path => !path.includes('section-spec')), 'commands/copy/ENTRY.md', 'commands/copy/references/sales-argument.md']) {
     assert.match(read(path), /approv|human actions|scope and authority/i, `${path} keeps the approval boundary`);
   }
   assert.match(read('commands/copy/ENTRY.md'), /\bpublish/i);
