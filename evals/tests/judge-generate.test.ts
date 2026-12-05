@@ -152,6 +152,31 @@ describe("judge:generate", () => {
     }
   });
 
+  it("gives batch-1 strategy skills the doctrine on both arms and pricing no reference", async () => {
+    const packDir = makePack([{ id: "model", practice: "funnel" }, { id: "tiers", practice: "pricing" }]);
+    const repoDir = temp("requirements-batch1-");
+    git(repoDir, "init", "-q");
+    for (const file of [
+      ...["funnel", "pricing"].flatMap(name => [`skills/conquistador/commands/${name}/ENTRY.md`, `next/skills/${name}/SKILL.md`]),
+      "skills/conquistador/references/growth-doctrine.md", "next/skills/funnel/references/growth-doctrine.md",
+    ]) {
+      const path = join(repoDir, file);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, `Pinned guidance from ${file}.`);
+    }
+    git(repoDir, "add", ".");
+    git(repoDir, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "Batch 1");
+    const commit = git(repoDir, "rev-parse", "HEAD");
+    const log = runnerLog();
+    await generate({ packDir, repoDir, commit, requirementsPilot: true, runner: fake(log.path) });
+    const model = sidecar(packDir, "model");
+    expect(model.bare.references).toEqual(["skills/conquistador/references/growth-doctrine.md"]);
+    expect(model.method.references).toEqual(["next/skills/funnel/references/growth-doctrine.md"]);
+    const tiers = sidecar(packDir, "tiers");
+    expect(tiers.bare.references).toEqual([]);
+    expect(tiers.method.briefFiles).toEqual(["next/skills/pricing/SKILL.md"]);
+  });
+
   it("writes both arms for every case, keeps the pack loadable, and records a sidecar outside the case folder", async () => {
     const log = runnerLog();
     const pack = makePack([{ id: "hero-1" }, { id: "hero-2" }]);

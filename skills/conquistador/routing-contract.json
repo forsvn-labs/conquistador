@@ -4714,7 +4714,7 @@
         },
         {
           "command": "campaign",
-          "path": "skills/conquistador/commands/campaign/COMMAND.md",
+          "path": "skills/conquistador/commands/campaign/ENTRY.md",
           "when": "one channel role and first test are chosen"
         },
         {
@@ -4763,7 +4763,7 @@
       "chain": [
         {
           "command": "campaign",
-          "path": "skills/conquistador/commands/campaign/COMMAND.md",
+          "path": "skills/conquistador/commands/campaign/ENTRY.md",
           "for": "hypothesis, signal, guardrails, stop rule"
         },
         {
@@ -4813,7 +4813,7 @@
         },
         {
           "command": "campaign",
-          "path": "skills/conquistador/commands/campaign/COMMAND.md"
+          "path": "skills/conquistador/commands/campaign/ENTRY.md"
         },
         {
           "command": "copy",
@@ -4869,7 +4869,7 @@
       "chain": [
         {
           "command": "campaign",
-          "path": "skills/conquistador/commands/campaign/COMMAND.md",
+          "path": "skills/conquistador/commands/campaign/ENTRY.md",
           "for": "a bounded slice: job, placement, signal"
         },
         {
@@ -4992,7 +4992,7 @@
         },
         {
           "command": "campaign",
-          "path": "skills/conquistador/commands/campaign/COMMAND.md"
+          "path": "skills/conquistador/commands/campaign/ENTRY.md"
         },
         {
           "command": "social",
@@ -5072,7 +5072,7 @@
       "chain": [
         {
           "command": "campaign",
-          "path": "skills/conquistador/commands/campaign/COMMAND.md",
+          "path": "skills/conquistador/commands/campaign/ENTRY.md",
           "for": "lifecycle job, entry event, branches, suppression, exit"
         },
         {
@@ -5259,7 +5259,7 @@
         },
         {
           "command": "campaign",
-          "path": "skills/conquistador/commands/campaign/COMMAND.md",
+          "path": "skills/conquistador/commands/campaign/ENTRY.md",
           "for": "the first initiative"
         }
       ],
@@ -5462,7 +5462,7 @@
         },
         {
           "command": "campaign",
-          "path": "skills/conquistador/commands/campaign/COMMAND.md",
+          "path": "skills/conquistador/commands/campaign/ENTRY.md",
           "for": "loop, economics, first test"
         },
         {

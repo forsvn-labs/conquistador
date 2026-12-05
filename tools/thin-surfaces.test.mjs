@@ -29,6 +29,8 @@ const skills = join(root, 'skills');
 const thin = ['ads', 'article', 'audit', 'brand', 'budget', 'campaign', 'channels', 'convert', 'creative', 'critique',
   'decide', 'diagnose', 'event', 'flow', 'funnel', 'ideas', 'measure', 'pricing', 'prioritize', 'results',
   'seo', 'shape', 'video', 'watch'];
+// Promoted requirements entries serve their tested references (the doctrine) with the entry.
+const promoted = { campaign: ['references/growth-doctrine.md'], diagnose: ['references/growth-doctrine.md'], pricing: [] };
 const kept = ['outreach', 'social', 'architect', 'build', 'ui', 'init', 'doctor', 'pin', 'connect', 'review',
   'feedback', 'check', 'factcheck', 'vietnamese'];
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -36,7 +38,11 @@ const assignment = (extra = {}) => ({ id: 'work', role: 'outcome', goal: 'Produc
   skills: [], workflows: [], knowledgeHandles: [], dependsOn: [], ...extra });
 
 test('served method context starts with the same thin entry as the brief', () => {
-  for (const name of thin) {
+  for (const [name, refs] of Object.entries(promoted)) {
+    const context = skillMethodContext(loadSkillAssets(name, skills));
+    assert.deepEqual([...context.matchAll(/<skill-method path="([^"]+)">/g)].map(match => match[1]), ['ENTRY.md', ...refs], name);
+  }
+  for (const name of thin.filter(name => !Object.hasOwn(promoted, name))) {
     const assets = loadSkillAssets(name, skills);
     const context = skillMethodContext(assets);
     assert.match(context, /path="ENTRY.md"/, name);
@@ -63,8 +69,11 @@ test('app corpus serves thin entries without the parent process or archived chan
   const corpus = loadRuntimeCorpus(skills);
   for (const name of thin) {
     const selected = corpus.resolve(`/conquistador ${name}`);
-    assert.deepEqual(selected.fileIds, [`conquistador/commands/${name}/ENTRY.md`], name);
-    assert.ok(Buffer.byteLength(selected.systemInstructions) < 4000, name);
+    const refs = promoted[name] ?? [];
+    assert.deepEqual(selected.fileIds, ['ENTRY.md', ...refs].map(file => `conquistador/commands/${name}/${file}`).sort(), name);
+    // A promoted entry also carries its tested references; they do not count against the thin budget.
+    const referenceBytes = refs.reduce((sum, file) => sum + Buffer.byteLength(read(`skills/conquistador/commands/${name}/${file}`)), 0);
+    assert.ok(Buffer.byteLength(selected.systemInstructions) < 4000 + referenceBytes, name);
   }
   for (const task of ['Write a YouTube script', 'Make a TikTok video', 'Plan our launch campaign']) {
     const selected = corpus.resolve(task);
@@ -78,10 +87,11 @@ test('app corpus serves thin entries without the parent process or archived chan
 test('specialist assignments and their resource planner load entries without deferred pipelines', async () => {
   for (const name of thin) {
     const loaded = await loadAssignment(root, assignment({ skills: [name] }));
-    assert.deepEqual(loaded.methods.map(item => item.path), [`skills/conquistador/commands/${name}/ENTRY.md`], name);
+    const files = ['ENTRY.md', ...(promoted[name] ?? [])].map(file => `skills/conquistador/commands/${name}/${file}`);
+    assert.deepEqual(loaded.methods.map(item => item.path), files, name);
     assert.deepEqual(loaded.deferred, [], name);
     const prepared = prepareAssignmentResources(root, name);
-    assert.deepEqual(prepared.required, [`skills/conquistador/commands/${name}/ENTRY.md`], name);
+    assert.deepEqual(prepared.required, files, name);
     assert.deepEqual(prepared.deferred, [], name);
   }
   const sales = await loadAssignment(root, assignment({ skills: ['copy'], goal: 'Write a sales page for our course' }));
@@ -99,8 +109,8 @@ test('specialist assignments and their resource planner load entries without def
 test('standalone installs expose the entry, retain metadata and archived bytes, and keep sales-page links', t => {
   const temporary = realpathSync(mkdtempSync(join(tmpdir(), 'conquistador-thin-install-')));
   t.after(() => rmSync(temporary, { recursive: true, force: true }));
-  // Copy and position ship as standalone skills. The other targets still stage their command folders.
-  for (const name of [...thin.filter(name => !['copy', 'position'].includes(name)), 'outreach', 'social', 'build']) {
+  // Promoted requirements skills ship standalone. The other targets still stage their command folders.
+  for (const name of [...thin.filter(name => !['campaign', 'copy', 'diagnose', 'position', 'pricing'].includes(name)), 'outreach', 'social', 'build']) {
     const target = join(temporary, name);
     const result = spawnSync(process.execPath, ['tools/install.mjs', 'install', `skill:${name}`, target], { cwd: root, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);

@@ -20,7 +20,7 @@ source text, no disclaimers). Return only what the user asked for, as one finish
 Steps, in order. Skip a step whose condition is false. Each step starts from its own entry.
 
 1. `measure`.
-2. `campaign`.
+2. [`campaign`](../commands/campaign/ENTRY.md).
 3. [`copy`](../commands/copy/ENTRY.md).
 4. `audit`.
 

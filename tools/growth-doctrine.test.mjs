@@ -92,8 +92,9 @@ test('the always-read context standard ties growth work to the funnel', () => {
 // 9. Brief-only clients (MCP, CLI, app imports) never see the parent skill, so a strategy brief that
 //    does not name the doctrine leaves them without it; a thin entry that forbids every other file
 //    conflicts; inlining the doctrine would break the thin-route budget.
-// Position now ships its own doctrine with its requirements entry.
+// Position, diagnose, and campaign now ship their own doctrine with their requirements entries.
 const strategy = ['funnel', 'diagnose', 'prioritize', 'channels', 'budget', 'campaign', 'shape', 'measure'];
+const shipsDoctrine = ['campaign', 'diagnose'];
 test('strategy briefs name the doctrine and the funnel rule; their entries allow it', async () => {
   const { createBrief, packBrief, formatReadingList } = await import('./brief.mjs');
   for (const command of strategy) {
@@ -102,10 +103,11 @@ test('strategy briefs name the doctrine and the funnel rule; their entries allow
     for (const pack of [packBrief(brief), packBrief(brief, { compact: true })]) {
       assert.ok(pack.text.includes(`skills/conquistador/${doctrinePath}`), `${command} pack names the doctrine`);
       assert.match(pack.text, /Tie the work to the funnel stage and metric it moves/, `${command} pack states the rule`);
-      assert.doesNotMatch(pack.text, /## 1\. Funnel first/, `${command} pack stays thin`);
+      if (!shipsDoctrine.includes(command)) assert.doesNotMatch(pack.text, /## 1\. Funnel first/, `${command} pack stays thin`);
     }
     assert.ok(formatReadingList(brief).includes(doctrinePath), `${command} reading list names the doctrine`);
-    assert.match(read(`commands/${command}/ENTRY.md`), /except the growth\s+doctrine/, `${command} entry allows the doctrine`);
+    if (shipsDoctrine.includes(command)) assert.match(read(`commands/${command}/ENTRY.md`), /\]\(references\/growth-doctrine\.md\)/, `${command} entry links its doctrine`);
+    else assert.match(read(`commands/${command}/ENTRY.md`), /except the growth\s+doctrine/, `${command} entry allows the doctrine`);
   }
   const copy = createBrief('/conquistador copy rewrite our pricing page headline', { cwd: root });
   assert.ok(!packBrief(copy).text.includes(doctrinePath), 'creation briefs stay thin');

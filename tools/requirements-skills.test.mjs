@@ -24,10 +24,12 @@ import { createBrief } from './brief.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const shipping = join(root, 'skills');
 const candidates = join(root, 'next/skills');
-const folderFor = name => join(name === 'diagnose' ? candidates : shipping, name);
+const CANDIDATES = ['channels', 'funnel'];
+const PROMOTED = ['campaign', 'copy', 'diagnose', 'position', 'pricing'];
+const folderFor = name => join(CANDIDATES.includes(name) ? candidates : shipping, name);
 const workflows = join(root, 'next/workflows');
 const parent = join(root, 'skills/conquistador');
-const PILOT = ['copy', 'diagnose', 'position'];
+const PILOT = [...PROMOTED, ...CANDIDATES];
 const SECTIONS = ['Purpose', 'Inputs', 'Evidence', 'Deliverable', 'Acceptance checks', 'Approvals', 'Recommended tools'];
 const BODY_BUDGET = 3500;
 const read = path => readFileSync(path, 'utf8');
@@ -42,9 +44,9 @@ const links = text => [...text.replace(/```[\s\S]*?```/g, '').matchAll(/\]\(([^)
   .filter(target => !/^(?:[a-z]+:|#)/i.test(target)).map(target => target.split('#')[0]);
 const bodyOf = name => split(read(join(folderFor(name), 'SKILL.md'))).body;
 
-test('only the two winning pilots are discoverable in the shipped skills directory', () => {
-  assert.deepEqual(readdirSync(shipping).sort(), ['conquistador', 'copy', 'position']);
-  assert.deepEqual(readdirSync(candidates), ['diagnose']);
+test('only skills that won their blind comparison are discoverable in the shipped skills directory', () => {
+  assert.deepEqual(readdirSync(shipping).sort(), ['conquistador', ...PROMOTED].sort());
+  assert.deepEqual(readdirSync(candidates).sort(), CANDIDATES);
 });
 
 for (const name of PILOT) {
@@ -104,7 +106,7 @@ test('copy keeps the blind-tested sales-page craft word for word', () => {
 
 test('growth-doctrine copies match the parent doctrine byte for byte', () => {
   const doctrine = read(join(parent, 'references/growth-doctrine.md'));
-  for (const name of ['diagnose', 'position']) assert.equal(read(join(folderFor(name), 'references/growth-doctrine.md')), doctrine, name);
+  for (const name of ['campaign', 'channels', 'diagnose', 'funnel', 'position']) assert.equal(read(join(folderFor(name), 'references/growth-doctrine.md')), doctrine, name);
 });
 
 test('legacy IDs and parent command routes still resolve', () => {
@@ -116,6 +118,14 @@ test('legacy IDs and parent command routes still resolve', () => {
     ['/conquistador position our analytics tool', 'position'],
     ['diagnose-growth: signups fell 30% last month', 'diagnose'],
     ['/conquistador diagnose why trials stopped converting', 'diagnose'],
+    ['model-growth-funnel for $1M ARR', 'funnel'],
+    ['/conquistador funnel for our Q1 target', 'funnel'],
+    ['research-channel for our dev tool', 'channels'],
+    ['/conquistador channels for our dev tool', 'channels'],
+    ['plan-campaign for our v2 launch', 'campaign'],
+    ['/conquistador campaign for our win-back offer', 'campaign'],
+    ['design-pricing-and-packaging for our SaaS', 'pricing'],
+    ['/conquistador pricing for our annual plan', 'pricing'],
   ];
   for (const [task, method] of cases) {
     const brief = createBrief(task, options);

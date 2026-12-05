@@ -4,9 +4,10 @@ import { join, posix } from 'node:path';
 export const methodDocument = 'METHOD.md';
 export const commandDocument = 'COMMAND.md';
 export const parentName = 'conquistador';
-export const standaloneSkillNames = ['copy', 'position'];
+export const standaloneSkillNames = ['campaign', 'copy', 'diagnose', 'position', 'pricing'];
 export function pluginSkillEntries(allowedSkills = standaloneSkillNames) {
-  return [parentName, ...standaloneSkillNames.filter(name => allowedSkills.includes(name))]
+  // Sorted by path, the order skillDiscovery reports. A standalone name can sort before the parent.
+  return [parentName, ...standaloneSkillNames.filter(name => allowedSkills.includes(name))].sort()
     .map(name => ({ name, path: `skills/${name}/SKILL.md` }));
 }
 // Paths inside the parent method library. Standalone skills live alongside it.
