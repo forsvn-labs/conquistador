@@ -225,11 +225,14 @@ Find yourself (product files, GROWTH.md, public sources, connected data):
 - Never invent numbers, quotes, customers, or results.
 
 ## Deliverable
-- What the user needs to decide or use. Match the requested format and length.
+- What the user needs to decide or use. Match the requested format. A stated length is a
+  hard limit.
 
 ## Acceptance checks
 - Pass/fail checks the agent runs on its own work before handoff.
   They are not printed in the deliverable.
+- When the user states a length, is the counted word total at or below it? Count the words;
+  do not estimate. If it is over, cut what changes no decision and count again.
 
 ## Approvals
 - Never send, post, publish, spend, upload, or change a live account
@@ -238,6 +241,7 @@ Find yourself (product files, GROWTH.md, public sources, connected data):
 ## Recommended tools
 Optional. Any tool that meets the requirement is fine.
 - <requirement>: <tool A>, <tool B>, or any equivalent.
+- A word counter, such as `conquistador check --max-words N`, counts the deliverable before handoff.
 ```
 
 Rules for authors:
@@ -389,9 +393,18 @@ wins than losses and no new material factual or action error.
 | Funnel | 3 | 1 | 4 | Keep current: its one loss invented a date |
 | Channels | 3 | 4 | 1 | Keep current |
 
-Eight of the ten losses were drafts over the requested word limit. The next revision of the
-template makes the length limit a hard check; funnel and channels are re-tested with it on
-new briefs. Promotion also loads dated messaging facts (SMS) before a promoted reference, so
+Eight of the ten losses were drafts over the requested word limit, by 5 to 18 words. The next
+revision of the template makes the length limit a hard check; funnel and channels are
+re-tested with it on new briefs.
+
+### Batch 2: hard length check
+
+The template now treats a stated length as a hard limit: the agent counts the words and cuts
+before handoff. `conquistador check --max-words N` and the `maxWords` argument of
+`conquistador_check` count the words a reader sees and fail a draft over the limit. No waiver
+removes that finding, and the check receipt records the limit. The funnel and channels
+candidates carry the check for their re-test on new briefs. The five promoted skills keep
+their tested text until a comparison tests the same change. Promotion also loads dated messaging facts (SMS) before a promoted reference, so
 the doctrine cannot push compliance facts out of the brief budget.
 
 ## Risks

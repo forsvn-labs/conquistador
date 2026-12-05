@@ -41,7 +41,7 @@ Lead with the recommendation: one primary channel and at most one secondary unti
 - Is the first test readable inside the decision window?
 - Does each claim trace to a supplied fact, and is any platform claim marked for verification?
 - Is a small budget concentrated, not spread across many channels?
-- Is it within the requested length?
+- When the user states a length, is the counted word total at or below it? Count the words; do not estimate. If it is over, cut what changes no decision and count again.
 
 ## Approvals
 
@@ -51,4 +51,4 @@ Research and plan only. Never post, contact a community or creator, spend or cha
 
 Optional. Any tool that meets the requirement is fine.
 
-Analytics and ad-account exports can supply owned results. A search or fetch tool can check current platform rules and where buyers gather.
+Analytics and ad-account exports can supply owned results. A search or fetch tool can check current platform rules and where buyers gather. A word counter, such as `conquistador check --max-words N`, counts the deliverable before handoff.
