@@ -1,7 +1,7 @@
 # Progress
 
-Next action: Hung decides whether to release and deploy batch 1 (diagnose, pricing,
-campaign). Then convert batch 2 with a hard length check, and re-test funnel and channels.
+Next action: convert batch 2 with a hard length check, and re-test funnel and channels on
+new briefs.
 
 ## Shipping
 
@@ -23,7 +23,7 @@ campaign). Then convert batch 2 with a hard length check, and re-test funnel and
 - Human blind tests for distilled craft candidates. No craft change before verdicts. See [DISTILL](docs/DISTILL.md).
 - Routing-contract headroom (24 bytes below its 90% budget) before the next routing change.
 - Per-user Durable Object to close the hosted key-write and sign-in race.
-- After the next npm release: delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub folders.
+- Delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub folders; 0.15.0 is on npm.
 
 ## Backlog
 
@@ -34,8 +34,7 @@ campaign). Then convert batch 2 with a hard length check, and re-test funnel and
 
 ## Shipped
 
-- 2026-12-05: Batch 1 promoted diagnose, pricing, and campaign as requirements skills after a delegated blind comparison; not yet released. [RFC](docs/RFC-REQUIREMENTS-SKILLS.md#batch-1-comparison)
-
+- 2026-12-06 — 0.15.0 ships standalone diagnose, pricing, and campaign skills on npm and the hosted MCP. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.15.0)
 - 2026-12-04 — 0.14.0 ships standalone copy and positioning skills, both hosted methods and the Summit plugin icon. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.14.0)
 - 2026-12-04: Design home moved to the Doop canvas [Conquistador](https://doop.design/c/YvyR4I2Ae-); DESIGN.md and TASTE.md point to the landing brand rules.
 - 2026-11-19: 0.13.1: named API keys, one per agent, CI job, or app. [PR #125](https://github.com/forsvn-labs/conquistador/pull/125)
