@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+node tools/knowledge-map.mjs --check
+node tools/method-copies.mjs --check
+node tools/test-shards.mjs --check --shards 4
+
+if [ -x node_modules/.bin/oxlint ]; then
+  staged=$(git diff --cached --name-only --diff-filter=ACMR -- '*.js' '*.mjs' '*.cjs' '*.ts' '*.mts' || true)
+  if [ -n "$staged" ]; then
+    # shellcheck disable=SC2086
+    node_modules/.bin/oxlint -c .oxlintrc.json $staged
+  fi
+fi
