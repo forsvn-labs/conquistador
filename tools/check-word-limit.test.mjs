@@ -27,6 +27,8 @@ test('counts the words a reader sees, not Markdown syntax', () => {
   // Reference-link definitions are link targets, not copy. A footnote definition is copy.
   assert.equal(words('See [pricing] now.\n\n[pricing]: https://example.com/a/b/c "Pricing"\n'), 3);
   assert.equal(words('Read this.[^1]\n\n[^1]: Source two words.\n'), 5);
+  assert.equal(words('See [pricing] now.\n\n[pricing]:\n  https://example.com/a/b/c "Pricing"\n'), 3);
+  assert.equal(words('[Label]:\nThis line is copy.\n'), 5);
 });
 
 test('accepts only whole-number limits from 1 to 10,000', () => {

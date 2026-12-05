@@ -11,7 +11,22 @@ const lineWords = text => text.split(/\s+/).filter(token => word.test(token) && 
 // Front matter fields (subject, title, cta) are checked as copy, but a length limit is the body's.
 // A reference-link definition ([pricing]: https://...) is a link target; a footnote ([^1]: ...) is copy.
 const referenceDefinition = /^\[(?!\^)[^\]]+\]:\s*\S+/;
-const bodyLines = document => document.lines.filter(line => !line.field && !(document.kind === 'markdown' && referenceDefinition.test(line.text)));
+// The target can sit on the next line: "[pricing]:" then "https://... "Title"".
+const referenceLabel = /^\[(?!\^)[^\]]+\]:$/;
+const referenceTarget = /^<?(?:[a-z][\w+.-]*:|\/|#|\.)\S*>?(?:\s+["'(].*)?$/i;
+
+function bodyLines(document) {
+  const lines = document.lines.filter(line => !line.field);
+
+  if (document.kind !== 'markdown') return lines;
+
+  return lines.filter((line, index) => {
+    if (referenceDefinition.test(line.text)) return false;
+    if (referenceLabel.test(line.text) && referenceTarget.test(lines[index + 1]?.text ?? '')) return false;
+
+    return !(referenceLabel.test(lines[index - 1]?.text ?? '') && referenceTarget.test(line.text));
+  });
+}
 
 export const countWords = document => bodyLines(document).reduce((total, line) => total + lineWords(line.text), 0);
 

@@ -5104,7 +5104,7 @@
     },
     {
       "path": "tools/check/word-limit.mjs",
-      "sha256": "57338256a538fd66b3b0aefcbdcc2c6b01d737dfd5953dea8145fb578c3feb32"
+      "sha256": "a0bf467d88ded1f00b9775a0d85648227e4ac53990ee6064edc07d8de4af1cca"
     },
     {
       "path": "tools/context-files.mjs",
