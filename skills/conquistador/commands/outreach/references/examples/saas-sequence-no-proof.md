@@ -45,7 +45,7 @@ warnings; the address merge-tag advisory remains.
 
 ```markdown
 ---
-subject: Inspection dates buried in contractor PDFs
+subject: inspection dates in contractor pdfs
 preheader: How does your team keep them current?
 touch: first
 ---
@@ -53,9 +53,9 @@ Hi {{first_name}},
 
 How does your team keep inspection dates current when they arrive inside contractor PDFs?
 
-Plinthwise reads those service reports and lists, for each building, which inspections are due or overdue, with the report each date came from. It's new: two facilities teams use it in an unpaid pilot, and we haven't measured results yet.
+Plinthwise reads those service reports and lists which inspections are due or overdue in each building, with the source report. It's new: two facilities teams use it in an unpaid pilot, and we haven't measured results yet.
 
-I built it after copying every one of those dates into a spreadsheet by hand when I ran facilities for a group of office buildings.
+I built it after copying those dates into a spreadsheet by hand as a facilities manager.
 
 Worth a look?
 
@@ -69,7 +69,7 @@ Reply "unsubscribe" and I won't email you again.
 
 ```markdown
 ---
-subject: Inspection dates buried in contractor PDFs
+subject: inspection dates in contractor pdfs
 preheader: Three lines from a run on made-up reports
 touch: follow-up
 ---

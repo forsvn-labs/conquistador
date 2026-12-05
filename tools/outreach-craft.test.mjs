@@ -107,7 +107,7 @@ test('every strong example email passes the email checker without errors or warn
 });
 
 test('strong emails keep to the craft word limits and never open with the sender introduction', () => {
-  const limits = { first: 90, 'follow-up': 70, breakup: 45, reply: 90, forward: 90 };
+  const limits = { first: 75, 'follow-up': 70, breakup: 45, reply: 90, forward: 90 };
   for (const email of strongEmails) {
     const touch = frontField(email.source, 'touch');
     assert.ok(touch in limits, `${email.path}: touch "${touch}" must be one of ${Object.keys(limits)}`);

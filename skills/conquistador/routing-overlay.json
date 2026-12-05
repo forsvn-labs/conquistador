@@ -2253,6 +2253,14 @@
           "when": "Load when the channel is email."
         },
         {
+          "path": "references/channels/email-operations.md",
+          "when": "Load when the request covers list preparation, sending setup, volume, or diagnosing a weak email campaign."
+        },
+        {
+          "path": "references/frameworks/offers.md",
+          "when": "Load when choosing the offer, proof, risk reversal, or segment for sales outreach."
+        },
+        {
           "path": "references/modes/no-pitch-research.md",
           "when": "Load before the corresponding stage or mode required by the method; if inaccessible, report the stage blocked."
         },

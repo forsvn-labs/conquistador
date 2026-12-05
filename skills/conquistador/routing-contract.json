@@ -2772,6 +2772,8 @@
         "skills/conquistador/commands/outreach/references/examples/pairs-relationships.md",
         "skills/conquistador/commands/outreach/references/examples/pairs-sales.md",
         "skills/conquistador/commands/outreach/references/channels/email.md",
+        "skills/conquistador/commands/outreach/references/channels/email-operations.md",
+        "skills/conquistador/commands/outreach/references/frameworks/offers.md",
         "skills/conquistador/commands/outreach/references/modes/no-pitch-research.md",
         "skills/conquistador/commands/outreach/agents/signal-analyst.md",
         "skills/conquistador/commands/outreach/agents/strategist.md",
@@ -2809,6 +2811,14 @@
         {
           "path": "skills/conquistador/commands/outreach/references/channels/email.md",
           "when": "Load when the channel is email."
+        },
+        {
+          "path": "skills/conquistador/commands/outreach/references/channels/email-operations.md",
+          "when": "Load when the request covers list preparation, sending setup, volume, or diagnosing a weak email campaign."
+        },
+        {
+          "path": "skills/conquistador/commands/outreach/references/frameworks/offers.md",
+          "when": "Load when choosing the offer, proof, risk reversal, or segment for sales outreach."
         },
         {
           "path": "skills/conquistador/commands/outreach/references/modes/no-pitch-research.md"

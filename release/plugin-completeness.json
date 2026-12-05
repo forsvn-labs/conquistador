@@ -2356,7 +2356,7 @@
     },
     {
       "path": "skills/conquistador/commands/outreach/COMMAND.md",
-      "sha256": "61cfbb9800c2e2e876853343609565d6a77777743b490bd21c0b723d3d8cbcdb"
+      "sha256": "4f8883a05ed5c1feb812e8ae7e42acf58653455e24d1bb6a20d7beb548f45762"
     },
     {
       "path": "skills/conquistador/commands/outreach/ENTRY.md",
@@ -2371,8 +2371,12 @@
       "sha256": "fb12eb180279ba004a72b9f32569290d564e4537cbb75531ba13691db1ce3816"
     },
     {
+      "path": "skills/conquistador/commands/outreach/references/channels/email-operations.md",
+      "sha256": "13e2c87c2b0ccb237690128ebcbf9c529f546dbf4692a9b7419fe9aa27a6618f"
+    },
+    {
       "path": "skills/conquistador/commands/outreach/references/channels/email.md",
-      "sha256": "a8f315c230fef0a732f1f34397f25fc2e685e9411305c73f81cec4dc24199c1e"
+      "sha256": "6819b8e1821561111cea7376f6b09c38085311cc185991c9f28cf5ce7ba31e1d"
     },
     {
       "path": "skills/conquistador/commands/outreach/references/channels/imessage.md",
@@ -2436,7 +2440,7 @@
     },
     {
       "path": "skills/conquistador/commands/outreach/references/examples/saas-sequence-no-proof.md",
-      "sha256": "c25998d719bb579ce20ca623b0d50565ba0ca2c506588fbcec16d271ae605ba5"
+      "sha256": "a1eca6b58a9f84b8b77030a476a31b0943e0576ce0d7fe3784598b73065fa0a9"
     },
     {
       "path": "skills/conquistador/commands/outreach/references/examples/sourced-signal-no-pitch.md",
@@ -2460,7 +2464,7 @@
     },
     {
       "path": "skills/conquistador/commands/outreach/references/frameworks/cold-email-frameworks.md",
-      "sha256": "3dedb2942c57c3da87ad8ffbe979e6281e39c28484945b7c926f5e8bd4d87d61"
+      "sha256": "cb9507b90e82eeacbffe7d6a5bd6168b990fae6baf2de0e6ed334a6ea9ac63e1"
     },
     {
       "path": "skills/conquistador/commands/outreach/references/frameworks/ctas.md",
@@ -2469,6 +2473,10 @@
     {
       "path": "skills/conquistador/commands/outreach/references/frameworks/objections.md",
       "sha256": "b27a60d598062c0716ea8b51fea95d088b10c0a032fd0845b4a487a066a60482"
+    },
+    {
+      "path": "skills/conquistador/commands/outreach/references/frameworks/offers.md",
+      "sha256": "ecac5f54d6c3d9fe3450e57c2bf1a89cc120a952f3bdd4302eb071e0e074a690"
     },
     {
       "path": "skills/conquistador/commands/outreach/references/frameworks/outreach-decisions.md",
@@ -2480,7 +2488,7 @@
     },
     {
       "path": "skills/conquistador/commands/outreach/references/frameworks/sequences.md",
-      "sha256": "fcb4896c7db27f03448217e1d8a99ac540d849f5d562545e15625e62c6dbffa8"
+      "sha256": "6a819dc201000ce1290f4db62ef936e277d99e7dde4b5c49c0cba61aab33c58b"
     },
     {
       "path": "skills/conquistador/commands/outreach/references/frameworks/structures.md",
@@ -4912,11 +4920,11 @@
     },
     {
       "path": "skills/conquistador/routing-contract.json",
-      "sha256": "8ad20a1253c920f9be964bbfbf6d665547979de37b6f1466ffc9ff2101b12e0c"
+      "sha256": "c9c79ff6a0273677aa45d9efef0e1fb6904ee18b472e55ad83a5789a17a7112f"
     },
     {
       "path": "skills/conquistador/routing-overlay.json",
-      "sha256": "91994f4388bbd510bc94ec9de7caf1a38293e5bb78dd8b64f1e9a845a5fe6e23"
+      "sha256": "ca7c43522509021b73d90a96e0575317ccf82fc78b09bc70cbd887799bb3988d"
     },
     {
       "path": "skills/conquistador/rubrics/composition.md",
@@ -5128,7 +5136,7 @@
     },
     {
       "path": "tools/search-index.json",
-      "sha256": "e31c9cee49d55dc50874e9d294adf714c8f6a886f3fcad5a09e5e0e16a64fcf0"
+      "sha256": "69a3a229bb8b67371f41b6895e7d04835643b2c38a350f91670f768d1c191ac2"
     },
     {
       "path": "tools/skills-mcp.mjs",
