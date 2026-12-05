@@ -5096,7 +5096,7 @@
     },
     {
       "path": "tools/check/index.mjs",
-      "sha256": "c3b5f9a5e60926d943c6f6ac450857d644860c0cb19c7457bf381700a4ac7cca"
+      "sha256": "62f6f9258543aed145827cd5bc6237de42ae53106f59e1e4c4d7d49e505a4eed"
     },
     {
       "path": "tools/check/rules.mjs",
@@ -5104,7 +5104,7 @@
     },
     {
       "path": "tools/check/word-limit.mjs",
-      "sha256": "2240b519c85d46bed4aa325c758fb137bb21f77b1e21aebbda49f957604e213d"
+      "sha256": "57338256a538fd66b3b0aefcbdcc2c6b01d737dfd5953dea8145fb578c3feb32"
     },
     {
       "path": "tools/context-files.mjs",

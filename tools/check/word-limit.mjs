@@ -5,9 +5,13 @@
 export const MAX_WORD_LIMIT = 10_000;
 
 const word = /[\p{L}\p{N}]/u;
-const lineWords = text => text.split(/\s+/).filter(token => word.test(token)).length;
+// A footnote marker on its own ([^1]:) is syntax, not a word.
+const footnoteMarker = /^\[\^[^\]]+\]:?$/;
+const lineWords = text => text.split(/\s+/).filter(token => word.test(token) && !footnoteMarker.test(token)).length;
 // Front matter fields (subject, title, cta) are checked as copy, but a length limit is the body's.
-const bodyLines = document => document.lines.filter(line => !line.field);
+// A reference-link definition ([pricing]: https://...) is a link target; a footnote ([^1]: ...) is copy.
+const referenceDefinition = /^\[(?!\^)[^\]]+\]:\s*\S+/;
+const bodyLines = document => document.lines.filter(line => !line.field && !(document.kind === 'markdown' && referenceDefinition.test(line.text)));
 
 export const countWords = document => bodyLines(document).reduce((total, line) => total + lineWords(line.text), 0);
 

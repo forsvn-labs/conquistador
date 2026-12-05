@@ -24,6 +24,9 @@ test('counts the words a reader sees, not Markdown syntax', () => {
   assert.equal(words('```js\nconst notCopy = 1;\n```\nOnly this counts.\n'), 3);
   assert.equal(words('<p>Three <strong>short</strong> words</p>', '.html'), 3);
   assert.equal(words('', '.txt'), 0);
+  // Reference-link definitions are link targets, not copy. A footnote definition is copy.
+  assert.equal(words('See [pricing] now.\n\n[pricing]: https://example.com/a/b/c "Pricing"\n'), 3);
+  assert.equal(words('Read this.[^1]\n\n[^1]: Source two words.\n'), 5);
 });
 
 test('accepts only whole-number limits from 1 to 10,000', () => {
@@ -66,10 +69,19 @@ test('a draft at the limit passes, and no limit means no length finding', async 
 
 test('the CLI rejects a missing or invalid limit instead of ignoring it', async () => {
   const root = project();
-  for (const args of [['--max-words', 'draft.md'], ['--max-words', '0', 'draft.md'], ['--max-words=1.5', 'draft.md'], ['draft.md', '--max-words']]) {
+  for (const args of [['--max-words', 'draft.md'], ['--max-words', '0', 'draft.md'], ['--max-words=1.5', 'draft.md'], ['draft.md', '--max-words'], ['--max-words=8=oops', 'draft.md']]) {
     const { code, stderr } = await run(args, root);
     assert.equal(code, 1, args.join(' '));
     assert.match(stderr, /--max-words/);
+  }
+});
+
+test('an option that only shares the --max-words prefix is unknown', async () => {
+  const root = project();
+  for (const args of [['--max-words-extra=6', 'draft.md'], ['--max-wordsy', '6', 'draft.md']]) {
+    const { code, stderr } = await run(args, root);
+    assert.equal(code, 1, args.join(' '));
+    assert.match(stderr, /Unknown option/);
   }
 });
 

@@ -258,14 +258,14 @@ export async function runCheck(args, io = { stdout: process.stdout, stderr: proc
 
     if (index < 0) return { index, value: null };
 
-    return args[index].includes('=') ? { index, value: args[index].split('=')[1] } : { index, value: args[index + 1]?.startsWith('--') ? undefined : args[index + 1], next: index + 1 };
+    return args[index].includes('=') ? { index, value: args[index].slice(args[index].indexOf('=') + 1) } : { index, value: args[index + 1]?.startsWith('--') ? undefined : args[index + 1], next: index + 1 };
   };
   const channelOption = valued('--channel');
   const wordsOption = valued('--max-words');
   const channelIndex = channelOption.index;
   const channelValue = channelOption.value;
   const targets = args.filter((arg, index) => !arg.startsWith('--') && index !== channelOption.next && index !== wordsOption.next);
-  const unknown = args.filter(arg => arg.startsWith('--') && !['--json', '--no-config', '--help', '--rules'].includes(arg) && !arg.startsWith('--channel') && !arg.startsWith('--max-words'));
+  const unknown = args.filter(arg => arg.startsWith('--') && !['--json', '--no-config', '--help', '--rules'].includes(arg) && !/^--(channel|max-words)(=|$)/.test(arg));
   const maxWords = wordsOption.index < 0 ? null : parseMaxWords(wordsOption.value);
 
   if (args.includes('--help')) {

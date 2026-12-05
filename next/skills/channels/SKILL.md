@@ -41,7 +41,7 @@ Lead with the recommendation: one primary channel and at most one secondary unti
 - Is the first test readable inside the decision window?
 - Does each claim trace to a supplied fact, and is any platform claim marked for verification?
 - Is a small budget concentrated, not spread across many channels?
-- When the user states a length, is the counted word total at or below it? Count the words; do not estimate. If it is over, cut what changes no decision and count again.
+- When the user states a length, is the deliverable at or below it in the user's unit (words or characters)? Count; do not estimate. If it is over, cut what changes no decision and count again.
 
 ## Approvals
 

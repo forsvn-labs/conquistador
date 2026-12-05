@@ -34,7 +34,7 @@ Lead with the verdict: feasible, feasible with a named change, or not feasible, 
 - Do the units match in each transition, and does the arithmetic reconcile?
 - Is capacity checked against the required volume, not only the rates?
 - When economics are negative or capacity cannot support the target, does the answer say so plainly instead of offering a rescue rate?
-- When the user states a length, is the counted word total at or below it? Count the words; do not estimate. If it is over, cut what changes no decision and count again.
+- When the user states a length, is the deliverable at or below it in the user's unit (words or characters)? Count; do not estimate. If it is over, cut what changes no decision and count again.
 - Is it in the requested format?
 
 ## Approvals

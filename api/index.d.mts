@@ -7,6 +7,8 @@ export interface Receipt {
   channel: string;
   format: string;
   contextSha256: string | null;
+  /** The word limit the check used. Receipts from checks without a limit omit it or hold null. */
+  maxWords?: number | null;
   signature: string | null;
 }
 export interface BriefResult {
@@ -34,8 +36,8 @@ export interface CheckResult {
 export interface VerifyResult { valid: boolean; clean: boolean; signed: boolean; reason: string }
 export interface ToolArguments {
   conquistador_brief: { task: string; context?: string; size?: 'full' | 'compact' };
-  conquistador_check: { text: string; channel?: Channel; format?: Format; context?: string };
-  conquistador_verify: { text: string; receipt: Receipt; context?: string; channel?: Channel };
+  conquistador_check: { text: string; channel?: Channel; format?: Format; context?: string; maxWords?: number };
+  conquistador_verify: { text: string; receipt: Receipt; context?: string; channel?: Channel; maxWords?: number };
   conquistador_score: { rubric: string; variant?: string; scores: Record<string, number | string>; hardFails?: string[] };
   conquistador_search: { query: string };
   conquistador_methods: Record<string, never>;

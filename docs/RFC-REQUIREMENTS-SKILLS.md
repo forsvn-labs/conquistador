@@ -231,8 +231,9 @@ Find yourself (product files, GROWTH.md, public sources, connected data):
 ## Acceptance checks
 - Pass/fail checks the agent runs on its own work before handoff.
   They are not printed in the deliverable.
-- When the user states a length, is the counted word total at or below it? Count the words;
-  do not estimate. If it is over, cut what changes no decision and count again.
+- When the user states a length, is the deliverable at or below it in the user's unit (words
+  or characters)? Count; do not estimate. If it is over, cut what changes no decision and
+  count again.
 
 ## Approvals
 - Never send, post, publish, spend, upload, or change a live account
@@ -399,8 +400,8 @@ re-tested with it on new briefs.
 
 ### Batch 2: hard length check
 
-The template now treats a stated length as a hard limit: the agent counts the words and cuts
-before handoff. `conquistador check --max-words N` and the `maxWords` argument of
+The template now treats a stated length as a hard limit: the agent counts in the user's unit
+(words or characters) and cuts before handoff. `conquistador check --max-words N` and the `maxWords` argument of
 `conquistador_check` count the words a reader sees and fail a draft over the limit. No waiver
 removes that finding, and the check receipt records the limit. The funnel and channels
 candidates carry the check for their re-test on new briefs. The five promoted skills keep
