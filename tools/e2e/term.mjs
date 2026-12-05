@@ -83,7 +83,12 @@ export function session(command, args, { cwd, env, columns = 80, rows = 40, pyth
       clearTimeout(timer);
       return code;
     },
-    kill() { child.kill('SIGKILL'); },
+    kill() {
+      if (exitCode !== null) return;
+      child.kill('SIGTERM');
+      const force = setTimeout(() => { if (exitCode === null) child.kill('SIGKILL'); }, 500);
+      force.unref();
+    },
   };
   return api;
 }

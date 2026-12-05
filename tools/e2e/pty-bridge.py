@@ -21,6 +21,22 @@ command = sys.argv[sys.argv.index('--') + 1:]
 pid, master = pty.fork()
 if pid == 0:
     os.execvp(command[0], command)
+
+def _terminate(_signum, _frame):
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except OSError:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+    try:
+        os.waitpid(pid, 0)
+    except OSError:
+        pass
+    sys.exit(143)
+
+signal.signal(signal.SIGTERM, _terminate)
 fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack('HHHH', rows, columns, 0, 0))
 os.kill(pid, signal.SIGWINCH)
 stdin, stdout = sys.stdin.fileno(), sys.stdout.fileno()
