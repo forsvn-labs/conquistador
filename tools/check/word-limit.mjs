@@ -11,9 +11,9 @@ const lineWords = text => text.split(/\s+/).filter(token => word.test(token) && 
 // Front matter fields (subject, title, cta) are checked as copy, but a length limit is the body's.
 // A reference-link definition ([pricing]: https://...) is a link target; a footnote ([^1]: ...) is copy.
 const referenceDefinition = /^\[(?!\^)[^\]]+\]:\s*\S+/;
-// The target can sit on the next line: "[pricing]:" then "https://... "Title"".
+// The destination can sit on the next line (CommonMark): one token or <...>, then an optional title.
 const referenceLabel = /^\[(?!\^)[^\]]+\]:$/;
-const referenceTarget = /^<?(?:[a-z][\w+.-]*:|\/|#|\.)\S*>?(?:\s+["'(].*)?$/i;
+const referenceTarget = /^(?:<[^>]*>|\S+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?$/;
 
 function bodyLines(document) {
   const lines = document.lines.filter(line => !line.field);
