@@ -13,7 +13,7 @@ npx conquistador@latest
 Choose your agents and connections, review the changes, then install. Bun users can run
 `bunx conquistador@latest`. To keep the CLI, run `npm i -g conquistador`.
 
-The plugin includes standalone [copy](skills/copy/SKILL.md) and [positioning](skills/position/SKILL.md) skills. You can also ask `/conquistador copy` or `/conquistador position`.
+The plugin includes standalone [copy](skills/copy/SKILL.md), [positioning](skills/position/SKILL.md), [diagnosis](skills/diagnose/SKILL.md), [pricing](skills/pricing/SKILL.md), and [campaign](skills/campaign/SKILL.md) skills. You can also ask `/conquistador <name>`, such as `/conquistador pricing`.
 
 For standalone MCP, use `npx conquistador@latest mcp` as the server command.
 [Connect coding agents, MCP apps, Executor, or Composio](INSTALL.md#standalone-mcp).

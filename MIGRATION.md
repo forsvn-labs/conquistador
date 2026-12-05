@@ -4,6 +4,13 @@ This file maps earlier names to current ones. Old command IDs still route: the r
 records each one as a legacy name and an alias, so `/conquistador write-copy` and "use write-copy" load
 `copy`.
 
+## Version 0.15.0
+
+The plugin also exposes `diagnose`, `pricing`, and `campaign` as standalone skills. Existing
+parent commands and legacy names select the same requirements. The
+[batch 1 comparison](docs/RFC-REQUIREMENTS-SKILLS.md#batch-1-comparison) covers the three promotions
+and the decision to keep the current funnel and channel methods.
+
 ## Version 0.14.0
 
 The plugin exposes `copy` and `position` alongside the parent skill. Existing parent commands and
