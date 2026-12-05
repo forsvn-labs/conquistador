@@ -1,0 +1,68 @@
+{
+  "verifiedAt": "2026-12-06T03:10:00+07:00",
+  "sourceCommit": "84a0de8a8b9004b858f12baf101cc22ef41a28a9",
+  "release": "https://github.com/forsvn-labs/conquistador/releases/tag/v0.15.1",
+  "publicationRun": "https://github.com/forsvn-labs/conquistador/actions/runs/47561901348",
+  "publicationRetry": "Retried the CLI job after npm exposed the signed main package in the registry.",
+  "releaseAssets": {
+    "count": 7,
+    "allGitHubAssetDigestsMatched": true,
+    "verifiedArchiveChecksums": {
+      "conquistador-0.15.1.zip": "2eed6d4fb3827d4b2cf08e5d8d286cbc4e234b092222fc7d6893d9bb2f63be6e",
+      "forsvn-conquistador-0.15.1.tgz": "aa5cc6ed48f7ff585078c31a9e99ed098b80bf3d140b6d6fda0a7568cecb3467",
+      "conquistador-0.15.1.tgz": "3fdfc1371eff20f4775dfba0a50d1e4a6b73164a54f8ff38397017c2d14caf0d",
+      "conquistador-skill-0.15.1.zip": "97422dc7ad1e787508907b72967a8e689ed5e456419f285e9ce9a007d3968ea5",
+      "conquistador-plugin-0.15.1.zip": "e11020fa0cc36718812e9664af6b06b80e262a699080758729be2c0831073b0c"
+    }
+  },
+  "packages": [
+    {
+      "name": "@forsvn/conquistador",
+      "version": "0.15.1",
+      "latest": "0.15.1",
+      "sha256": "aa5cc6ed48f7ff585078c31a9e99ed098b80bf3d140b6d6fda0a7568cecb3467",
+      "integrity": "sha512-rSKKU+VYvvvm9ctZWk0lLwrfHm4JiGZuHJ8xrfCzjR8TIKQB22OgnNl3xhPHN+OEloPG44/ZSimkcqmupXjM1Q==",
+      "integrityMatchesReleaseAsset": true,
+      "provenancePredicate": "https://slsa.dev/provenance/v1",
+      "provenanceNamesSourceCommit": true,
+      "exactAliasPin": null
+    },
+    {
+      "name": "conquistador",
+      "version": "0.15.1",
+      "latest": "0.15.1",
+      "sha256": "3fdfc1371eff20f4775dfba0a50d1e4a6b73164a54f8ff38397017c2d14caf0d",
+      "integrity": "sha512-4kNbomT9Q9fpWcC8dPUyFBoxsbp4N9+wr02USLLXaALjjk7XBdfm91noFzYB8nbUHSscCKsDHvd7rKC8mJtFUA==",
+      "integrityMatchesReleaseAsset": true,
+      "provenancePredicate": "https://slsa.dev/provenance/v1",
+      "provenanceNamesSourceCommit": true,
+      "exactAliasPin": "0.15.1"
+    }
+  ],
+  "installedSmoke": {
+    "source": "Fresh Bun install of @forsvn/conquistador@0.15.1 from the public npm registry",
+    "checks": [
+      "public CLI version 0.15.1",
+      "outreach cold-email-frameworks, offers, email-operations, sequences and email references match the tagged source",
+      "published CLI brief for a cold email serves the outreach ENTRY.md"
+    ]
+  },
+  "hostedMcp": {
+    "endpoint": "https://mcp.forsvn.com/mcp",
+    "workerVersionId": "94903de1-7796-42a5-a746-0d5c284c12f3",
+    "rollbackWorkerVersionId": "4964d587-3686-495b-83af-f84ef07af45a",
+    "checks": [
+      "Hosted version 0.15.1",
+      "PASS cold email brief inlines the offer-first principle",
+      "PASS cold email brief inlines the under-75-word starting point",
+      "PASS hosted read outreach offers.md",
+      "PASS hosted read outreach email-operations.md"
+    ]
+  },
+  "candidateChecks": {
+    "sourcePullRequest": "https://github.com/forsvn-labs/conquistador/pull/149",
+    "releasePullRequest": "https://github.com/forsvn-labs/conquistador/pull/151",
+    "releasePullRequestChecks": "12 of 12 passed"
+  },
+  "skillComparison": null
+}

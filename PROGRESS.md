@@ -23,7 +23,7 @@ new briefs.
 - Human blind tests for distilled craft candidates. No craft change before verdicts. See [DISTILL](docs/DISTILL.md).
 - Routing-contract headroom (24 bytes below its 90% budget) before the next routing change.
 - Per-user Durable Object to close the hosted key-write and sign-in race.
-- Delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub folders; 0.15.0 is on npm.
+- Delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub folders; 0.15.1 is on npm.
 
 ## Backlog
 
@@ -34,7 +34,7 @@ new briefs.
 
 ## Shipped
 
-- 2026-12-06: Cold email references take a one-operator outbound playbook that Hung approved without a blind test: offer first, first touch under 75 words, lowercase subjects, new [offers](skills/conquistador/commands/outreach/references/frameworks/offers.md) and [email operations](skills/conquistador/commands/outreach/references/channels/email-operations.md) files. The opt-out footer and brand-owned domains stay. Not yet released.
+- 2026-12-06 — 0.15.1 ships the cold email playbook in outreach (offer first, first touch under 75 words, new offers and email operations references) on npm and the hosted MCP. Approved without a blind test. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.15.1)
 - 2026-12-06 — 0.15.0 ships standalone diagnose, pricing, and campaign skills on npm and the hosted MCP. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.15.0)
 - 2026-12-04 — 0.14.0 ships standalone copy and positioning skills, both hosted methods and the Summit plugin icon. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.14.0)
 - 2026-12-04: Design home moved to the Doop canvas [Conquistador](https://doop.design/c/YvyR4I2Ae-); DESIGN.md and TASTE.md point to the landing brand rules.
