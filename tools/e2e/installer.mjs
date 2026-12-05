@@ -1263,8 +1263,8 @@ for (const phase of ['config', 'device', 'sleep', 'poll', 'body', 'exchange', 't
       const bounded = phase.startsWith('timeout') || phase === 'expiry';
       if (!bounded) await s.press('ctrlC');
       await s.waitFor(TITLE.done, { timeout: phase.startsWith('timeout') ? 20_000 : 5000 });
-      await s.waitFor(/checks?\s+passed|Summary/, { timeout: 2000 }).catch(() => {});
-      // --yes closes Done after 1500 ms; capture it immediately instead of waiting for settle().
+      await s.waitFor(/checks?\s+passed[\s\S]*Claude Code|Summary/, { timeout: 2000 }).catch(() => {});
+      // --yes closes Done after 1500 ms; capture it immediately once the card lines are on screen.
       const doneTitle = `done-${phase}`;
       s.snaps.push({ name: doneTitle, text: s.screen.text(), html: s.screen.html({ title: doneTitle }), styled: s.screen.styled() });
       const elapsed = Date.now() - started;
