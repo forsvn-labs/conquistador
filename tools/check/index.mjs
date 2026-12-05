@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { channels, detectChannel, normalizeChannel } from './channels.mjs';
 import { extractDocument, scannableExtensions } from './extract.mjs';
 import { families, ruleById, rules } from './rules.mjs';
+import { parseMaxWords, wordLimit } from './word-limit.mjs';
 
 const skippedFolders = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'coverage', 'vendor', '.next', '.nuxt', '.svelte-kit', '.conquistador']);
 
@@ -111,14 +112,19 @@ export function checkDocument(document, options) {
   const waiver = options.inline === false ? null : waivers(document.source);
   const seen = new Set();
 
-  return findings.filter(finding => {
+  const kept = findings.filter(finding => {
     const key = `${finding.rule}:${finding.line}:${finding.snippet}`;
 
     if (seen.has(key) || (waiver && waived(finding, waiver))) return false;
     seen.add(key);
 
     return true;
-  }).sort((left, right) => left.line - right.line || left.rule.localeCompare(right.rule));
+  });
+
+  // The caller set the word limit for this check, so no waiver or ignore rule removes it.
+  if (options.maxWords) kept.push(...wordLimit(document, options.maxWords).map(finding => ({ ...finding, file: options.file, channel: options.channel })));
+
+  return kept.sort((left, right) => left.line - right.line || left.rule.localeCompare(right.rule));
 }
 
 export function checkText(source, options) {
@@ -172,7 +178,7 @@ export async function scanTargets(targets, options) {
   const findings = [];
   const failures = [];
   let scanned = 0;
-  const base = { channel: options.channel, ignoreRules: config.ignoreRules, inline: options.config !== false };
+  const base = { channel: options.channel, maxWords: options.maxWords, ignoreRules: config.ignoreRules, inline: options.config !== false };
 
   for (const target of targets) {
     try {
@@ -226,7 +232,7 @@ export function formatFindings(findings) {
   return out.join('\n');
 }
 
-const usage = `Usage: conquistador check [--json] [--channel C] [--no-config] <file|folder|url...>
+const usage = `Usage: conquistador check [--json] [--channel C] [--max-words N] [--no-config] <file|folder|url...>
 
 Checks marketing text with fixed rules. No model and no key.
 Reads .md, .mdx, .html, .htm, .txt files, folders of them, and http(s) URLs.
@@ -234,6 +240,7 @@ Reads .md, .mdx, .html, .htm, .txt files, folders of them, and http(s) URLs.
 Options:
   --json         Print findings as a JSON array on stdout
   --channel C    Treat every target as channel C: ${Object.keys(channels).join(', ')}
+  --max-words N  Fail each target over N words (1-10000). Waivers do not apply
   --no-config    Ignore .conquistador/config.json and inline waivers
   --rules        List every rule and exit
   --help         Show this help
@@ -246,10 +253,20 @@ Waive one finding in the file: <!-- conquistador-disable-next-line claim-superla
 
 export async function runCheck(args, io = { stdout: process.stdout, stderr: process.stderr, cwd: process.cwd() }) {
   const json = args.includes('--json');
-  const channelIndex = args.findIndex(arg => arg === '--channel' || arg.startsWith('--channel='));
-  const channelValue = channelIndex < 0 ? null : args[channelIndex].includes('=') ? args[channelIndex].split('=')[1] : args[channelIndex + 1];
-  const targets = args.filter((arg, index) => !arg.startsWith('--') && !(channelIndex >= 0 && !args[channelIndex].includes('=') && index === channelIndex + 1));
-  const unknown = args.filter(arg => arg.startsWith('--') && !['--json', '--no-config', '--help', '--rules'].includes(arg) && !arg.startsWith('--channel'));
+  const valued = name => {
+    const index = args.findIndex(arg => arg === name || arg.startsWith(`${name}=`));
+
+    if (index < 0) return { index, value: null };
+
+    return args[index].includes('=') ? { index, value: args[index].split('=')[1] } : { index, value: args[index + 1]?.startsWith('--') ? undefined : args[index + 1], next: index + 1 };
+  };
+  const channelOption = valued('--channel');
+  const wordsOption = valued('--max-words');
+  const channelIndex = channelOption.index;
+  const channelValue = channelOption.value;
+  const targets = args.filter((arg, index) => !arg.startsWith('--') && index !== channelOption.next && index !== wordsOption.next);
+  const unknown = args.filter(arg => arg.startsWith('--') && !['--json', '--no-config', '--help', '--rules'].includes(arg) && !arg.startsWith('--channel') && !arg.startsWith('--max-words'));
+  const maxWords = wordsOption.index < 0 ? null : parseMaxWords(wordsOption.value);
 
   if (args.includes('--help')) {
     io.stdout.write(usage);
@@ -277,6 +294,12 @@ export async function runCheck(args, io = { stdout: process.stdout, stderr: proc
     return 1;
   }
 
+  if (wordsOption.index >= 0 && !maxWords) {
+    io.stderr.write(`--max-words needs a whole number from 1 to 10000, not ${wordsOption.value ?? '(none)'}\n`);
+
+    return 1;
+  }
+
   if (!targets.length) {
     io.stderr.write(usage);
 
@@ -286,7 +309,7 @@ export async function runCheck(args, io = { stdout: process.stdout, stderr: proc
   let result;
 
   try {
-    result = await scanTargets(targets, { root: io.cwd, channel: channelValue, config: !args.includes('--no-config') });
+    result = await scanTargets(targets, { root: io.cwd, channel: channelValue, maxWords, config: !args.includes('--no-config') });
   } catch (error) {
     io.stderr.write(`conquistador check: ${error.message}\n`);
 

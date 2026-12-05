@@ -5080,7 +5080,7 @@
     },
     {
       "path": "tools/check-receipt.mjs",
-      "sha256": "77b2187690f561ad60d6886eca6cc8e3c7b6f437775bb00777de43ea89e4d7f1"
+      "sha256": "3b6c49505a533653bded4753af54cfc2f0814c237375db9f99f1298fdb030ea9"
     },
     {
       "path": "tools/check/channels.mjs",
@@ -5096,11 +5096,15 @@
     },
     {
       "path": "tools/check/index.mjs",
-      "sha256": "9b438ded0c164ee7ec204656471fcac3a030f60536d3af184e95f3d27076b69e"
+      "sha256": "c3b5f9a5e60926d943c6f6ac450857d644860c0cb19c7457bf381700a4ac7cca"
     },
     {
       "path": "tools/check/rules.mjs",
-      "sha256": "1a433b7d0c6d794502a6fa2c4eea5a1d02f30c3ba940d62b95df6a471d78b9b0"
+      "sha256": "256fda5aaf83fe23d5c477325428ad52fe224d23cadf9c9df0937c94ab16f5e3"
+    },
+    {
+      "path": "tools/check/word-limit.mjs",
+      "sha256": "2240b519c85d46bed4aa325c758fb137bb21f77b1e21aebbda49f957604e213d"
     },
     {
       "path": "tools/context-files.mjs",
@@ -5160,7 +5164,7 @@
     },
     {
       "path": "tools/skills-mcp.mjs",
-      "sha256": "49f913c441184cded04d3cc57fa9d3aee2a2c168fc50641a156ac8a8a6b19f5f"
+      "sha256": "30378c93d4a623bd33aad5371d4332a82060a21fa0b2ab20e26e87ef8b4dcccd"
     }
   ]
 }

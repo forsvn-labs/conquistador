@@ -20,6 +20,7 @@ conquistador check https://example.com/pricing  # a page: visible text and meta 
 conquistador check --json emails/               # JSON array on stdout
 conquistador check --channel x post.md          # force the channel
 conquistador check --no-config drafts/          # ignore config and inline waivers
+conquistador check --max-words 120 plan.md      # fail the draft over 120 words
 conquistador check --rules                      # list every rule
 ```
 
@@ -174,6 +175,18 @@ tell lists given at drafting time made drafts worse in human blind tests.
 | `claim-not-in-context` (from 0.4.0) | warning | all | A number or a customer name in the draft that the `context` does not contain. Only `conquistador_check` with a `context` argument runs this rule. | Add the fact to the context with its source, or remove it from the draft. |
 
 The hosted server has this rule now. The local MCP server has it from 0.4.0. `conquistador check` on the command line does not run it, because the command line has no context argument.
+
+### Word limit (`length`)
+
+| Rule | Severity | Channels | What it catches | Fix |
+| --- | --- | --- | --- | --- |
+| `over-word-limit` | error | all | A draft over the word limit the caller set with `--max-words N` or the `maxWords` argument of `conquistador_check` (1 to 10,000). The finding gives the count, the limit, and the line where the draft crosses it. | Cut the words that change no decision until the count fits. Keep every required part. |
+
+The checker counts the words a reader sees. Markdown syntax, table rules, link targets, code
+blocks, comments, front matter fields, and lone punctuation such as `—` are not words. The rule
+runs only when the caller sets a limit, and no waiver or `ignoreRules` entry removes it. For a
+folder, the limit applies to each file. A receipt records the limit; `conquistador_verify` with
+`maxWords` rejects a receipt from a check with another limit or none.
 
 ### Vague calls to action (`cta`)
 

@@ -10,6 +10,7 @@ export const families = {
   channel: 'Channel limits',
   email: 'Email compliance',
   links: 'Link hygiene',
+  length: 'Length limits',
 };
 
 // A sentence with one of these markers carries its own source.
