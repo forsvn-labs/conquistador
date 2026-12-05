@@ -9,23 +9,32 @@ const word = /[\p{L}\p{N}]/u;
 const footnoteMarker = /^\[\^[^\]]+\]:?$/;
 const lineWords = text => text.split(/\s+/).filter(token => word.test(token) && !footnoteMarker.test(token)).length;
 // Front matter fields (subject, title, cta) are checked as copy, but a length limit is the body's.
-// A reference-link definition ([pricing]: https://...) is a link target; a footnote ([^1]: ...) is copy.
-const referenceDefinition = /^\[(?!\^)[^\]]+\]:\s*\S+/;
-// The destination can sit on the next line (CommonMark): one token or <...>, then an optional title.
-const referenceLabel = /^\[(?!\^)[^\]]+\]:$/;
-const referenceTarget = /^(?:<[^>]*>|\S+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?$/;
+// A reference-link definition ([pricing]: https://...) is a link target; a footnote ([^1]: ...) is
+// copy. CommonMark lets the destination sit on the next line: one token or <...>, then an optional
+// title. Detect definitions on the raw source lines, because extraction drops <...> as a tag.
+const referenceDefinition = /^ {0,3}\[(?!\^)[^\]]+\]:\s*\S/;
+const referenceLabel = /^ {0,3}\[(?!\^)[^\]]+\]:\s*$/;
+const referenceTarget = /^\s*(?:<[^>]*>|\S+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*$/;
+
+function definitionLines(document) {
+  const skip = new Set();
+
+  if (document.kind !== 'markdown') return skip;
+  const raw = new Map(document.body.map(line => [line.n, line.raw]));
+
+  for (const [n, text] of raw) {
+    if (referenceDefinition.test(text)) skip.add(n);
+
+    if (referenceLabel.test(text) && referenceTarget.test(raw.get(n + 1) ?? '')) skip.add(n).add(n + 1);
+  }
+
+  return skip;
+}
 
 function bodyLines(document) {
-  const lines = document.lines.filter(line => !line.field);
+  const skip = definitionLines(document);
 
-  if (document.kind !== 'markdown') return lines;
-
-  return lines.filter((line, index) => {
-    if (referenceDefinition.test(line.text)) return false;
-    if (referenceLabel.test(line.text) && referenceTarget.test(lines[index + 1]?.text ?? '')) return false;
-
-    return !(referenceLabel.test(lines[index - 1]?.text ?? '') && referenceTarget.test(line.text));
-  });
+  return document.lines.filter(line => !line.field && !skip.has(line.n));
 }
 
 export const countWords = document => bodyLines(document).reduce((total, line) => total + lineWords(line.text), 0);

@@ -32,6 +32,10 @@ test('counts the words a reader sees, not Markdown syntax', () => {
   // CommonMark: a destination on the next line can be relative, with an optional title.
   assert.equal(words('See [pricing] now.\n\n[pricing]:\n  pricing.html\n'), 3);
   assert.equal(words('See [pricing] now.\n\n[pricing]:\n  <pricing page.html> (Pricing)\n'), 3);
+  // The extractor drops <...> as a tag; the next copy line must still count.
+  assert.equal(words('See [pricing] now.\n[pricing]:\n  <pricing page.html>\nExtra\n'), 4);
+  // Without a destination the label is visible text: 1 + 7 words.
+  assert.equal(words('[pricing]:\n\nNot a target after a blank line.\n'), 8);
 });
 
 test('accepts only whole-number limits from 1 to 10,000', () => {
