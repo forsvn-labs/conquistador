@@ -14,6 +14,12 @@ npm test
 node runtime/bin/conquistador.js --help
 ```
 
+To enable fast local pre-commit and pre-push checks (`knowledge-map`, `method-copies`, shard completeness, staged lint, and build/typecheck parity in under 9 seconds), run:
+
+```sh
+npm run hooks:install
+```
+
 Bootstrap installs the exact module lockfiles with lifecycle scripts disabled. It also installs the
 root CLI dependency without generating a second lock. Build compiles the maintained runtime and
 checks runtime/catalog TypeScript. Test runs public runner, catalog, Eval Lab, and local tooling

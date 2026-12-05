@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+node tools/knowledge-map.mjs --check
+node tools/method-copies.mjs --check
+node tools/test-shards.mjs --check --shards 4
+
+if [ -d runtime/node_modules ] && [ -d catalog/node_modules ]; then
+  npm run build
+  git diff --exit-code -- runtime/lib
+fi

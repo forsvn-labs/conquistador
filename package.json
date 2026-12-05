@@ -95,6 +95,8 @@
     "!tools/method-copies.mjs",
     "!tools/package.mjs",
     "!tools/package-boundary.mjs",
+    "!tools/test-shards.mjs",
+    "!tools/test-timings.json",
     "!tools/update-completeness.mjs",
     "!tools/verify-private-git-install.mjs"
   ],
@@ -102,6 +104,7 @@
     "bootstrap": "node tools/dev.mjs bootstrap",
     "build": "node tools/dev.mjs build",
     "test": "node tools/dev.mjs test",
+    "hooks:install": "git config core.hooksPath .githooks",
     "package": "node tools/package.mjs",
     "verify:private-git": "node tools/verify-private-git-install.mjs",
     "setup": "node tools/setup.mjs",
