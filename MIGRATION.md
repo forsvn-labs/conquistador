@@ -4,6 +4,14 @@ This file maps earlier names to current ones. Old command IDs still route: the r
 records each one as a legacy name and an alias, so `/conquistador write-copy` and "use write-copy" load
 `copy`.
 
+## Version 0.15.1
+
+No names change. Cold email drafts follow a stricter craft: first touches under 75 words,
+lowercase subjects, an offer before the ask, and new
+[offers](skills/conquistador/commands/outreach/references/frameworks/offers.md) and
+[email operations](skills/conquistador/commands/outreach/references/channels/email-operations.md)
+references.
+
 ## Version 0.15.0
 
 The plugin also exposes `diagnose`, `pricing`, and `campaign` as standalone skills. Existing
