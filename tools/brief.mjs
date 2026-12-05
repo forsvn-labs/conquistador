@@ -434,6 +434,10 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
     return true;
   };
   const deferredRequired = [];
+  // Dated legal facts for a named messaging channel come first: a draft without them can break consent
+  // or quiet-hour rules. A promoted reference that no longer fits is named in deferredRequired.
+  for (const item of scored.filter(entry => entry.doc.kind === 'channel' && FACTS_CHANNELS.has(posix.basename(entry.doc.key, '.md'))
+    && platforms.includes(posix.basename(entry.doc.key, '.md')))) take(item);
   for (const path of promotedReferences) {
     const doc = index.docs.find(item => `${libraryRoot}/${item.key}` === path);
     if (!doc || !take({ doc, score: 0, lexical: 0, sibling: false, owner: doc.method }, true)) deferredRequired.push(path);

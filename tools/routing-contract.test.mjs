@@ -45,7 +45,7 @@ test('every method prepares a bounded assignment without recursive overflow', as
     assert.ok(Array.isArray(loaded.deferred));
     if (isThinCommand(name)) {
       assert.deepEqual(loaded.deferred, [], `${name} must not restore a deferred pipeline`);
-      const files = name === 'position' ? [document, document.replace('ENTRY.md', 'references/growth-doctrine.md')] : [document];
+      const files = ['campaign', 'diagnose', 'position'].includes(name) ? [document, document.replace('ENTRY.md', 'references/growth-doctrine.md')] : [document];
       assert.deepEqual(loaded.methods.map(item => item.path), files);
     }
   }

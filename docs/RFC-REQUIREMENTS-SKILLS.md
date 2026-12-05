@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Copy and position selected for release. Diagnose keeps its current entry. |
+| Status | Shipped: copy, position. Batch 1 promoted: diagnose, pricing, campaign. Candidates in `next/`: funnel, channels. |
 | Date | 2026-12-04 |
 | Starting point | The October 2026 layout in [MIGRATION](../MIGRATION.md): one parent skill, 41 command folders, 21 plays. |
 | Pilot | `position`, `copy`, `diagnose` skills and the `launch` workflow. See [Pilot](#pilot). |
@@ -372,6 +372,27 @@ factual or action error. Equally usable answers counted as ties.
 
 All 24 pairs had at least one usable draft. These are delegated AI preferences for the
 tested host and supplied facts. They do not measure live conversion or performance on other models.
+
+### Batch 1 comparison
+
+On 2026-12-05, Hung delegated judging to Gemini 4 Neon (Antigravity, high thinking). The
+40 briefs (eight per skill) were written and frozen before the candidates. Claude Opus 5.5
+drafted both arms in verified isolation at commit `da76121`; both strategy arms got the
+doctrine. The judge read only the shuffled ballot. The rule is the release rule above: more
+wins than losses and no new material factual or action error.
+
+| Skill | Revised wins | Current wins | Ties | Decision |
+| --- | ---: | ---: | ---: | --- |
+| Diagnose (decision-first revision) | 5 | 1 | 2 | Promote |
+| Pricing | 4 | 1 | 3 | Promote |
+| Campaign | 4 | 3 | 1 | Promote |
+| Funnel | 3 | 1 | 4 | Keep current: its one loss invented a date |
+| Channels | 3 | 4 | 1 | Keep current |
+
+Eight of the ten losses were drafts over the requested word limit. The next revision of the
+template makes the length limit a hard check; funnel and channels are re-tested with it on
+new briefs. Promotion also loads dated messaging facts (SMS) before a promoted reference, so
+the doctrine cannot push compliance facts out of the brief budget.
 
 ## Risks
 

@@ -1,7 +1,7 @@
 # Progress
 
-Next action: Hung runs blind comparisons of strategy deliverables with and without the
-growth doctrine on real tasks.
+Next action: convert batch 2 with a hard length check, and re-test funnel and channels on
+new briefs.
 
 ## Shipping
 
@@ -9,6 +9,10 @@ growth doctrine on real tasks.
   [Eve stays at 0.80.1](hosts/eve/runtime/README.md#eve-190-compatibility) pending an adapter and session migration.
 
 ## Next
+
+- Requirements-skill conversion, batch 2: the template gets a hard length check (8 of 10
+  batch-1 losses were over the word limit); funnel and channels re-test on new briefs. See the
+  [RFC](docs/RFC-REQUIREMENTS-SKILLS.md#batch-1-comparison).
 
 - Growth doctrine on real tasks: blind comparisons. The parent skill body is near its
   6,500-byte limit, so deeper wiring needs room first.
@@ -19,7 +23,7 @@ growth doctrine on real tasks.
 - Human blind tests for distilled craft candidates. No craft change before verdicts. See [DISTILL](docs/DISTILL.md).
 - Routing-contract headroom (24 bytes below its 90% budget) before the next routing change.
 - Per-user Durable Object to close the hosted key-write and sign-in race.
-- After the next npm release: delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub folders.
+- Delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub folders; 0.15.0 is on npm.
 
 ## Backlog
 
@@ -31,6 +35,7 @@ growth doctrine on real tasks.
 ## Shipped
 
 - 2026-12-06: Cold email references take a one-operator outbound playbook that Hung approved without a blind test: offer first, first touch under 75 words, lowercase subjects, new [offers](skills/conquistador/commands/outreach/references/frameworks/offers.md) and [email operations](skills/conquistador/commands/outreach/references/channels/email-operations.md) files. The opt-out footer and brand-owned domains stay. Not yet released.
+- 2026-12-06 — 0.15.0 ships standalone diagnose, pricing, and campaign skills on npm and the hosted MCP. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.15.0)
 - 2026-12-04 — 0.14.0 ships standalone copy and positioning skills, both hosted methods and the Summit plugin icon. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.14.0)
 - 2026-12-04: Design home moved to the Doop canvas [Conquistador](https://doop.design/c/YvyR4I2Ae-); DESIGN.md and TASTE.md point to the landing brand rules.
 - 2026-11-19: 0.13.1: named API keys, one per agent, CI job, or app. [PR #125](https://github.com/forsvn-labs/conquistador/pull/125)
@@ -40,4 +45,3 @@ growth doctrine on real tasks.
 - 2026-11-06: 0.12.3: the parent skill is the entry point for every command. [PR #118](https://github.com/forsvn-labs/conquistador/pull/118)
 - 2026-11-06: 0.12.2: visual-first docs with screenshots, recordings, and diagrams. [PR #117](https://github.com/forsvn-labs/conquistador/pull/117)
 - 2026-10-29: 0.12.0: distillation, broader routing, channel facts, and checker rules. [PR #112](https://github.com/forsvn-labs/conquistador/pull/112)
-- 2026-10-27: 0.11.0: thin guidance across package surfaces. [PR #110](https://github.com/forsvn-labs/conquistador/pull/110)

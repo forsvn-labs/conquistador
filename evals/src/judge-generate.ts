@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameS
 import { tmpdir } from "node:os";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 
-import { readCaseBrief, readPackManifest, requirePrivatePath } from "./blind-judging.ts";
+import { PILOT_SKILLS, readCaseBrief, readPackManifest, requirePrivatePath } from "./blind-judging.ts";
 import { digestBytes } from "./digest.ts";
 import { normalizeDraft } from "./draft-normalizer.ts";
 import { invariant } from "./validate.ts";
@@ -193,19 +193,22 @@ function resolveCommit(repoDir: string, commit: string): string {
   return result.stdout.trim();
 }
 
+/** Pilot skills whose arms both receive the growth doctrine. */
+const DOCTRINE_SKILLS = ["position", "diagnose", "funnel", "channels", "campaign"];
+
 type MethodContext = { guidance: string; taskLine: string; briefFiles: string[]; references: string[] };
 
 /** The RFC compares two entries at the same commit. Load only references that apply to the case. */
 function pilotContext(repoDir: string, sha: string, packDir: string, entry: { id: string; practice: string; brief: string }, role: ArmRecord["role"]): MethodContext {
   const { practice } = entry;
-  invariant(["position", "copy", "diagnose"].includes(practice), `unknown pilot skill: ${practice}`);
+  invariant(PILOT_SKILLS.includes(practice), `unknown pilot skill: ${practice}`);
   const { mode } = JSON.parse(readFileSync(join(packDir, entry.id, "case.json"), "utf8"));
   invariant(mode === undefined || (mode === "sales" && practice === "copy"), `unknown pilot mode for ${entry.id}: ${mode}`);
   const proposed = role === "candidate";
   const folder = proposed ? `next/skills/${practice}` : `skills/conquistador/commands/${practice}`;
   const briefFiles = [`${folder}/${proposed ? "SKILL.md" : "ENTRY.md"}`];
   const references: string[] = [];
-  if (practice !== "copy") {
+  if (DOCTRINE_SKILLS.includes(practice)) {
     references.push(proposed ? `${folder}/references/growth-doctrine.md` : "skills/conquistador/references/growth-doctrine.md");
   } else if (mode === "sales") {
     if (!proposed) references.push(`${folder}/COMMAND.md`);
