@@ -1,0 +1,75 @@
+{
+  "verifiedAt": "2026-12-06T01:55:00+07:00",
+  "sourceCommit": "e1e9bd61f7e498f7c3d62b357857162e69f4b3b8",
+  "release": "https://github.com/forsvn-labs/conquistador/releases/tag/v0.15.0",
+  "publicationRun": "https://github.com/forsvn-labs/conquistador/actions/runs/47555356285",
+  "publicationRetry": "Retried the CLI job after npm exposed the signed main package in the registry.",
+  "releaseAssets": {
+    "count": 7,
+    "allGitHubAssetDigestsMatched": true,
+    "verifiedArchiveChecksums": {
+      "conquistador-0.15.0.zip": "b090a9aa1c5ff51ed5b12d1c8b16699fc6a86fb82a05edeae9f1e1c986ef54ea",
+      "forsvn-conquistador-0.15.0.tgz": "1ac020ee2fd5b8dc3965c206a07fe8f9227883934cde623b0fec00e5f50adf31",
+      "conquistador-0.15.0.tgz": "d58101be5258a9dc869572741679364e8939021b96937a1402e3785d0058cb6b",
+      "conquistador-skill-0.15.0.zip": "752d54351ddc494d203d88f28659263eb57cb1b0600f77440a6e45d05a02faff",
+      "conquistador-plugin-0.15.0.zip": "4531ce968edf940835c71ae41169e2a228850a2587b97c930856a38872549f09"
+    }
+  },
+  "packages": [
+    {
+      "name": "@forsvn/conquistador",
+      "version": "0.15.0",
+      "latest": "0.15.0",
+      "sha256": "1ac020ee2fd5b8dc3965c206a07fe8f9227883934cde623b0fec00e5f50adf31",
+      "integrity": "sha512-TKPUKOTukAHfGPwq7KTSh3NdPndZdA1ChQw3PtICx9WrujRWcye1NUNvfb+E3JEaXB7uxzvDbL7G3OWEXRmpnA==",
+      "integrityMatchesReleaseAsset": true,
+      "provenancePredicate": "https://slsa.dev/provenance/v1",
+      "provenanceNamesSourceCommit": true,
+      "exactAliasPin": null
+    },
+    {
+      "name": "conquistador",
+      "version": "0.15.0",
+      "latest": "0.15.0",
+      "sha256": "d58101be5258a9dc869572741679364e8939021b96937a1402e3785d0058cb6b",
+      "integrity": "sha512-G43t3rM8bNWfOE7TZAUjM7GUdLAilB8peBrwv0bOMQSrP+7W7FN4bhXeY6oSoUzOvEGEJA8p+63+/0kPkh6rmQ==",
+      "integrityMatchesReleaseAsset": true,
+      "provenancePredicate": "https://slsa.dev/provenance/v1",
+      "provenanceNamesSourceCommit": true,
+      "exactAliasPin": "0.15.0"
+    }
+  ],
+  "installedSmoke": {
+    "source": "Fresh Bun install of @forsvn/conquistador@0.15.0 from the public npm registry",
+    "checks": [
+      "public CLI version 0.15.0",
+      "standalone diagnose, pricing and campaign SKILL.md match the tagged source",
+      "published CLI briefs for diagnose, pricing and campaign serve their ENTRY.md"
+    ]
+  },
+  "hostedMcp": {
+    "endpoint": "https://mcp.forsvn.com/mcp",
+    "workerVersionId": "4964d587-3686-495b-83af-f84ef07af45a",
+    "rollbackWorkerVersionId": "c2a53d34-f70a-4113-b1b2-228e73929dc9",
+    "checks": [
+      "Hosted version 0.15.0",
+      "PASS /conquistador diagnose why trials stopped converting",
+      "PASS why did our signup rate drop last week",
+      "PASS /conquistador pricing what should we charge for our team plan",
+      "PASS design-pricing-and-packaging for my saas",
+      "PASS /conquistador campaign plan a launch for our new export feature",
+      "PASS plan a win-back campaign for churned users",
+      "PASS /conquistador copy hero for our toolkit",
+      "PASS /conquistador position our analytics tool",
+      "PASS hosted skill bytes diagnose",
+      "PASS hosted skill bytes pricing",
+      "PASS hosted skill bytes campaign"
+    ]
+  },
+  "candidateChecks": {
+    "sourcePullRequest": "https://github.com/forsvn-labs/conquistador/pull/146",
+    "releasePullRequest": "https://github.com/forsvn-labs/conquistador/pull/147",
+    "releasePullRequestChecks": "13 of 13 passed"
+  },
+  "skillComparison": "docs/RFC-REQUIREMENTS-SKILLS.md#batch-1-comparison"
+}
