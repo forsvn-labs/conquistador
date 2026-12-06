@@ -1,0 +1,68 @@
+{
+  "verifiedAt": "2026-12-07T02:00:00+07:00",
+  "sourceCommit": "790cf15981c3a8b0ad6e704890b46bae1aa063d8",
+  "release": "https://github.com/forsvn-labs/conquistador/releases/tag/v0.16.1",
+  "publicationRun": "https://github.com/forsvn-labs/conquistador/actions/runs/47687092707",
+  "publicationRetry": "Retried the CLI job after npm exposed the signed main package in the registry.",
+  "releaseAssets": {
+    "count": 7,
+    "allGitHubAssetDigestsMatched": true,
+    "verifiedArchiveChecksums": {
+      "conquistador-0.16.1.zip": "2480cc611cc7440bf6efc6734bade775dee12fad6913bfa969642faff5f0bc5b",
+      "forsvn-conquistador-0.16.1.tgz": "f6216e6996ae749c3dc7e0aa3f871aed26a95121626cd5d3b17f6ed03d700817",
+      "conquistador-0.16.1.tgz": "01c6613b02687ff336b2c54f3a6bff70bd3f3cab02708cfd1c2d9cfaf736d493",
+      "conquistador-skill-0.16.1.zip": "45eab3b1823f34fb3ae4d7c31a323e543497c60081b20978f107f9a2b8cd3924",
+      "conquistador-plugin-0.16.1.zip": "c13be9d0e0fa14fe5f076cd3858452278e2d1829ad961a05d11066c84715162d"
+    }
+  },
+  "packages": [
+    {
+      "name": "@forsvn/conquistador",
+      "version": "0.16.1",
+      "latest": "0.16.1",
+      "sha256": "f6216e6996ae749c3dc7e0aa3f871aed26a95121626cd5d3b17f6ed03d700817",
+      "integrity": "sha512-8lbkpLX8W7DFVq3eLaxPkFuNYCMAU+o1svQzuAcio8UwfaSb4qpieWf98rvBeRAJECD5go0a+lHHBYQr6Bts+w==",
+      "integrityMatchesReleaseAsset": true,
+      "provenancePredicate": "https://slsa.dev/provenance/v1",
+      "provenanceNamesSourceCommit": true,
+      "exactAliasPin": null
+    },
+    {
+      "name": "conquistador",
+      "version": "0.16.1",
+      "latest": "0.16.1",
+      "sha256": "01c6613b02687ff336b2c54f3a6bff70bd3f3cab02708cfd1c2d9cfaf736d493",
+      "integrity": "sha512-RRb11et0S1yjuwB3en57hLIp4q5nDAwGeojEgDD/2agqnU0EuZ+3t2V9yF5h8IKShCL/Qz4pkJiSgUalyR72UA==",
+      "integrityMatchesReleaseAsset": true,
+      "provenancePredicate": "https://slsa.dev/provenance/v1",
+      "provenanceNamesSourceCommit": true,
+      "exactAliasPin": "0.16.1"
+    }
+  ],
+  "installedSmoke": {
+    "source": "Fresh Bun install of @forsvn/conquistador@0.16.1 from the public npm registry",
+    "checks": [
+      "public CLI version 0.16.1",
+      "skills/funnel/SKILL.md matches the tagged source",
+      "published CLI brief for a funnel question serves the funnel ENTRY.md and names the growth doctrine",
+      "the published funnel ENTRY.md contains the rule on dates from the user"
+    ]
+  },
+  "hostedMcp": {
+    "endpoint": "https://mcp.forsvn.com/mcp",
+    "workerVersionId": "32936f99-0520-4f18-8672-87f5446f303b",
+    "rollbackWorkerVersionId": "dd37faac-9e27-4e84-8dde-e83ca0ec5899",
+    "checks": [
+      "Hosted version 0.16.1",
+      "PASS legacy name model-growth-funnel brief inlines the funnel requirements, the date rule and the growth doctrine",
+      "PASS plain funnel question brief inlines the funnel requirements and the growth doctrine",
+      "PASS channel brief still inlines the channels requirements"
+    ]
+  },
+  "candidateChecks": {
+    "sourcePullRequest": "https://github.com/forsvn-labs/conquistador/pull/162",
+    "releasePullRequest": "https://github.com/forsvn-labs/conquistador/pull/162",
+    "releasePullRequestChecks": "17 of 17 required checks passed"
+  },
+  "skillComparison": "https://github.com/forsvn-labs/conquistador/blob/main/docs/RFC-REQUIREMENTS-SKILLS.md#funnel-date-re-test"
+}

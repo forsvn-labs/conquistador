@@ -34,6 +34,7 @@ their tested text. Then delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub fol
 
 ## Shipped
 
+- 2026-12-07 — 0.16.1 ships the standalone funnel skill (date re-test winner, 8 to 0) on npm and the hosted MCP. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.16.1)
 - 2026-12-07 — 0.16.0 ships the standalone channels skill (batch 2 winner, 6 to 1) and the `--max-words` / `maxWords` word-limit check on npm and the hosted MCP. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.16.0)
 - 2026-12-06 — 0.15.1 ships the cold email playbook in outreach (offer first, first touch under 75 words, new offers and email operations references) on npm and the hosted MCP. Approved without a blind test. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.15.1)
 - 2026-12-06 — 0.15.0 ships standalone diagnose, pricing, and campaign skills on npm and the hosted MCP. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.15.0)
