@@ -237,12 +237,10 @@ default module installation. Its pinned packages and safety verifiers do not aut
 Do not install or run that graph just to use the public SDK. A genuine live host integration must
 supply its own scoped Executor connection and explicit authority; local tests never grant either.
 
-The reviewed isolated pin is Promptfoo 0.124.1 with sharp 0.35.5 and basic-ftp
-6.2.3 overrides. The 2026-10-19 full audit reports zero critical and three high
-findings, all in the optional node-forge/jks-js Java keystore chain
-([GHSA-86w9-cpqp-85rv](https://github.com/advisories/GHSA-86w9-cpqp-85rv)). No patched
-node-forge release is available. `npm audit --omit=optional` reports zero findings;
-this does not clear the full graph or authorize untrusted keystore input.
+The reviewed isolated pin is Promptfoo 0.124.1 with sharp 0.35.5, basic-ftp 6.2.3,
+cross-spawn 7.1.2, and ws 8.23.1 overrides. The 2026-12-06 full audit reports zero critical,
+zero high, and twelve moderate findings (eleven with `--omit=optional`). A moderate finding
+does not authorize untrusted input to the graph.
 The adapter record owns this risk disposition. `promptfoo:integrity:verify` checks
 the complete installed tree; `promptfoo:overrides:verify` exercises the image and
 FTP dependencies and CLI help in a credential-free child process. These are
