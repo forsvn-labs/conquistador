@@ -9,18 +9,19 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 export const normalizeDraft = text => text.replace(/\r\n/g, '\n');
 const digest = text => createHash('sha256').update(text).digest('hex');
 
-// The signature covers the text, the result, and the inputs that decided it (channel, format, context).
-const payload = ({ sha256, clean, blocking, channel, format, contextSha256 }) => JSON.stringify([sha256, clean, blocking, channel, format, contextSha256]);
+// The signature covers the text, the result, and the inputs that decided it (channel, format,
+// context, word limit). Without a word limit the payload is unchanged, so earlier receipts verify.
+const payload = ({ sha256, clean, blocking, channel, format, contextSha256, maxWords = null }) => JSON.stringify([sha256, clean, blocking, channel, format, contextSha256, ...(maxWords === null ? [] : [maxWords])]);
 const sign = (key, receipt) => createHmac('sha256', key).update(payload(receipt)).digest('hex');
 
-export function issueReceipt(text, { clean, blocking, channel, format, context }, key) {
-  const receipt = { sha256: digest(normalizeDraft(text)), clean, blocking, channel, format, contextSha256: context?.trim() ? digest(context.trim()) : null };
+export function issueReceipt(text, { clean, blocking, channel, format, context, maxWords = null }, key) {
+  const receipt = { sha256: digest(normalizeDraft(text)), clean, blocking, channel, format, contextSha256: context?.trim() ? digest(context.trim()) : null, maxWords };
   return { ...receipt, signature: key ? sign(key, receipt) : null };
 }
 
 export function verifyReceipt(text, receipt, key, expected = {}) {
   const usage = message => Object.assign(new Error(message), { usage: true });
-  if (typeof receipt.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(receipt.sha256) || typeof receipt.clean !== 'boolean' || !Number.isInteger(receipt.blocking) || typeof receipt.channel !== 'string' || typeof receipt.format !== 'string' || !(receipt.contextSha256 === null || /^[0-9a-f]{64}$/.test(receipt.contextSha256 ?? ''))) {
+  if (typeof receipt.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(receipt.sha256) || typeof receipt.clean !== 'boolean' || !Number.isInteger(receipt.blocking) || typeof receipt.channel !== 'string' || typeof receipt.format !== 'string' || !(receipt.contextSha256 === null || /^[0-9a-f]{64}$/.test(receipt.contextSha256 ?? '')) || !(receipt.maxWords === undefined || receipt.maxWords === null || (Number.isInteger(receipt.maxWords) && receipt.maxWords > 0))) {
     throw usage('Pass the receipt object exactly as conquistador_check returned it.');
   }
   const sha256 = digest(normalizeDraft(text));
@@ -28,6 +29,8 @@ export function verifyReceipt(text, receipt, key, expected = {}) {
   // The host states what the check had to use; a check run without it does not count.
   if (expected.channel !== undefined && expected.channel !== receipt.channel) return { valid: false, clean: false, signed: Boolean(receipt.signature), reason: `The check used channel ${receipt.channel}, not ${expected.channel}.` };
   if (expected.context !== undefined && (expected.context.trim() ? digest(expected.context.trim()) : null) !== receipt.contextSha256) return { valid: false, clean: false, signed: Boolean(receipt.signature), reason: 'The check did not use the expected context. Check the text again with that context.' };
+  const limit = receipt.maxWords ?? null;
+  if (expected.maxWords !== undefined && expected.maxWords !== limit) return { valid: false, clean: false, signed: Boolean(receipt.signature), reason: `The check used ${limit === null ? 'no word limit' : `word limit ${limit}`}, not ${expected.maxWords}.` };
   if (!key) return { valid: true, clean: receipt.clean, signed: false, reason: 'The text matches. The receipt is unsigned, so its clean flag is not proven.' };
   const signature = Buffer.from(sign(key, receipt));
   const actual = Buffer.from(String(receipt.signature ?? ''));

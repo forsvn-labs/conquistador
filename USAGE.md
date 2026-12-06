@@ -43,6 +43,7 @@ send, publication, and spend.
 
 `conquistador check` finds unsupported claims, AI-writing tells, vague calls to action,
 channel limits, email compliance gaps, and bad links. It needs no model.
+`--max-words N` (MCP: `maxWords`) fails a draft over a stated word limit; no waiver removes it.
 
 ### Hosted MCP and API keys
 

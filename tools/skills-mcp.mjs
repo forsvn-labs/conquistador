@@ -6,6 +6,7 @@ import { checkDocument, counted } from './check/index.mjs';
 import { channels, detectChannel, normalizeChannel } from './check/channels.mjs';
 import { extractDocument } from './check/extract.mjs';
 import { contextClaims } from './check/context-claims.mjs';
+import { MAX_WORD_LIMIT } from './check/word-limit.mjs';
 import { evaluateGate, parseGate } from './rubric-gate.mjs';
 import { issueReceipt, verifyReceipt } from './check-receipt.mjs';
 import { packageRootOf } from './module-root.mjs';
@@ -40,20 +41,21 @@ const TOOLS = [
       readAtStep: { type: 'array', description: 'Files to read when a play reaches that step.', items: { type: 'object', properties: { step: { type: 'integer' }, path: { type: 'string' } } } },
       situational: { type: 'array', description: 'Files to read only when the task reaches their topic.', items: { type: 'string' } },
     }, required: ['action', 'inlined', 'readNow', 'readAtStep', 'situational'] } },
-  { name: 'conquistador_check', description: 'Check a marketing draft against fixed rules before you hand it over: unsupported claims, AI-writing tells, vague calls to action, channel limits, email compliance, and link hygiene. No model; the same text always gets the same findings. Fix each error and warning, or say why it stays. Advisories are suggestions. A clean check is evidence, not proof of quality.', inputSchema: { type: 'object', properties: { text: { type: 'string', minLength: 1, maxLength: LIMITS.checkText, description: 'The draft. Markdown front matter (subject, title, channel) is read when present.' }, channel: { type: 'string', enum: Object.keys(channels), description: 'Where the text goes. Sets channel limits, for example x for 280 characters or email for unsubscribe and subject rules. Omit for general rules only.' }, format: { type: 'string', enum: Object.keys(checkFormats), description: 'How to read the text. Default markdown.' }, context: { type: 'string', maxLength: 8000, description: 'Optional: the facts you passed to conquistador_brief. Numbers and customer names in the draft that this text lacks are flagged as claim-not-in-context.' } }, required: ['text'], additionalProperties: false },
+  { name: 'conquistador_check', description: 'Check a marketing draft against fixed rules before you hand it over: unsupported claims, AI-writing tells, vague calls to action, channel limits, email compliance, and link hygiene. No model; the same text always gets the same findings. Fix each error and warning, or say why it stays. Advisories are suggestions. A clean check is evidence, not proof of quality.', inputSchema: { type: 'object', properties: { text: { type: 'string', minLength: 1, maxLength: LIMITS.checkText, description: 'The draft. Markdown front matter (subject, title, channel) is read when present.' }, channel: { type: 'string', enum: Object.keys(channels), description: 'Where the text goes. Sets channel limits, for example x for 280 characters or email for unsubscribe and subject rules. Omit for general rules only.' }, format: { type: 'string', enum: Object.keys(checkFormats), description: 'How to read the text. Default markdown.' }, context: { type: 'string', maxLength: 8000, description: 'Optional: the facts you passed to conquistador_brief. Numbers and customer names in the draft that this text lacks are flagged as claim-not-in-context.' }, maxWords: { type: 'integer', minimum: 1, maximum: MAX_WORD_LIMIT, description: 'Optional: the word limit the user stated. A draft over it fails the check (over-word-limit); no waiver removes it. Counts the words a reader sees, not Markdown syntax.' } }, required: ['text'], additionalProperties: false },
     outputSchema: { type: 'object', properties: {
       channel: { type: 'string', description: 'The channel whose rules applied.' },
       clean: { type: 'boolean', description: 'True when no error or warning remains. Advisories do not block.' },
       blocking: { type: 'integer', description: 'Errors plus warnings.' },
       truncated: { type: 'boolean', description: `True when more than ${LIMITS.checkFindings} findings exist; only the first ${LIMITS.checkFindings} are listed.` },
       findings: { type: 'array', items: { type: 'object', properties: { rule: { type: 'string' }, name: { type: 'string' }, family: { type: 'string' }, severity: { type: 'string', enum: ['error', 'warning', 'advisory'] }, message: { type: 'string' }, fix: { type: 'string' }, line: { type: 'integer' }, snippet: { type: 'string' } } } },
-      receipt: { type: 'object', description: 'Proof of this check for this exact text. Hand it over with the final text; a host can confirm it with conquistador_verify.', properties: { sha256: { type: 'string' }, clean: { type: 'boolean' }, blocking: { type: 'integer' }, channel: { type: 'string' }, format: { type: 'string' }, contextSha256: { type: ['string', 'null'] }, signature: { type: ['string', 'null'] } } },
+      receipt: { type: 'object', description: 'Proof of this check for this exact text. Hand it over with the final text; a host can confirm it with conquistador_verify.', properties: { sha256: { type: 'string' }, clean: { type: 'boolean' }, blocking: { type: 'integer' }, channel: { type: 'string' }, format: { type: 'string' }, contextSha256: { type: ['string', 'null'] }, maxWords: { type: ['integer', 'null'] }, signature: { type: ['string', 'null'] } } },
     }, required: ['channel', 'clean', 'blocking', 'truncated', 'findings', 'receipt'] } },
   { name: 'conquistador_verify', description: 'For hosts: confirm that a final draft is the exact text a conquistador_check receipt covers, and whether that check was clean. Use it before handing an agent\'s draft to a person or sending it. A changed text or a forged receipt is not valid.', inputSchema: { type: 'object', properties: {
     text: { type: 'string', minLength: 1, maxLength: LIMITS.checkText, description: 'The final draft, as delivered.' },
     receipt: { type: 'object', description: 'The receipt object from conquistador_check.' },
     context: { type: 'string', maxLength: 8000, description: 'Optional: the context the check had to use. A receipt from a check without it is not valid.' },
     channel: { type: 'string', maxLength: 40, description: 'Optional: the channel the check had to use.' },
+    maxWords: { type: 'integer', minimum: 1, maximum: MAX_WORD_LIMIT, description: 'Optional: the word limit the check had to use. A receipt from a check without it is not valid.' },
   }, required: ['text', 'receipt'], additionalProperties: false },
     outputSchema: { type: 'object', properties: { valid: { type: 'boolean' }, clean: { type: 'boolean' }, signed: { type: 'boolean' }, reason: { type: 'string' } }, required: ['valid', 'clean', 'signed', 'reason'] } },
   { name: 'conquistador_score', description: 'Check your rubric self-score against the rubric\'s own pass rules before you report a verdict. Pass the rubric path from the brief, the variant when the rubric has more than one, a score for every dimension, and any hard fails you found. Returns pass, pass_with_concerns, fail, or incomplete with the reasons. It checks the rules, not your judgment.', inputSchema: { type: 'object', properties: {
@@ -193,9 +195,12 @@ export function createMethodAccess(root = bundledRoot) {
   return { methods, files, read };
 }
 
+const validLimit = value => Number.isInteger(value) && value >= 1 && value <= MAX_WORD_LIMIT;
+
 // The CLI checker, applied to text the caller sends. No project config: a hosted caller has no project.
-function checkDraft({ text, channel, format = 'markdown', context }, receiptKey) {
+function checkDraft({ text, channel, format = 'markdown', context, maxWords }, receiptKey) {
   if (!text.trim()) throw usageError('Send the draft text.');
+  if (maxWords !== undefined && !validLimit(maxWords)) throw usageError(`maxWords must be a whole number from 1 to ${MAX_WORD_LIMIT}.`);
   if (text.length > LIMITS.checkText) throw usageError(`Text is over ${LIMITS.checkText} characters. Check one deliverable at a time.`);
   if (!Object.hasOwn(checkFormats, format)) throw usageError(`Unknown format. Use one of: ${Object.keys(checkFormats).join(', ')}.`);
   const named = channel === undefined ? undefined : normalizeChannel(channel);
@@ -204,7 +209,7 @@ function checkDraft({ text, channel, format = 'markdown', context }, receiptKey)
   const document = extractDocument(text, checkFormats[format]);
   const detected = detectChannel(file, document, named);
   if ((context?.length ?? 0) > LIMITS.context) throw usageError(`Context is over ${LIMITS.context} characters.`);
-  const findings = [...checkDocument(document, { channel: detected, file }), ...(context?.trim() ? contextClaims(document, context) : [])]
+  const findings = [...checkDocument(document, { channel: detected, file, maxWords }), ...(context?.trim() ? contextClaims(document, context) : [])]
     .sort((left, right) => left.line - right.line || left.rule.localeCompare(right.rule));
   const total = findings.filter(counted).length;
   return {
@@ -213,7 +218,7 @@ function checkDraft({ text, channel, format = 'markdown', context }, receiptKey)
     blocking: total,
     truncated: findings.length > LIMITS.checkFindings,
     findings: findings.slice(0, LIMITS.checkFindings).map(({ rule, name, family, severity, message, fix, line, snippet }) => ({ rule, name, family, severity, message, fix, line, snippet })),
-    receipt: issueReceipt(text, { clean: total === 0, blocking: total, channel: detected, format, context }, receiptKey),
+    receipt: issueReceipt(text, { clean: total === 0, blocking: total, channel: detected, format, context, maxWords: maxWords ?? null }, receiptKey),
   };
 }
 
@@ -310,7 +315,8 @@ export function createMcpHandler({ root = bundledRoot, requireInitialize = true,
       } else if (params.name === 'conquistador_check') {
         value = checkDraft(args, receiptKey);
       } else if (params.name === 'conquistador_verify') {
-        value = verifyReceipt(args.text, args.receipt, receiptKey, { context: args.context, channel: args.channel === undefined ? undefined : normalizeChannel(args.channel) ?? args.channel });
+        if (args.maxWords !== undefined && !validLimit(args.maxWords)) throw usageError(`maxWords must be a whole number from 1 to ${MAX_WORD_LIMIT}.`);
+        value = verifyReceipt(args.text, args.receipt, receiptKey, { maxWords: args.maxWords, context: args.context, channel: args.channel === undefined ? undefined : normalizeChannel(args.channel) ?? args.channel });
       } else if (params.name === 'conquistador_search') {
         if (!args.query.trim() || args.query.length > 400) throw new Error('Invalid query');
         value = searchKnowledge(args.query, { root: packageRoot(), ...knowledgeOptions });

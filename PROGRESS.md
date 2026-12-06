@@ -1,7 +1,7 @@
 # Progress
 
-Next action: convert batch 2 with a hard length check, and re-test funnel and channels on
-new briefs.
+Next action: freeze 16 new briefs and re-test funnel and channels, now with the hard length
+check, in a delegated blind comparison.
 
 ## Shipping
 
@@ -10,9 +10,10 @@ new briefs.
 
 ## Next
 
-- Requirements-skill conversion, batch 2: the template gets a hard length check (8 of 10
-  batch-1 losses were over the word limit); funnel and channels re-test on new briefs. See the
-  [RFC](docs/RFC-REQUIREMENTS-SKILLS.md#batch-1-comparison).
+- Requirements-skill conversion, batch 2: the hard length check is built (`check --max-words`,
+  `maxWords`, the template, and both candidates). Funnel and channels re-test on new briefs.
+  The five promoted skills get the check only after a comparison. See the
+  [RFC](docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-hard-length-check).
 
 - Growth doctrine on real tasks: blind comparisons. The parent skill body is near its
   6,500-byte limit, so deeper wiring needs room first.

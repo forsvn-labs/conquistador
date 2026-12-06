@@ -34,7 +34,8 @@ Lead with the verdict: feasible, feasible with a named change, or not feasible, 
 - Do the units match in each transition, and does the arithmetic reconcile?
 - Is capacity checked against the required volume, not only the rates?
 - When economics are negative or capacity cannot support the target, does the answer say so plainly instead of offering a rescue rate?
-- Is it within the requested length and format?
+- When the user states a length, is the deliverable at or below it in the user's unit (words or characters)? Count; do not estimate. If it is over, cut what changes no decision and count again.
+- Is it in the requested format?
 
 ## Approvals
 
@@ -44,4 +45,4 @@ Analysis only. Never spend, change a target in a live system or contact anyone w
 
 Optional. Any tool that meets the requirement is fine.
 
-A spreadsheet, calculator or script can verify the arithmetic. Analytics, CRM or billing exports can supply observed rates.
+A spreadsheet, calculator or script can verify the arithmetic. Analytics, CRM or billing exports can supply observed rates. A word counter, such as `conquistador check --max-words N`, counts the deliverable before handoff.
