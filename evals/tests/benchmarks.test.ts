@@ -65,14 +65,39 @@ describe("immutable benchmark partitions", () => {
     expect(adapter.upstream.version).toBe("0.124.1");
     expect(adapter.executionDefault).toBe("deny");
     expect(adapter.knownRisk.status).toBe("isolated-live-environment-required");
-    expect(adapter.knownRisk.npmAudit).toMatchObject({ high: 3, critical: 0, requiredGraph: { high: 0, critical: 0 } });
-    expect(adapter.knownRisk.npmAudit.unpatchedOptional).toContain("GHSA-86w9-cpqp-85rv");
+    expect(adapter.knownRisk.npmAudit).toMatchObject({ high: 0, critical: 0, requiredGraph: { high: 0, critical: 0 } });
     expect(isolatedPackage.dependencies).toEqual({ promptfoo: "0.124.1" });
-    expect(isolatedPackage.overrides).toEqual({ sharp: "0.35.5", "basic-ftp": "6.2.3" });
+    expect(isolatedPackage.overrides).toEqual({ sharp: "0.35.5", "basic-ftp": "6.2.3", "cross-spawn": "7.1.2", ws: "8.23.1" });
     expect(integrity.installedDependencyTreeDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(packageJson.dependencies).toBeUndefined();
     expect(packageJson.devDependencies.promptfoo).toBeUndefined();
     expect(packageJson.peerDependencies?.promptfoo).toBeUndefined();
+  });
+
+  it("locks every copy of a package with a high or critical advisory at its patched version", () => {
+    const patched: Record<string, string> = {
+      "@azure/msal-node": "7.1.0",
+      "body-parser": "2.4.0",
+      "cross-spawn": "7.1.1",
+      "engine.io": "6.6.13",
+      mongoose: "9.12.2",
+      "node-forge": "1.4.1",
+      ws: "8.23.0",
+    };
+    const lock = json("promptfoo-isolated/package-lock.json");
+    const below = (version: string, minimum: string) => {
+      const a = version.split(".").map(Number);
+      const b = minimum.split(".").map(Number);
+      for (let i = 0; i < 3; i += 1) if (a[i] !== b[i]) return a[i] < b[i];
+      return false;
+    };
+    const vulnerable = Object.entries(lock.packages as Record<string, { version?: string }>)
+      .flatMap(([path, entry]) => {
+        const name = path.split("node_modules/").at(-1)!;
+        const minimum = patched[name];
+        return minimum && entry.version && below(entry.version, minimum) ? [`${path}@${entry.version}`] : [];
+      });
+    expect(vulnerable).toEqual([]);
   });
 
   it("publishes one exact, credential-reference-only live provider cell", () => {

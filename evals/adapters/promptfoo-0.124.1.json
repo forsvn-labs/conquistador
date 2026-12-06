@@ -25,16 +25,15 @@
     "calibration digest"
   ],
   "knownRisk": {
-    "checkedAt": "2026-10-19",
+    "checkedAt": "2026-12-06",
     "status": "isolated-live-environment-required",
     "npmAudit": {
       "critical": 0,
-      "high": 3,
-      "moderate": 0,
+      "high": 0,
+      "moderate": 12,
       "low": 0,
-      "requiredGraph": { "critical": 0, "high": 0, "moderate": 0, "low": 0 },
-      "unpatchedOptional": "node-forge <=1.4.0 through jks-js; GHSA-86w9-cpqp-85rv"
+      "requiredGraph": { "critical": 0, "high": 0, "moderate": 11, "low": 0 }
     },
-    "reason": "Authenticated Promptfoo 0.124.1 installation, sharp 0.35.5 image round trip, basic-ftp 6.2.3 import/close, CLI version and eval help pass without credentials. npm audit reports three high dependency findings in the optional node-forge/jks-js chain; no patched node-forge release is available. npm audit --omit=optional reports zero findings. Do not use the Java keystore feature with untrusted input. Live model execution retains its existing authority gates and defaults to deny."
+    "reason": "Authenticated Promptfoo 0.124.1 installation, sharp 0.35.5 image round trip, basic-ftp 6.2.3 import/close, CLI version and eval help pass without credentials. cross-spawn 7.1.2 and ws 8.23.1 overrides clear pinned copies with high advisories. The 2026-12-06 full npm audit reports zero critical, zero high, and twelve moderate findings; npm audit --omit=optional reports eleven moderate. Live model execution retains its existing authority gates and defaults to deny."
   }
 }

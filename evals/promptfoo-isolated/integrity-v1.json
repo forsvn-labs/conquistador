@@ -1,10 +1,10 @@
 {
   "schemaVersion": "conquistador.promptfoo-installation-integrity/v1",
   "promptfooVersion": "0.124.1",
-  "packageManifestDigest": "sha256:62b8fe34e730549d7eddeb79e3783a467810cbe5724d932d123eaac1d9fb571f",
-  "packageLockDigest": "sha256:9e35ec922496f980484416e64da9be1303cdfc1f86f7a47de9ccebdd22c798b9",
+  "packageManifestDigest": "sha256:ce41c29ed9c20f62ab50fd7646f2d22acc3527e4d7836ab756aeacdda7a431b7",
+  "packageLockDigest": "sha256:1871012b9f5dad6e40ef0faac3d4ccf7f85fd2012fcfe53dd5c73bbd0a2c3b68",
   "entrypointPath": "dist/src/entrypoint.js",
   "entrypointDigest": "sha256:b1f2d2cbe07ef2308d6e3eea067789d86c4e97d664636f3d1250f74a8ac04003",
-  "packageTreeDigest": "sha256:4b630431a4dd20ebcad818b8effc1b7a685eb8826c8b720f5be1b0a783b4124e",
-  "installedDependencyTreeDigest": "sha256:3f1642dfbf7be31126e7c8508f3b7c109e328b905501b4f58d228bfbcede77f8"
+  "packageTreeDigest": "sha256:c5c674955004021bcab51fd9cdb07b812dae813692d9f277e804f37cd77557c0",
+  "installedDependencyTreeDigest": "sha256:377eec6114fbb11692d9e36a68bdda55ce51a2ad42dd7c9e24a0a499e1bb8145"
 }

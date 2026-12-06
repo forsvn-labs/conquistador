@@ -12,6 +12,8 @@
   },
   "overrides": {
     "sharp": "0.35.5",
-    "basic-ftp": "6.2.3"
+    "basic-ftp": "6.2.3",
+    "cross-spawn": "7.1.2",
+    "ws": "8.23.1"
   }
 }

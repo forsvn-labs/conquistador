@@ -176,8 +176,8 @@ export function validatePromptfooLock(packageManifestBytes: Buffer, packageLockB
   invariant(packageManifest.private === true, "isolated Promptfoo package must be private");
   invariant(packageManifest.dependencies?.promptfoo === PROMPTFOO_VERSION, `isolated package must depend on exact Promptfoo ${PROMPTFOO_VERSION}`);
   invariant(
-    JSON.stringify(packageManifest.overrides) === JSON.stringify({ sharp: "0.35.5", "basic-ftp": "6.2.3" }),
-    "isolated package must use only the approved sharp and basic-ftp overrides",
+    JSON.stringify(packageManifest.overrides) === JSON.stringify({ sharp: "0.35.5", "basic-ftp": "6.2.3", "cross-spawn": "7.1.2", ws: "8.23.1" }),
+    "isolated package must use only the approved sharp, basic-ftp, cross-spawn, and ws overrides",
   );
   invariant(packageLock.lockfileVersion === 3, "isolated Promptfoo lock must use lockfileVersion 3");
   invariant(packageLock.packages?.[""]?.dependencies?.promptfoo === PROMPTFOO_VERSION, "Promptfoo lock root dependency differs");
