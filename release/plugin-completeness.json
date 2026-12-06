@@ -1,6 +1,6 @@
 {
   "schemaVersion": "conquistador.plugin-completeness/v1",
-  "version": "0.15.1",
+  "version": "0.16.0",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -8,15 +8,15 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "2ad91bc349ea493b74760c0d294826804a9329c87f10a1a3797720003328c701"
+      "sha256": "f126d5e1c57584b9c0c1bb3ad519f825b54150596a19c7bb38f7fae0227b8d34"
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "8da18df8b15601a00ac2be3fb91a2f5fc5e39ed7ce2f5b78aa1256c442da5c33"
+      "sha256": "210818ca5be16048712d5b70a50af215eab1c66d3fd28b0859475eee62905f71"
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "548530412b1476de15a27ea92a7e01bd0659b0c41657d047c8e94139ed5fb03e"
+      "sha256": "93bdd0fcad09e2d3540775baaee0142f3b3051f59ef4f1e1103640cdb0f79277"
     },
     {
       "path": ".cursor-plugin/marketplace.json",
@@ -24,7 +24,7 @@
     },
     {
       "path": ".cursor-plugin/plugin.json",
-      "sha256": "36ff6416e21a8eb945043c7df9c0c9088922e71e8d5069ae102c32746b940edd"
+      "sha256": "9bf032053e47ac051e79f78b56703346d8703e4750e6ba675e4578e6dafb945d"
     },
     {
       "path": "agents/conquistador.md",
@@ -84,15 +84,15 @@
     },
     {
       "path": "package.json",
-      "sha256": "974723fe4fa3d3561f2932b06c7a8ddacd5dfd57a6dc9d60d57f7397e2d7b3a2"
+      "sha256": "e3cc3f127087e3f04162e597558ece81e05fc5307dc8cc9b3038933d7b32e8bd"
     },
     {
       "path": "plugin.json",
-      "sha256": "025bdfaa6a5ea3e5a51fe007a195e77554725498075d04318e040f4140f11f0a"
+      "sha256": "9fa994bd69129e53ac3efa4f388b6f254ec24a4617c244f3793e83774067e63a"
     },
     {
       "path": "README.md",
-      "sha256": "922c6bda2cb57a48be82be1043de400fb451bf73798e50ede6f3b3bd2dff1892"
+      "sha256": "921960190ac7a570b7f6cadf53b79ce1819097c4b955d1d8f03330734ae6b0cf"
     },
     {
       "path": "SKILL.md",

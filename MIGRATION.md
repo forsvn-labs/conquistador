@@ -4,6 +4,14 @@ This file maps earlier names to current ones. Old command IDs still route: the r
 records each one as a legacy name and an alias, so `/conquistador write-copy` and "use write-copy" load
 `copy`.
 
+## Version 0.16.0
+
+The plugin also exposes `channels` as a standalone skill. `/conquistador channels` and the legacy
+name `research-channel` select the same requirements. The
+[batch 2 comparison](docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-comparison) covers the promotion and
+the decision to keep the current funnel method. `conquistador check --max-words N` and the
+`maxWords` argument of `conquistador_check` fail a draft over a word limit.
+
 ## Version 0.15.1
 
 No names change. Cold email drafts follow a stricter craft: first touches under 75 words,

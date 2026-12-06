@@ -5069,7 +5069,7 @@
     },
     {
       "path": "hosts/coding-agent/host.json",
-      "sha256": "322760b2e2f5ee9889b616fbef587fb81d46ac50b0303ed0b2700d88b6a9982c"
+      "sha256": "ea7078a0c87fe6a54ab03c8bdce8ce18b0e946a8fb43dd952e66b748321ea073"
     },
     {
       "path": "hosts/coding-agent/README.md",
@@ -5133,19 +5133,19 @@
     },
     {
       "path": "agents/conquistador/agent.json",
-      "sha256": "614d139146cc05039ebfcb3c62fcf7040dd8d365f6d944a38d402b50b2e0751b"
+      "sha256": "f11d152d5c3e896f6909b0e8b53d71c9ea60815db17b5d5df9669e2665ae6978"
     },
     {
       "path": "agents/conquistador/compatibility/v1.json",
-      "sha256": "f978da0184688332bc59294dbdf9885f0cb6eac608a3801484b6a4b455cff7ad"
+      "sha256": "81b148dcec389000b69ffadc211214be3f7fe3f6d5af125591ac537bf779e123"
     },
     {
       "path": "agents/agent-package.schema.json",
-      "sha256": "5da09ce5c1b4c7ec62a4780d5edb31c3533895a634ef128dee49b27d90b43696"
+      "sha256": "8d354a0bd000f0504522acb171af4534092c34d1d9e0da741b26fe5baac59b21"
     },
     {
       "path": "agents/agent-package-v2.schema.json",
-      "sha256": "87ab2db570504d8fd7fbeb04ed9a6fb6e108b6817bc165566e57dd6dfe2d85e7"
+      "sha256": "b554cfcfe2629fc33f433190a841633fbfa1c7204dd8a8d1789b834ecfc98494"
     },
     {
       "path": "agents/operator-profile.schema.json",
