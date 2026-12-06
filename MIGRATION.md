@@ -4,6 +4,13 @@ This file maps earlier names to current ones. Old command IDs still route: the r
 records each one as a legacy name and an alias, so `/conquistador write-copy` and "use write-copy" load
 `copy`.
 
+## Version 0.16.1
+
+The plugin also exposes `funnel` as a standalone skill. `/conquistador funnel` and the legacy name
+`model-growth-funnel` select the same requirements. The funnel skill takes dates and the time left
+in a period only from the user. The
+[funnel date re-test](docs/RFC-REQUIREMENTS-SKILLS.md#funnel-date-re-test) covers the promotion.
+
 ## Version 0.16.0
 
 The plugin also exposes `channels` as a standalone skill. `/conquistador channels` and the legacy

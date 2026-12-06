@@ -263,8 +263,10 @@
         "skills/conquistador/commands/campaign/references/growth-doctrine.md",
         "skills/conquistador/commands/channels/references/growth-doctrine.md",
         "skills/conquistador/commands/diagnose/references/growth-doctrine.md",
+        "skills/conquistador/commands/funnel/references/growth-doctrine.md",
         "skills/conquistador/commands/position/references/growth-doctrine.md",
         "skills/diagnose/references/growth-doctrine.md",
+        "skills/funnel/references/growth-doctrine.md",
         "skills/position/references/growth-doctrine.md"
       ]
     }

@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { capabilityCatalog, canonicalText, commandNames, internalPath, methodLibrary, regularFiles, skillDiscovery, subsetLinks } from './method-library.mjs';
 import { validatePluginContracts } from './plugin-contracts.mjs';
 // Requirements skills that won a blind comparison and ship as standalone skills.
-const STANDALONE = ['campaign', 'channels', 'copy', 'diagnose', 'position', 'pricing'];
+const STANDALONE = ['campaign', 'channels', 'copy', 'diagnose', 'funnel', 'position', 'pricing'];
 import { shouldStageSkillPath, resolveDomainSelection } from './domain-package.mjs';
 import { loadOperatorProfile } from '../hosts/coding-agent/operator.mjs';
 
@@ -207,7 +207,7 @@ test('explicit installs of copy and position preserve the standalone files and r
   const setup = (...args) => spawnSync(process.execPath, [cli, 'setup', ...args, '--path', path], { cwd: project, encoding: 'utf8' });
   assert.notEqual(setup('install', '--target', 'skill:conquistador').status, 0);
   assert.equal(existsSync(path), false);
-  for (const name of ['campaign', 'channels', 'copy', 'diagnose', 'position', 'pricing']) {
+  for (const name of ['campaign', 'channels', 'copy', 'diagnose', 'funnel', 'position', 'pricing']) {
     for (const action of ['install', 'update']) {
       const args = action === 'install' ? ['--target', `skill:${name}`] : [];
       invoke(project, 'setup', action, ...args, '--path', path);

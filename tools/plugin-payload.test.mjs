@@ -34,7 +34,7 @@ test('generated plugin manifest includes every release method/resource and only 
 
   for (const item of completeness.requiredResources) assert.equal(entries.get(`skills/${item.path}`), item.sha256);
   assert.deepEqual([...entries.keys()].filter(path => /(^|\/)SKILL\.md$/.test(path) && path.startsWith('skills/')),
-    ['campaign', 'channels', 'conquistador', 'copy', 'diagnose', 'position', 'pricing'].map(name => `skills/${name}/SKILL.md`));
+    ['campaign', 'channels', 'conquistador', 'copy', 'diagnose', 'funnel', 'position', 'pricing'].map(name => `skills/${name}/SKILL.md`));
   // 35 method commands plus 6 meta commands (init, pin, check, connect, review, doctor).
   assert.equal([...entries.keys()].filter(path => /^skills\/conquistador\/commands\/[^/]+\/COMMAND\.md$/.test(path)).length, 41);
   assert.equal(entries.has('hosts/coding-agent/operator.mjs'), false);
