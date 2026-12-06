@@ -1,7 +1,7 @@
 // The installer, end to end, in a real pseudo-terminal. Every scenario gets a new HOME, a project
 // folder, and fake agent and Executor CLIs on PATH (tools/e2e/fake-agent.mjs, fake-executor.mjs).
 // No real agent, no network beyond 127.0.0.1, no model.
-//   node tools/e2e/installer.mjs [--only NAME[,NAME]] [--out DIR] [--keep]
+//   node tools/e2e/installer.mjs [--only NAME[,NAME]] [--jobs N] [--shard K/N] [--out DIR] [--keep]
 // Writes one transcript per screen, screens.html (for screenshots), report.json, and report.md.
 // Needs python3 (the PTY bridge). Sandboxes that block /dev/ptmx must run it outside the sandbox.
 //
@@ -67,7 +67,7 @@ import { createHash } from 'node:crypto';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createServer as createTcpServer } from 'node:net';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { session } from './term.mjs';
@@ -75,9 +75,28 @@ import { HTML_HEAD, Screen } from './vt.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const argv = process.argv.slice(2);
-const option = (name, fallback) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : fallback);
+const option = (name, fallback) => {
+  const direct = argv.find(arg => arg.startsWith(`${name}=`));
+  if (direct !== undefined) return direct.slice(name.length + 1);
+  const index = argv.indexOf(name);
+  return index >= 0 ? argv[index + 1] : fallback;
+};
 const out = resolve(option('--out', join(root, 'dist/e2e/installer')));
 const only = option('--only', '')?.split(',').filter(Boolean) ?? [];
+const defaultJobs = Math.min(8, Math.max(1, availableParallelism()));
+const jobsArg = option('--jobs', String(defaultJobs));
+const jobs = Number(jobsArg);
+if (!Number.isInteger(jobs) || jobs < 1) throw Error(`invalid --jobs value: ${jobsArg}`);
+const shardArg = option('--shard', '');
+let shard = null;
+if (shardArg) {
+  const match = /^(\d+)\/(\d+)$/.exec(shardArg);
+  if (!match) throw Error(`invalid --shard value: ${shardArg} (expected K/N)`);
+  const index = Number(match[1]);
+  const total = Number(match[2]);
+  if (total < 1 || index < 1 || index > total) throw Error(`invalid --shard range: ${shardArg}`);
+  shard = { index, total };
+}
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const keep = argv.includes('--keep');
 const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim();
@@ -116,12 +135,14 @@ const APP_FILES = { 'claude-desktop': 'claude_desktop_config.json', vscode: 'mcp
 export const appFile = (home, id) => join(APP_FOLDERS[id](home), APP_FILES[id]);
 
 let packageCopy = null;
+const LOGIN_SCENARIOS = new Set(['offline', 'hosted']);
 // The hosted cases need tools/login.mjs. Copy the package once and add the stand-in there.
-function packageWithLogin(work) {
+function packageWithLogin() {
   if (packageCopy) return packageCopy;
-  packageCopy = join(work, '..', `conquistador-with-login-${process.pid}`);
-  cpSync(root, packageCopy, { recursive: true, filter: source => !/[\\/](?:\.git|dist|node_modules)(?:[\\/]|$)/.test(relative(root, source)) || source === root });
-  writeFileSync(join(packageCopy, 'tools/login.mjs'), FAKE_LOGIN);
+  const copy = mkdtempSync(join(tmpdir(), `conquistador-with-login-${process.pid}-`));
+  cpSync(root, copy, { recursive: true, filter: source => !/[\\/](?:\.git|dist|node_modules)(?:[\\/]|$)/.test(relative(root, source)) || source === root });
+  writeFileSync(join(copy, 'tools/login.mjs'), FAKE_LOGIN);
+  packageCopy = copy;
   return packageCopy;
 }
 
@@ -165,7 +186,7 @@ function fixture(name, { agents = ['claude', 'codex'], apps = {}, executor = nul
     CONQUISTADOR_PREFILL: 'off', CONQUISTADOR_EXECUTOR_APP: 'off', ...(executor ? { FAKE_EXECUTOR: executor } : {}), ...extra,
   };
   for (const key of Object.keys(env)) if (env[key] === undefined) delete env[key];
-  const cli = join(login ? packageWithLogin(work) : root, 'runtime/bin/conquistador.js');
+  const cli = join(login ? packageWithLogin() : root, 'runtime/bin/conquistador.js');
   const terminals = [];
   const IGNORE = /(?:^|[\\/])\.fake-(?:agents|executor)\.json$/;
   return {
@@ -180,16 +201,13 @@ function fixture(name, { agents = ['claude', 'codex'], apps = {}, executor = nul
       terminals.push(terminal);
       return terminal;
     },
-    run: (args, { env: more = {}, cwd = project } = {}) => {
-      const result = spawnSync(process.execPath, [cli, ...args], { cwd, env: { ...env, ...more }, encoding: 'utf8', timeout: 60_000 });
-      return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
-    },
+    run: (args, { env: more = {}, cwd = project } = {}) => runCommand(process.execPath, [cli, ...args], { cwd, env: { ...env, ...more }, timeout: 60_000 }),
     runAsync: (args, { env: more = {}, cwd = project } = {}) => runCommand(process.execPath, [cli, ...args], { cwd, env: { ...env, ...more }, timeout: 60_000 }),
     read: path => { try { return readFileSync(path, 'utf8'); } catch { return null; } },
     json: path => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return null; } },
     cleanup: () => {
       for (const terminal of terminals) terminal.kill();
-      if (!keep) rmSync(work, { recursive: true, force: true });
+      if (!keep) rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
     },
   };
 }
@@ -387,11 +405,11 @@ scenario('happy', ['T1', 'T2', 'T13', 'F21', 'F24', 'F26', 'F27', 'F29'], async 
     expect(!launches(f).length, 'the home screen opened an agent (T10)');
     keepSnaps(again.snaps);
 
-    const doctor = f.run(['doctor']);
+    const doctor = await f.run(['doctor']);
     expect(doctor.status === 0 && has(doctor.stdout, 'Claude Desktop'), `doctor after install: exit ${doctor.status}\n${doctor.stdout}`);
 
     // F26: remove undoes the MCP entries and the Executor source; other servers stay.
-    const removed = f.run(['remove']);
+    const removed = await f.run(['remove']);
     expect(removed.status === 0, `remove exited ${removed.status}: ${removed.stdout}${removed.stderr}`);
     const gone = f.json(appFile(f.home, 'claude-desktop'));
     expect(gone?.mcpServers?.other && !gone.mcpServers.conquistador, 'remove left the Claude Desktop entry or dropped the other server (F26)');
@@ -406,7 +424,7 @@ scenario('task-context', ['T14', 'T15'], async ({ expect, transcript }) => {
   const f = fixture('task-context', { agents: ['claude'] });
   try {
     const before = f.tree();
-    const piped = f.run(['Write a welcome email for new trial users']);
+    const piped = await f.run(['Write a welcome email for new trial users']);
     transcript('task-piped', `$ conquistador "Write a welcome email for new trial users"   (exit ${piped.status})\n${piped.stdout}${piped.stderr}`);
     expect(piped.status === 0, `a task without a terminal exited ${piped.status} (T14)`);
     expect(/\.md\b/.test(piped.stdout) && has(piped.stdout, 'playbook'), 'the task did not print a reading list (T14)');
@@ -415,7 +433,7 @@ scenario('task-context', ['T14', 'T15'], async ({ expect, transcript }) => {
     await s.snap('task-tty');
     expect(await s.exit() === 0, 'a task in a terminal did not exit 0 (T14)');
     expect(!s.raw.includes('\x1b[?1049h'), 'a task opened the installer (T14)');
-    const legacy = f.run(['--in', 'claude', '--no-open', 'task', 'launch']);
+    const legacy = await f.run(['--in', 'claude', '--no-open', 'task', 'launch']);
     transcript('task-legacy-flags', `$ conquistador --in claude --no-open task launch   (exit ${legacy.status})\n${legacy.stdout}${legacy.stderr}`);
     expect(legacy.status === 0, `--in and --no-open with a task exited ${legacy.status} (T15)`);
     expect(!f.calls().length, `a task ran an agent command: ${JSON.stringify(f.calls())} (T14)`);
@@ -473,7 +491,7 @@ scenario('multi-agents', ['M1', 'M2', 'M4', 'T2'], async ({ expect, transcript }
     await s.press('n'); await s.settle(100);
     expect(has(s.screen.text(), '0 selected'), 'clear does not clear every agent');
     await toggleRow(s, 'Claude Code'); await toggleRow(s, 'Codex');
-    await s.press('/'); await s.type('qoder'); await s.press('enter'); await s.press('space'); await s.settle(100);
+    await s.press('/'); await s.waitFor('Search:'); await s.type('qoder'); await s.waitFor('Qoder'); await s.press('enter'); await s.settle(120); await s.press('space'); await s.settle(100);
     expect(has(s.screen.text(), '3 selected') && checked(s, 'Qoder'), 'search replaced the previous choices');
     await s.resize(60, 24); await s.snap('multi-compact');
     expect(has(s.screen.text(), '3 selected') && checked(s, 'Qoder') && has(s.screen.text(), 'continue'), 'compact layout loses selections or keys');
@@ -485,7 +503,7 @@ scenario('multi-agents', ['M1', 'M2', 'M4', 'T2'], async ({ expect, transcript }
     expect(has(s.screen.text(), '16 selected'), 'select all does not select the complete catalog');
     await s.press('n'); await s.resize(100, 42);
     await toggleRow(s, 'Claude Code'); await toggleRow(s, 'Codex');
-    await s.press('/'); await s.type('qoder'); await s.press('enter'); await s.press('space'); await s.press('escape');
+    await s.press('/'); await s.waitFor('Search:'); await s.type('qoder'); await s.waitFor('Qoder'); await s.press('enter'); await s.settle(120); await s.press('space'); await s.press('escape');
     await s.press('enter'); await optionsScreen(s); await setOption(s, 'Install for', 'This project');
     await s.press('escape'); await s.waitFor(TITLE.review); await s.press('escape'); await s.waitFor(TITLE.agents); await s.snap('multi-back');
     expect(has(s.screen.text(), '3 selected') && checked(s, 'Claude Code') && checked(s, 'Codex'), 'Back discarded the independent selections');
@@ -544,7 +562,7 @@ scenario('picker-layout', ['M4', 'T7', 'T8'], async ({ expect, transcript }) => 
     }
 
     await s.press('q'); await s.exit();
-    expect(f.run(['--providers=claude,codex,cursor', '--yes']).status === 0, 'manager fixture did not install');
+    expect((await f.run(['--providers=claude,codex,cursor', '--yes'])).status === 0, 'manager fixture did not install');
     const manager = f.term([], { columns: 120, rows: 44 });
 
     try {
@@ -565,7 +583,7 @@ scenario('control-center', ['C2', 'T10'], async ({ expect }) => {
   const f = fixture('control-center', { agents: ['claude'] });
   let s;
   try {
-    expect(f.run(['--providers=claude', '--yes']).status === 0, 'fixture install failed');
+    expect((await f.run(['--providers=claude', '--yes'])).status === 0, 'fixture install failed');
     s = f.term([], { rows: 40 });
     await s.waitFor(TITLE.home); await s.snap('home');
     const text = s.screen.text();
@@ -583,9 +601,9 @@ scenario('app-dependency-guide', ['A1', 'T7'], async ({ expect, transcript }) =>
   const f = fixture('app-dependency-guide', { agents: ['claude'] });
   let s;
   try {
-    expect(f.run(['--providers=claude', '--yes']).status === 0, 'fixture install failed');
+    expect((await f.run(['--providers=claude', '--yes'])).status === 0, 'fixture install failed');
     const before = JSON.stringify(f.tree());
-    const guide = f.run(['app']);
+    const guide = await f.run(['app']);
     expect(guide.status === 0 && /npm i @forsvn\/conquistador/.test(guide.stdout) && /bun add @forsvn\/conquistador/.test(guide.stdout), 'CLI guide lacks local dependency commands');
     transcript('cli-guide', guide.stdout);
     s = f.term([], { columns: 60, rows: 24 });
@@ -606,7 +624,7 @@ scenario('mcp-only-home', ['C3'], async ({ expect }) => {
   const f = fixture('mcp-only-home', { agents: [], apps: { 'claude-desktop': { mcpServers: { existing: { command: 'keep-me' } } } } });
   let s;
   try {
-    expect(f.run(['--surface=mcp-apps', '--apps=claude-desktop', '--yes']).status === 0, 'MCP fixture install failed');
+    expect((await f.run(['--surface=mcp-apps', '--apps=claude-desktop', '--yes'])).status === 0, 'MCP fixture install failed');
     s = f.term([]); await s.settle(350);
     // Waiting for either title makes the old behavior fail quickly without a 20-second timeout.
     await s.waitFor(/Which agents\?|Conquistador is installed/); await s.snap('mcp-home');
@@ -621,7 +639,7 @@ scenario('in-app-management', ['C2', 'C3'], async ({ expect, transcript }) => {
   const f = fixture('in-app-management', { agents: ['claude'], apps: { 'claude-desktop': null } });
   let s;
   try {
-    expect(f.run(['--providers=claude', '--yes']).status === 0, 'fixture agent failed to install');
+    expect((await f.run(['--providers=claude', '--yes'])).status === 0, 'fixture agent failed to install');
     const config = join(f.home, '.conquistador/config.json');
     writeFileSync(config, '{"hooks":true,"keep":"existing"}\n');
     s = f.term([]); await s.waitFor(TITLE.home);
@@ -642,7 +660,7 @@ scenario('resize', ['C5', 'T7'], async ({ expect, transcript }) => {
   const f = fixture('resize', { agents: ['claude'] });
   const s = f.term([], { columns: 100, rows: 42 });
   try {
-    await s.waitFor(TITLE.agents); await s.press('/'); await s.type('qoder'); await s.press('enter'); await s.press('space');
+    await s.waitFor(TITLE.agents); await s.press('/'); await s.waitFor('Search:'); await s.type('qoder'); await s.waitFor('Qoder'); await s.press('enter'); await s.settle(120); await s.press('space');
     await s.resize(60, 24); await s.snap('agents-60x24');
     expect(/\[✓\]\s+Qoder/.test(s.screen.text()), 'resize lost the chosen agent');
     expect(has(s.screen.text(), 'continue'), 'resize hid the continue key');
@@ -669,7 +687,7 @@ scenario('targeted-removal', ['C7'], async ({ expect, transcript }) => {
   const f = fixture('targeted-removal', { agents: ['claude'], apps: { 'claude-desktop': { mcpServers: { existing: { command: 'keep-me' } } }, zed: null } });
   let s;
   try {
-    expect(f.run(['--surface=agents,mcp-apps', '--providers=claude', '--apps=claude-desktop,zed', '--yes']).status === 0, 'fixture installation failed');
+    expect((await f.run(['--surface=agents,mcp-apps', '--providers=claude', '--apps=claude-desktop,zed', '--yes'])).status === 0, 'fixture installation failed');
     s = f.term([]); await s.waitFor(TITLE.home); await moveTo(s, 'Installed items'); await s.press('enter'); await s.waitFor('Installed items');
     await moveTo(s, 'Claude Desktop'); await s.press('enter'); await s.waitFor('Install details'); await s.press('r'); await s.waitFor('Remove Conquistador?'); await s.snap('targeted-remove-review');
     await s.press('enter'); expect(f.json(appFile(f.home, 'claude-desktop'))?.mcpServers?.conquistador, 'Enter removed the app without choosing y');
@@ -699,12 +717,12 @@ scenario('live-progress', ['C4'], async ({ expect, transcript }) => {
 for (const manager of ['npm', 'bun']) scenario(`cli-${manager}`, ['C6'], async ({ expect, transcript }) => {
   const f = fixture(`cli-${manager}`, { agents: [], managers: true });
   try {
-    const preview = f.run(['--surface=cli', `--package-manager=${manager}`, '--dry-run']);
+    const preview = await f.run(['--surface=cli', `--package-manager=${manager}`, '--dry-run']);
     expect(preview.status === 0 && has(preview.stdout, manager), 'CLI preview did not name the package manager');
     expect(!f.calls().some(call => ['install', 'add'].includes(call.args[0])), 'dry run installed a package');
     const printed = preview.stdout.split('To install:')[1]?.split('No files changed')[0]?.trim().split(/\s+/) ?? [];
     expect(printed.includes(`--package-manager=${manager}`), 'the copied install command loses the package manager');
-    const result = f.run(printed.slice(printed.findIndex(arg => arg.startsWith('--'))));
+    const result = await f.run(printed.slice(printed.findIndex(arg => arg.startsWith('--'))));
     transcript('install-cli', `${result.stdout}${result.stderr}`);
     expect(result.status === 0, `CLI install exited ${result.status}`);
     expect(f.json(join(f.home, '.conquistador/installs.json'))?.cli?.manager === manager, 'CLI manager was not recorded');
@@ -716,7 +734,7 @@ for (const failure of ['FAIL', 'NO_COMMAND']) scenario(`cli-recovery-${failure.t
   const f = fixture(`cli-recovery-${failure}`, { agents: [], managers: true, env: { [`FAKE_CLI_${failure}`]: '1' } });
   let s;
   try {
-    const result = f.run(['--surface=cli', '--package-manager=npm', '--yes']);
+    const result = await f.run(['--surface=cli', '--package-manager=npm', '--yes']);
     transcript('cli-recovery', `${result.stdout}${result.stderr}`);
     expect(result.status === 1, `CLI failure returned ${result.status}`);
     expect(has(result.stdout, 'Retry:') || has(result.stdout, 'PATH'), 'CLI failure has no recovery command');
@@ -731,7 +749,7 @@ for (const failure of ['FAIL', 'NO_COMMAND']) scenario(`cli-recovery-${failure.t
       const prior = { manager: 'bun', version: '0.4.0', path: join(f.bin, 'previous-cli'), verified: true, at: '2026-10-01T00:00:00Z' };
       mkdirSync(join(f.home, '.conquistador'), { recursive: true });
       writeFileSync(join(f.home, '.conquistador/installs.json'), JSON.stringify({ agents: {}, cli: prior }));
-      const retry = f.run(['--surface=cli', '--package-manager=npm', '--yes']);
+      const retry = await f.run(['--surface=cli', '--package-manager=npm', '--yes']);
       expect(retry.status === 1 && JSON.stringify(f.json(join(f.home, '.conquistador/installs.json'))?.cli) === JSON.stringify(prior), 'an unverified replacement overwrote the previous CLI record');
     }
 
@@ -832,7 +850,7 @@ scenario('dedupe', ['F4'], async ({ expect }) => {
     await finish(s);
     await s.exit();
     expect(!existsSync(appFile(f.home, 'cursor')), 'Cursor MCP config was written (F4)');
-    const plan = JSON.parse(f.run(['--json', '--surface=agents,mcp-apps', '--providers=cursor', '--apps=cursor,claude-desktop']).stdout);
+    const plan = JSON.parse((await f.run(['--json', '--surface=agents,mcp-apps', '--providers=cursor', '--apps=cursor,claude-desktop'])).stdout);
     const steps = plan.surfaces.find(item => item.id === 'mcp-apps').steps;
     expect(!steps.some(step => step.app === 'cursor' && step.action !== 'skip'), 'JSON plan configures Cursor twice (F4)');
     return s.snaps;
@@ -843,11 +861,11 @@ scenario('dedupe', ['F4'], async ({ expect }) => {
 scenario('both-scopes', ['F5'], async ({ expect }) => {
   const f = fixture('both-scopes', { agents: ['claude'] });
   try {
-    expect(f.run(['--providers=claude', '--scope=project', '--yes']).status === 0, 'project install failed');
-    const second = f.run(['--providers=claude', '--scope=global', '--yes']);
+    expect((await f.run(['--providers=claude', '--scope=project', '--yes'])).status === 0, 'project install failed');
+    const second = await f.run(['--providers=claude', '--scope=global', '--yes']);
     expect(second.status === 0, `global install exited ${second.status}`);
     expect(has(second.stdout, 'loads both'), `install summary does not warn about two copies (F5):\n${second.stdout}`);
-    const doctor = f.run(['doctor']);
+    const doctor = await f.run(['doctor']);
     expect(has(doctor.stdout, 'loads both') && has(doctor.stdout, 'conquistador remove --scope=project'), `doctor does not warn about two copies (F5):\n${doctor.stdout}`);
     const s = f.term(['add']);
     // The default scope stays project, because this project already has a copy.
@@ -865,14 +883,14 @@ scenario('both-scopes', ['F5'], async ({ expect }) => {
 scenario('update', ['F6'], async ({ expect }) => {
   const f = fixture('update', { agents: ['claude'] });
   try {
-    expect(f.run(['--providers=claude', '--yes']).status === 0, 'first install failed');
+    expect((await f.run(['--providers=claude', '--yes'])).status === 0, 'first install failed');
     const stateFile = join(f.home, '.conquistador/installs.json');
     const state = f.json(stateFile);
     state.agents['claude-code'].version = '0.2.0';
     writeFileSync(stateFile, JSON.stringify(state));
     const owned = join(f.home, '.conquistador/plugin/.conquistador-owned.json');
     writeFileSync(owned, JSON.stringify({ ...f.json(owned), version: '0.2.0' }));
-    const plan = f.run(['--surface=agents', '--providers=claude', '--dry-run']);
+    const plan = await f.run(['--surface=agents', '--providers=claude', '--dry-run']);
     expect(has(plan.stdout, 'update') && has(plan.stdout, '0.2.0'), `plan does not say update from 0.2.0 (F6):\n${plan.stdout}`);
     const s = f.term(['add']);
     await toReview(s);
@@ -977,18 +995,18 @@ scenario('non-tty', ['F10', 'F11', 'F12'], async ({ expect, transcript }) => {
   const f = fixture('non-tty', { agents: ['claude', 'codex'], executor: 'running', apps: { 'claude-desktop': { mcpServers: {} } } });
   try {
     const before = f.tree();
-    const plan = f.run(['--surface=agents,mcp-apps,executor,bot']);
+    const plan = await f.run(['--surface=agents,mcp-apps,executor,bot']);
     transcript('no-tty-no-yes', `$ conquistador --surface=agents,mcp-apps,executor,bot   (exit ${plan.status})\n${plan.stdout}${plan.stderr}`);
     expect(plan.status === 2, `no TTY and no --yes exited ${plan.status} (F10)`);
     expect(has(plan.stdout, 'Claude Desktop') && has(plan.stdout, '--yes'), 'plan output lacks the plan or the --yes hint (F10)');
-    const dry = f.run(['--surface=agents,mcp-apps,executor,bot', '--dry-run']);
+    const dry = await f.run(['--surface=agents,mcp-apps,executor,bot', '--dry-run']);
     transcript('dry-run', `$ conquistador --surface=agents,mcp-apps,executor,bot --dry-run   (exit ${dry.status})\n${dry.stdout}${dry.stderr}`);
     expect(dry.status === 0, `--dry-run exited ${dry.status} (F11)`);
     const tty = f.term(['--dry-run']);
     await tty.waitFor('No files changed'); await tty.snap('tty-dry-run');
     expect(await tty.exit() === 0, 'TTY --dry-run did not exit 0 (F11)');
     const args = ['--json', '--surface=agents,mcp-apps,executor,bot', '--providers=claude,codex', '--apps=claude-desktop'];
-    const first = f.run(args), second = f.run(args);
+    const first = await f.run(args), second = await f.run(args);
     transcript('json', `$ conquistador ${args.join(' ')}   (exit ${first.status})\n${first.stdout}`);
     let parsed = null;
     try { parsed = JSON.parse(first.stdout); } catch { /* Checked below. */ }
@@ -1138,7 +1156,7 @@ scenario('shadowed', ['T19', 'F15'], async ({ expect, transcript }) => {
     expect(has(text, '0.0.14') && has(text, version) && has(text, 'npm i -g @forsvn/conquistador@latest'), 'preflight does not name both versions and the fix (F15)');
     await s.press('ctrlC');
     await s.exit();
-    const dry = f.run(['--dry-run']);
+    const dry = await f.run(['--dry-run']);
     transcript('shadowed-non-tty', `$ conquistador --dry-run   (exit ${dry.status})\n--- stderr ---\n${dry.stderr}--- stdout ---\n${dry.stdout}`);
     expect(has(dry.stderr, '0.0.14'), 'non-TTY run does not warn about the stale copy (F15)');
     return s.snaps;
@@ -1245,7 +1263,10 @@ for (const phase of ['config', 'device', 'sleep', 'poll', 'body', 'exchange', 't
       const bounded = phase.startsWith('timeout') || phase === 'expiry';
       if (!bounded) await s.press('ctrlC');
       await s.waitFor(TITLE.done, { timeout: phase.startsWith('timeout') ? 20_000 : 5000 });
-      await s.snap(`done-${phase}`);
+      await s.waitFor(/checks?\s+passed[\s\S]*Claude Code|Summary/, { timeout: 2000 }).catch(() => {});
+      // --yes closes Done after 1500 ms; capture it immediately once the card lines are on screen.
+      const doneTitle = `done-${phase}`;
+      s.snaps.push({ name: doneTitle, text: s.screen.text(), html: s.screen.html({ title: doneTitle }), styled: s.screen.styled() });
       const elapsed = Date.now() - started;
       expect(elapsed < (phase.startsWith('timeout') ? 20_000 : 5000), `sign-in recovery took ${elapsed} ms`);
       await s.waitFor('Summary', { timeout: 6000 }); await s.snap(`summary-${phase}`);
@@ -1275,9 +1296,9 @@ for (const phase of ['config', 'device', 'sleep', 'poll', 'body', 'exchange', 't
 scenario('executor-stopped', ['F17'], async ({ expect, transcript }) => {
   const f = fixture('executor-stopped', { agents: [], executor: 'stopped' });
   try {
-    const plan = f.run(['--surface=executor', '--dry-run']);
+    const plan = await f.run(['--surface=executor', '--dry-run']);
     expect(has(plan.stdout, 'not running') && has(plan.stdout, 'starts'), `plan does not say the step starts Executor (F17):\n${plan.stdout}`);
-    const result = f.run(['--surface=executor', '--yes']);
+    const result = await f.run(['--surface=executor', '--yes']);
     transcript('executor-stopped', `$ conquistador --surface=executor --yes   (exit ${result.status})\n${result.stdout}${result.stderr}`);
     expect(result.status === 0, `exit ${result.status}`);
     const calls = f.calls().filter(call => call.name === 'executor').map(call => call.args.join(' '));
@@ -1290,7 +1311,7 @@ scenario('executor-stopped', ['F17'], async ({ expect, transcript }) => {
 scenario('executor-old', ['F22'], async ({ expect, transcript }) => {
   const f = fixture('executor-old', { agents: [], executor: 'old' });
   try {
-    const result = f.run(['--surface=executor', '--yes']);
+    const result = await f.run(['--surface=executor', '--yes']);
     transcript('executor-old', `$ conquistador --surface=executor --yes   (exit ${result.status})\n${result.stdout}${result.stderr}`);
     expect(result.status === 1, `exit ${result.status}`);
     expect(has(result.stdout, 'Add Integration') && has(result.stdout, 'server.mjs'), 'no manual steps for an old Executor (F22)');
@@ -1302,9 +1323,9 @@ scenario('executor-old', ['F22'], async ({ expect, transcript }) => {
 scenario('executor-1.5', ['F30'], async ({ expect, transcript }) => {
   const f = fixture('executor-1.5', { agents: [], executor: 'v1.5' });
   try {
-    const install = f.run(['--surface=executor', '--yes']);
+    const install = await f.run(['--surface=executor', '--yes']);
     expect(install.status === 0, `install exit ${install.status}: ${install.stdout}`);
-    const removed = f.run(['remove']);
+    const removed = await f.run(['remove']);
     transcript('executor-1.5-remove', `$ conquistador remove   (exit ${removed.status})\n${removed.stdout}${removed.stderr}`);
     expect(removed.status === 1 && has(removed.stdout, 'in the Executor app'), 'remove does not give the manual step (F30)');
     expect(f.json(join(f.home, '.conquistador/installs.json'))?.executor?.slug === 'conquistador', 'remove forgot a source it could not remove (F30)');
@@ -1316,7 +1337,7 @@ scenario('executor-v1-access-variable', ['E3'], async ({ expect, transcript }) =
   const f = fixture('executor-v1-access-variable', { agents: [], executor: 'v1.5',
     env: { CONQUISTADOR_EXECUTOR_ACCESS: 'synthetic-legacy-access-variable' } });
   try {
-    const result = f.run(['--surface=executor', '--yes']);
+    const result = await f.run(['--surface=executor', '--yes']);
     transcript('legacy-access-install', `${result.stdout}${result.stderr}`);
     expect(result.status === 0 && f.json(join(f.home, '.conquistador/installs.json'))?.executor,
       'a credential variable alone rerouted the confirmed v1 installation');
@@ -1331,12 +1352,12 @@ for (const mode of ['v2', 'stderr-v2', 'unknown', 'version-failed']) scenario(`e
   const message = mode.includes('v2') ? 'Executor 2' : 'Could not verify the Executor version';
 
   try {
-    const dry = f.run(['--surface=executor', '--dry-run']);
+    const dry = await f.run(['--surface=executor', '--dry-run']);
     transcript('v2-plan', `${dry.stdout}${dry.stderr}`);
     expect(has(dry.stdout, message), 'the review does not explain why source setup is paused');
     expect(!has(dry.stdout, 'not running'), 'an unchecked v2 process is reported as stopped');
     expect(!has(dry.stdout, 'daemon run') && !has(dry.stdout, 'executor call'), 'the review promises removed v1 commands');
-    const install = f.run(['--surface=executor', '--yes']);
+    const install = await f.run(['--surface=executor', '--yes']);
     transcript('v2-handoff', `${install.stdout}${install.stderr}`);
     expect(install.status === 1 && has(install.stdout, message), 'the unsupported source route is reported as installed');
     expect(!existsSync(join(f.home, '.conquistador/plugin')), 'the manual-only handoff staged an unused plugin');
@@ -1345,10 +1366,10 @@ for (const mode of ['v2', 'stderr-v2', 'unknown', 'version-failed']) scenario(`e
     // Keep a source recorded by an earlier supported installation when the CLI upgrades.
     mkdirSync(join(f.home, '.conquistador'), { recursive: true });
     writeFileSync(join(f.home, '.conquistador/installs.json'), JSON.stringify({ agents: {}, executor: { slug: 'conquistador', name: 'conquistador', version } }));
-    const doctor = f.run(['doctor', '--json']);
+    const doctor = await f.run(['doctor', '--json']);
     transcript('v2-doctor', doctor.stdout);
     expect(JSON.parse(doctor.stdout).checks.some(check => check.detail.startsWith('Executor:') && check.status !== 'ok'), 'doctor claims the legacy source is verified on v2');
-    const removal = f.run(['remove']);
+    const removal = await f.run(['remove']);
     transcript('v2-remove', `${removal.stdout}${removal.stderr}`);
     expect(removal.status === 1 && f.json(join(f.home, '.conquistador/installs.json'))?.executor, 'unsupported removal discarded the tracked source');
     const deprecated = f.calls().filter(call => call.name === 'executor' && ['daemon', 'call', 'tools', 'resume', 'web'].includes(call.args[0]));
@@ -1362,7 +1383,7 @@ scenario('executor-stderr-v1', ['E3'], async ({ expect, transcript }) => {
   const f = fixture('executor-stderr-v1', { agents: [], executor: 'stderr-v1' });
 
   try {
-    const result = f.run(['--surface=executor', '--yes']);
+    const result = await f.run(['--surface=executor', '--yes']);
     transcript('stderr-v1-install', `${result.stdout}${result.stderr}`);
     expect(result.status === 0 && f.json(join(f.home, '.conquistador/installs.json'))?.executor, 'a confirmed legacy version on stderr cannot install');
     expect(f.calls().some(call => call.name === 'executor' && call.args.includes('addServer')), 'the confirmed legacy source path was not used');
@@ -1385,16 +1406,16 @@ scenario('old-flags', ['F18'], async ({ expect, transcript }) => {
     expect(/MCP clients.*‹\s*On\s*›/.test(s.screen.text()), '--mcp did not turn MCP clients on');
     await s.press('ctrlC');
     await s.exit();
-    const legacy = f.run(['--plugin', '--host', 'codex', '--dry-run']);
+    const legacy = await f.run(['--plugin', '--host', 'codex', '--dry-run']);
     transcript('old-plugin-route', `$ conquistador --plugin --host codex --dry-run   (exit ${legacy.status})\n${legacy.stdout}${legacy.stderr}`);
     expect(legacy.status === 0 && has(legacy.stdout, 'Prepare a Conquistador plugin source'), 'old --plugin --host route changed');
     for (const [flag, text] of [['--bot', 'Chat bots'], ['--skills', 'project'], ['--plugin', 'Claude Code'], ['--mcp', 'Claude Desktop']]) {
-      const result = f.run([flag, '--dry-run']);
+      const result = await f.run([flag, '--dry-run']);
       transcript(`old${flag}`, `$ conquistador ${flag} --dry-run   (exit ${result.status})\n${result.stdout}${result.stderr}`);
       expect(result.status === 0 && has(result.stdout, text) && has(result.stderr, '--surface'), `${flag} --dry-run: exit ${result.status}, no ${text}, or no note`);
     }
-    expect(f.run(['project', '--help']).status === 0, 'conquistador project --help broke');
-    expect(f.run(['--mcp', '--help']).status === 0, 'conquistador --mcp --help broke');
+    expect((await f.run(['project', '--help'])).status === 0, 'conquistador project --help broke');
+    expect((await f.run(['--mcp', '--help'])).status === 0, 'conquistador --mcp --help broke');
     return s.snaps;
   } finally {
     if (s) { s.kill(); await s.exit({ timeout: 1000 }); }
@@ -1406,9 +1427,11 @@ scenario('old-flags', ['F18'], async ({ expect, transcript }) => {
 // --- Run ------------------------------------------------------------------------------------------------
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-const results = [];
-const gallery = [];
-for (const item of scenarios.filter(entry => !only.length || only.includes(entry.name))) {
+const filtered = scenarios.filter(entry => !only.length || only.includes(entry.name));
+const selected = shard ? filtered.filter((_, index) => index % shard.total === shard.index - 1) : filtered;
+if (selected.some(item => LOGIN_SCENARIOS.has(item.name))) packageWithLogin();
+
+async function runScenario(item) {
   const { problems, expect } = checker();
   const folder = join(out, item.name);
   mkdirSync(folder, { recursive: true });
@@ -1422,14 +1445,31 @@ for (const item of scenarios.filter(entry => !only.length || only.includes(entry
   snaps = [...snaps, ...extra];
   snaps.forEach((snap, index) => writeFileSync(join(folder, `${String(index + 1).padStart(2, '0')}-${snap.name}.txt`), snap.text));
   texts.forEach(([name, text], index) => writeFileSync(join(folder, `${String(snaps.length + index + 1).padStart(2, '0')}-${name}.txt`), text));
-  gallery.push(...snaps.map(snap => snap.html.replace('<figcaption>', `<figcaption>${item.name} · `)));
-  results.push({ name: item.name, covers: item.covers, pass: problems.length === 0, problems, screens: snaps.length + texts.length, ms: Date.now() - started });
+  const galleryItems = snaps.map(snap => snap.html.replace('<figcaption>', `<figcaption>${item.name} · `));
+  const result = { name: item.name, covers: item.covers, pass: problems.length === 0, problems, screens: snaps.length + texts.length, ms: Date.now() - started };
   console.log(`${problems.length ? 'FAIL' : 'pass'}  ${item.name.padEnd(22)} ${item.covers.join(' ')}${problems.length ? `\n      ${problems.join('\n      ')}` : ''}`);
+  return { result, galleryItems };
 }
+
+// Start the bounded-timeout scenarios first so their ~15s wait overlaps with other workers instead of extending the tail.
+const SLOW_FIRST = new Set(['hosted-cancel-timeout', 'hosted-cancel-timeout-body']);
+const queue = selected.map((_, index) => index).sort((a, b) => Number(SLOW_FIRST.has(selected[b].name)) - Number(SLOW_FIRST.has(selected[a].name)) || a - b);
+const ordered = new Array(selected.length);
+const workerCount = Math.min(jobs, Math.max(1, selected.length));
+let nextIndex = 0;
+await Promise.all(Array.from({ length: workerCount }, async () => {
+  while (nextIndex < queue.length) {
+    const current = queue[nextIndex];
+    nextIndex += 1;
+    ordered[current] = await runScenario(selected[current]);
+  }
+}));
+const results = ordered.map(entry => entry.result);
+const gallery = ordered.flatMap(entry => entry.galleryItems);
 for (const server of [registry, hosted, hanging]) { server.server.closeAllConnections?.(); server.server.close(); }
 if (packageCopy && !keep) rmSync(packageCopy, { recursive: true, force: true });
 const passed = results.filter(item => item.pass).length;
-const report = { schema: 'conquistador.e2e-installer/v1', createdAt: new Date().toISOString(), version, commit, dirty, sourceHashes, node: process.version, platform: process.platform, total: results.length, passed, results };
+const report = { schema: 'conquistador.e2e-installer/v1', createdAt: new Date().toISOString(), version, commit, dirty, sourceHashes, node: process.version, platform: process.platform, jobs: workerCount, ...(shard ? { shard: `${shard.index}/${shard.total}` } : {}), total: results.length, passed, results };
 writeFileSync(join(out, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(join(out, 'screens.html'), `${HTML_HEAD}\n${gallery.join('\n')}\n`);
 writeFileSync(join(out, 'report.md'), [`# Installer E2E: ${passed}/${results.length} pass`, '', `Run ${report.createdAt} on ${process.platform}, Node ${process.version}, Conquistador ${version}.`, '',
