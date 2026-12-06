@@ -82,6 +82,7 @@ const referenceCases = [
   ['campaign', 'plan-campaign for our v2 launch in three weeks', ['references/growth-doctrine.md']],
   ['pricing', 'design-pricing-and-packaging for our podcast editing app', []],
   ['channels', 'research-channel for our CLI tool for solo developers', ['references/growth-doctrine.md']],
+  ['funnel', 'model-growth-funnel for our $50,000 new MRR target in Q1', ['references/growth-doctrine.md']],
 ];
 
 test('legacy CLI and hosted tool briefs deliver the promoted body and expose every applicable reference', () => {
@@ -121,14 +122,14 @@ test('served steps, app context and team assignments use the tested body and onl
 });
 
 test('first and later workflow steps route to the promoted entries even when a play keeps its own craft', async () => {
-  for (const record of contract.plays.filter(play => play.dependencies.some(name => ['campaign', 'channels', 'copy', 'diagnose', 'position', 'pricing'].includes(name)))) {
+  for (const record of contract.plays.filter(play => play.dependencies.some(name => ['campaign', 'channels', 'copy', 'diagnose', 'funnel', 'position', 'pricing'].includes(name)))) {
     const play = record.name;
-    for (const step of record.chain.filter(step => ['campaign', 'channels', 'copy', 'diagnose', 'position', 'pricing'].includes(step.command))) {
+    for (const step of record.chain.filter(step => ['campaign', 'channels', 'copy', 'diagnose', 'funnel', 'position', 'pricing'].includes(step.command))) {
       assert.ok(step.path.endsWith('/ENTRY.md'), `${play}: ${step.path}`);
     }
     const b = createBrief(`/conquistador ${play}`, options);
     assert.equal(b.play.name, play);
-    for (const step of b.play.steps.filter(step => ['campaign', 'channels', 'copy', 'diagnose', 'position', 'pricing'].includes(step.command))) {
+    for (const step of b.play.steps.filter(step => ['campaign', 'channels', 'copy', 'diagnose', 'funnel', 'position', 'pricing'].includes(step.command))) {
       assert.ok(step.path.endsWith(`/${step.command}/ENTRY.md`), `${play} step ${step.step}: ${step.path}`);
       assert.equal(readFileSync(step.absolute, 'utf8').trim(), body(step.command));
       assert.ok(readFileSync(b.play.absolute, 'utf8').includes(`(../commands/${step.command}/ENTRY.md)`), play);

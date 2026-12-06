@@ -19,7 +19,7 @@ source text, no disclaimers). Return only what the user asked for, as one finish
 
 Steps, in order. Skip a step whose condition is false. Each step starts from its own entry.
 
-1. `funnel`.
+1. [`funnel`](../commands/funnel/ENTRY.md).
 2. `prioritize`.
 3. `budget`.
 4. [`campaign`](../commands/campaign/ENTRY.md).

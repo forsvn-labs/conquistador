@@ -1,6 +1,6 @@
 {
   "schemaVersion": "conquistador.plugin-completeness/v1",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -8,15 +8,15 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "f126d5e1c57584b9c0c1bb3ad519f825b54150596a19c7bb38f7fae0227b8d34"
+      "sha256": "6a19b9d43161b752b6fe17f198138a0707af28f470b0177acf34326ad0bdc183"
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "210818ca5be16048712d5b70a50af215eab1c66d3fd28b0859475eee62905f71"
+      "sha256": "e946534cf724f81a90fc9eee928ab949ada536ee67bfc5c8bf8d1d7618d28865"
     },
     {
       "path": ".codex-plugin/plugin.json",
-      "sha256": "93bdd0fcad09e2d3540775baaee0142f3b3051f59ef4f1e1103640cdb0f79277"
+      "sha256": "d2ce78068874485144b86c82f29e3f7609257dcdb5b4e5034c7532b09ae967e1"
     },
     {
       "path": ".cursor-plugin/marketplace.json",
@@ -24,7 +24,7 @@
     },
     {
       "path": ".cursor-plugin/plugin.json",
-      "sha256": "9bf032053e47ac051e79f78b56703346d8703e4750e6ba675e4578e6dafb945d"
+      "sha256": "b1bdc2cdfe8fff5edbeb24a819b23b26e274694b7fed514529ca41beaeb8f5b9"
     },
     {
       "path": "agents/conquistador.md",
@@ -84,15 +84,15 @@
     },
     {
       "path": "package.json",
-      "sha256": "e3cc3f127087e3f04162e597558ece81e05fc5307dc8cc9b3038933d7b32e8bd"
+      "sha256": "35dc6a1ffac1a0fa68ef382e957fbe86e1c45a8cb854b1c916e259c596257b82"
     },
     {
       "path": "plugin.json",
-      "sha256": "9fa994bd69129e53ac3efa4f388b6f254ec24a4617c244f3793e83774067e63a"
+      "sha256": "7b33d9ae6d0f73ebae151bc3f324e45e15fed94a4a971457505cd95826678c0c"
     },
     {
       "path": "README.md",
-      "sha256": "921960190ac7a570b7f6cadf53b79ce1819097c4b955d1d8f03330734ae6b0cf"
+      "sha256": "49e2ac9ea8baf9980b1c7b600f27283909ff818d0bc3abeafeb09e63a18385a9"
     },
     {
       "path": "SKILL.md",
@@ -2020,11 +2020,11 @@
     },
     {
       "path": "skills/conquistador/commands/funnel/COMMAND.md",
-      "sha256": "5e22af9c91ef3f1d1246de96ab54ed9c0d2cacf1759bb950f69038d910d9d134"
+      "sha256": "8392e0db43d2a71df190827a71d2bddce2c5f78b217799c93d1d96ae9ccd0b58"
     },
     {
       "path": "skills/conquistador/commands/funnel/ENTRY.md",
-      "sha256": "f6d5bae6f6e96cb54683d256504dcd684839b1445fcd18b052a9dd8638a4b2e8"
+      "sha256": "3298739ac0f1401b0032357bee8b6c7549a845564f0149172a7000ceddeccb7d"
     },
     {
       "path": "skills/conquistador/commands/funnel/fallbacks/sequential.md",
@@ -2053,6 +2053,10 @@
     {
       "path": "skills/conquistador/commands/funnel/references/funnel-models.md",
       "sha256": "af456bfa71424398c50c59f31bd63802415954c3e7cda3d3e7bb331f2d86ebbf"
+    },
+    {
+      "path": "skills/conquistador/commands/funnel/references/growth-doctrine.md",
+      "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338"
     },
     {
       "path": "skills/conquistador/commands/funnel/references/stress-tests.md",
@@ -4512,7 +4516,7 @@
     },
     {
       "path": "skills/conquistador/plays/plan.md",
-      "sha256": "192ef75d2cb4eca155cf3188e18c8854f91aca13ddc079dec8dd1754f0913cd1"
+      "sha256": "2699371633f4471231c3b318d53eb357fa3d2b9d7d01438b0c5ba48035dba3f2"
     },
     {
       "path": "skills/conquistador/plays/plan/COMMAND.md",
@@ -4948,7 +4952,7 @@
     },
     {
       "path": "skills/conquistador/routing-contract.json",
-      "sha256": "7d539fc01fd65043e30ae10970c7c053a72f2bd20d6f393f5eb8d56fe04586f5"
+      "sha256": "42ce7c505bda7ca6479bc65d2a5c251b86e2a0abaa95c8b605bbfc27b005eb16"
     },
     {
       "path": "skills/conquistador/routing-overlay.json",
@@ -5083,6 +5087,14 @@
       "sha256": "9836b6986278aafad284bb016e6413f7e83da559cae5cb39f4b7cbf46a9ec605"
     },
     {
+      "path": "skills/funnel/references/growth-doctrine.md",
+      "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338"
+    },
+    {
+      "path": "skills/funnel/SKILL.md",
+      "sha256": "88cb7cbaf2d0fb3936a3a82e8fa67a947541f68f1f5cc4c68d3f55b8745e5c03"
+    },
+    {
       "path": "skills/position/references/growth-doctrine.md",
       "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338"
     },
@@ -5144,11 +5156,11 @@
     },
     {
       "path": "tools/method-library.mjs",
-      "sha256": "1284fec89f01e46cb6630603e0921c2cb022df1c576318282ea1dfe1022f3b0d"
+      "sha256": "7de47d01cef784f7c75cd01a6af1d4655f57128ff17e456617df5ceee11fd70b"
     },
     {
       "path": "tools/method-policy.mjs",
-      "sha256": "8187c9b9bfbcd47e62f87a50fc876c5cffa20049596073d9efc5edd325fd9922"
+      "sha256": "5454efbdfe90cbeaec05886941f7f5a3180b5edee140c6893693da9597359343"
     },
     {
       "path": "tools/module-root.mjs",
@@ -5180,7 +5192,7 @@
     },
     {
       "path": "tools/search-index.json",
-      "sha256": "511dd27dd025eae0775abc56e9c9241257f25b4d60ba97923586e2ecfeb74645"
+      "sha256": "302faf8b1a3be55ed0f31ab527304b5de78921999a9c2bef8005aeda1add1e5a"
     },
     {
       "path": "tools/skills-mcp.mjs",

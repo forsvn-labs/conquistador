@@ -124,7 +124,7 @@
     {
       "name": "funnel",
       "version": "2.2.0",
-      "sha256": "5e22af9c91ef3f1d1246de96ab54ed9c0d2cacf1759bb950f69038d910d9d134"
+      "sha256": "8392e0db43d2a71df190827a71d2bddce2c5f78b217799c93d1d96ae9ccd0b58"
     },
     {
       "name": "ideas",
@@ -2015,7 +2015,7 @@
     },
     {
       "path": "conquistador/commands/funnel/ENTRY.md",
-      "sha256": "f6d5bae6f6e96cb54683d256504dcd684839b1445fcd18b052a9dd8638a4b2e8"
+      "sha256": "3298739ac0f1401b0032357bee8b6c7549a845564f0149172a7000ceddeccb7d"
     },
     {
       "path": "conquistador/commands/funnel/agents/baseline-collector-agent.md",
@@ -2072,6 +2072,10 @@
     {
       "path": "conquistador/commands/funnel/references/funnel-models.md",
       "sha256": "af456bfa71424398c50c59f31bd63802415954c3e7cda3d3e7bb331f2d86ebbf"
+    },
+    {
+      "path": "conquistador/commands/funnel/references/growth-doctrine.md",
+      "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338"
     },
     {
       "path": "conquistador/commands/funnel/references/stress-tests.md",
@@ -4467,7 +4471,7 @@
     },
     {
       "path": "conquistador/plays/plan.md",
-      "sha256": "192ef75d2cb4eca155cf3188e18c8854f91aca13ddc079dec8dd1754f0913cd1"
+      "sha256": "2699371633f4471231c3b318d53eb357fa3d2b9d7d01438b0c5ba48035dba3f2"
     },
     {
       "path": "conquistador/plays/press/COMMAND.md",
@@ -4899,7 +4903,7 @@
     },
     {
       "path": "conquistador/routing-contract.json",
-      "sha256": "7d539fc01fd65043e30ae10970c7c053a72f2bd20d6f393f5eb8d56fe04586f5"
+      "sha256": "42ce7c505bda7ca6479bc65d2a5c251b86e2a0abaa95c8b605bbfc27b005eb16"
     },
     {
       "path": "conquistador/routing-overlay.json",
@@ -5030,6 +5034,14 @@
       "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338"
     },
     {
+      "path": "funnel/SKILL.md",
+      "sha256": "88cb7cbaf2d0fb3936a3a82e8fa67a947541f68f1f5cc4c68d3f55b8745e5c03"
+    },
+    {
+      "path": "funnel/references/growth-doctrine.md",
+      "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338"
+    },
+    {
       "path": "position/SKILL.md",
       "sha256": "63863dd5f0fe09e2766e6a75cbf14fbce0762cb80d397743b6b2e5ef30e75324"
     },
@@ -5069,7 +5081,7 @@
     },
     {
       "path": "hosts/coding-agent/host.json",
-      "sha256": "ea7078a0c87fe6a54ab03c8bdce8ce18b0e946a8fb43dd952e66b748321ea073"
+      "sha256": "9725a0e6d483ef60c00de395fadbad84d43da499c7d4641e4db2ef0cc0cc0f40"
     },
     {
       "path": "hosts/coding-agent/README.md",
@@ -5085,11 +5097,11 @@
     },
     {
       "path": "tools/method-library.mjs",
-      "sha256": "1284fec89f01e46cb6630603e0921c2cb022df1c576318282ea1dfe1022f3b0d"
+      "sha256": "7de47d01cef784f7c75cd01a6af1d4655f57128ff17e456617df5ceee11fd70b"
     },
     {
       "path": "tools/method-policy.mjs",
-      "sha256": "8187c9b9bfbcd47e62f87a50fc876c5cffa20049596073d9efc5edd325fd9922"
+      "sha256": "5454efbdfe90cbeaec05886941f7f5a3180b5edee140c6893693da9597359343"
     },
     {
       "path": "tools/routing-contract.mjs",
@@ -5113,7 +5125,7 @@
     },
     {
       "path": "tools/search-index.json",
-      "sha256": "511dd27dd025eae0775abc56e9c9241257f25b4d60ba97923586e2ecfeb74645"
+      "sha256": "302faf8b1a3be55ed0f31ab527304b5de78921999a9c2bef8005aeda1add1e5a"
     },
     {
       "path": "tools/prompt-advice.mjs",
@@ -5133,19 +5145,19 @@
     },
     {
       "path": "agents/conquistador/agent.json",
-      "sha256": "f11d152d5c3e896f6909b0e8b53d71c9ea60815db17b5d5df9669e2665ae6978"
+      "sha256": "edb7d324031005c869993b65483d81b8650601aa38a247f45dccef754051ca8c"
     },
     {
       "path": "agents/conquistador/compatibility/v1.json",
-      "sha256": "81b148dcec389000b69ffadc211214be3f7fe3f6d5af125591ac537bf779e123"
+      "sha256": "8ab88097455c5e02a73da4bd6c709adb48e3fad42cab8f9929e75ee234099842"
     },
     {
       "path": "agents/agent-package.schema.json",
-      "sha256": "8d354a0bd000f0504522acb171af4534092c34d1d9e0da741b26fe5baac59b21"
+      "sha256": "82857f86b0fb8bed5917e8e14bed1843971a6e6596e297bb3ec660fe5e9dbc24"
     },
     {
       "path": "agents/agent-package-v2.schema.json",
-      "sha256": "b554cfcfe2629fc33f433190a841633fbfa1c7204dd8a8d1789b834ecfc98494"
+      "sha256": "eb42bf35798ec96b1dba222ddc2efd45fcb44a7adb750ade08efadc5fd223162"
     },
     {
       "path": "agents/operator-profile.schema.json",

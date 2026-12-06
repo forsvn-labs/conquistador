@@ -24,8 +24,9 @@ import { createBrief } from './brief.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const shipping = join(root, 'skills');
 const candidates = join(root, 'next/skills');
-const CANDIDATES = ['funnel'];
-const PROMOTED = ['campaign', 'channels', 'copy', 'diagnose', 'position', 'pricing'];
+// All batch candidates are promoted. A new candidate goes in next/skills/<name>.
+const CANDIDATES = [];
+const PROMOTED = ['campaign', 'channels', 'copy', 'diagnose', 'funnel', 'position', 'pricing'];
 const folderFor = name => join(CANDIDATES.includes(name) ? candidates : shipping, name);
 const workflows = join(root, 'next/workflows');
 const parent = join(root, 'skills/conquistador');
@@ -46,7 +47,7 @@ const bodyOf = name => split(read(join(folderFor(name), 'SKILL.md'))).body;
 
 test('only skills that won their blind comparison are discoverable in the shipped skills directory', () => {
   assert.deepEqual(readdirSync(shipping).sort(), ['conquistador', ...PROMOTED].sort());
-  assert.deepEqual(readdirSync(candidates).sort(), CANDIDATES);
+  assert.deepEqual(existsSync(candidates) ? readdirSync(candidates).sort() : [], CANDIDATES);
 });
 
 for (const name of PILOT) {
@@ -166,7 +167,7 @@ test('the launch workflow preserves the shorter legacy first-campaign chain', ()
 
 // Batch 1 and batch 2 (2026-12-05, 2026-12-06): revised funnel drafts took a date from the real
 // calendar ("one month left in the year", "December 1–6 sessions"). The briefs gave no date.
-test('the funnel candidate takes dates and time left only from the user', () => {
+test('the funnel skill takes dates and time left only from the user', () => {
   const evidence = bodyOf('funnel').split('## Evidence')[1].split('\n## ')[0];
   assert.match(evidence, /today's date/);
   assert.match(evidence, /time left/);

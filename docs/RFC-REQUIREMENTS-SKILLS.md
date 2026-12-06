@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Shipped: copy, position. Batch 1 promoted: diagnose, pricing, campaign. Batch 2 promoted: channels (0.16.0). Candidate in `next/`: funnel (re-test passed). |
+| Status | Shipped: copy, position. Batch 1 promoted: diagnose, pricing, campaign. Batch 2 promoted: channels (0.16.0), funnel (0.16.1). No candidates in `next/`. |
 | Date | 2026-12-04 |
 | Starting point | The October 2026 layout in [MIGRATION](../MIGRATION.md): one parent skill, 41 command folders, 21 plays. |
 | Pilot | `position`, `copy`, `diagnose` skills and the `launch` workflow. See [Pilot](#pilot). |
@@ -440,7 +440,7 @@ named an invented date as a material error.
 
 | Skill | Revised wins | Current wins | Ties | Decision |
 | --- | ---: | ---: | ---: | --- |
-| Funnel | 8 | 0 | 0 | Promote |
+| Funnel | 8 | 0 | 0 | Promoted |
 
 The current entry took a date from the real calendar in two drafts ("December 7–24", "about 24
 days, to December 31"). The revised drafts used no date the brief did not give: they marked

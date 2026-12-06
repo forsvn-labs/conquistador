@@ -1,7 +1,7 @@
 # Progress
 
-Next action: promote the funnel candidate. Its date re-test passed, 8 to 0, with no date taken
-from the real calendar. Release it only with an explicit decision.
+Next action: decide whether to re-test the five batch 1 skills with the hard length check, or keep
+their tested text. Then delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub folders.
 
 ## Shipping
 
@@ -10,9 +10,8 @@ from the real calendar. Release it only with an explicit decision.
 
 ## Next
 
-- Requirements-skill conversion, batch 2: channels shipped in 0.16.0. The funnel candidate with the
-  "dates only from the user" rule won its re-test 8 to 0 and waits for promotion. The five
-  promoted skills get the length check only after a comparison. See the
+- Requirements-skill conversion, batch 2: channels shipped in 0.16.0 and funnel in 0.16.1. The
+  five batch 1 skills get the length check only after a comparison. See the
   [RFC](docs/RFC-REQUIREMENTS-SKILLS.md#funnel-date-re-test).
 
 - Growth doctrine on real tasks: blind comparisons. The parent skill body is near its

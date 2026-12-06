@@ -22,7 +22,7 @@ Core:
 - [funnel-models](references/funnel-models.md): Define stages from observable events. A useful funnel model describes a specific population moving through…
 - [unit-economics](references/unit-economics.md): Define and verify unit economics. Use the user's actual cost and outcome records. State the currency,…
 
-By step: [benchmarks](references/benchmarks.md), [stress-tests](references/stress-tests.md).
+By step: [benchmarks](references/benchmarks.md), [growth-doctrine](references/growth-doctrine.md), [stress-tests](references/stress-tests.md).
 
 Specialist roles: [baseline-collector-agent](agents/baseline-collector-agent.md), [critic-agent](agents/critic-agent.md), [model-selection-agent](agents/model-selection-agent.md), [sanity-check-agent](agents/sanity-check-agent.md), [stress-test-agent](agents/stress-test-agent.md), [target-setter-agent](agents/target-setter-agent.md).
 

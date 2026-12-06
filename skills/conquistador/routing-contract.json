@@ -5256,7 +5256,7 @@
       "chain": [
         {
           "command": "funnel",
-          "path": "skills/conquistador/commands/funnel/COMMAND.md"
+          "path": "skills/conquistador/commands/funnel/ENTRY.md"
         },
         {
           "command": "prioritize",
