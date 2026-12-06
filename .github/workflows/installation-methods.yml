@@ -3,6 +3,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  merge_group:
+    types: [checks_requested]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -10,16 +15,65 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Record job start
+        run: echo "JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile --ignore-scripts
-      - run: node node_modules/playwright/cli.js install --with-deps chromium
-      - run: node tools/e2e/installation-methods.mjs
-      - run: node tools/e2e/installation-packages.mjs
-      - run: node tools/e2e/oauth.mjs
+      - uses: actions/cache@v4
+        id: deps-cache
+        with:
+          path: node_modules
+          key: bun-node-modules-${{ runner.os }}-${{ hashFiles('package.json', 'bun.lock') }}
+      - if: steps.deps-cache.outputs.cache-hit != 'true'
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Read Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('./package.json').devDependencies.playwright")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: node node_modules/playwright/cli.js install-deps chromium
+      - name: Run installation E2E suites in parallel
+        run: |
+          node -e '
+            const { spawn } = require("node:child_process");
+            const scripts = [
+              "tools/e2e/installation-methods.mjs",
+              "tools/e2e/installation-packages.mjs",
+              "tools/e2e/oauth.mjs",
+            ];
+            Promise.all(scripts.map(script => new Promise((resolve, reject) => {
+              const started = Date.now();
+              const child = spawn(process.execPath, [script], { stdio: ["ignore", "pipe", "pipe"] });
+              let out = "";
+              child.stdout.on("data", c => { out += c; });
+              child.stderr.on("data", c => { out += c; });
+              child.on("error", reject);
+              child.on("close", (code, signal) => resolve({ script, code: signal ? 1 : (code ?? 1), ms: Date.now() - started, out }));
+            }))).then(results => {
+              for (const r of results) {
+                console.log(`\n=== ${r.script} (${r.code === 0 ? "PASS" : "FAIL"}, ${(r.ms / 1000).toFixed(1)}s) ===`);
+                process.stdout.write(r.out);
+              }
+              const failed = results.filter(r => r.code !== 0);
+              if (failed.length) {
+                console.error(`\nFailed suites (${failed.length}/${results.length}): ${failed.map(r => r.script).join(", ")}`);
+                process.exit(1);
+              }
+            });
+          '
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -29,3 +83,13 @@ jobs:
             dist/e2e/installation-packages/report.json
             dist/e2e/installation-packages/transcript.log
             dist/e2e/oauth
+      - name: Check timing budget
+        env:
+          BUDGET_SECONDS: 120
+        run: |
+          ELAPSED=$(( $(date +%s) - JOB_START_EPOCH ))
+          echo "Job elapsed: ${ELAPSED}s (budget: ${BUDGET_SECONDS}s)"
+          if [ "$ELAPSED" -gt "$BUDGET_SECONDS" ]; then
+            echo "::error::Job exceeded timing budget: ${ELAPSED}s > ${BUDGET_SECONDS}s"
+            exit 1
+          fi

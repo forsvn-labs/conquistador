@@ -3,32 +3,174 @@ on:
   pull_request:
   push:
     branches: [main]
+  merge_group:
+    types: [checks_requested]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
-  checks:
+  build-and-packages:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         # The supported floor and the current release.
         node: ['24', '26']
     steps:
+      - name: Record job start
+        run: echo "JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - run: npm run bootstrap
-      - run: npm run build
-      - run: npm test
-      - run: git diff --exit-code -- runtime/lib
-      - name: Terminal and writing E2E
-        if: matrix.node == '24'
-        run: |
-          node tools/e2e/installer.mjs
-          node tools/e2e/check.mjs
-          node tools/e2e/social-style.mjs
-      - uses: actions/upload-artifact@v4
-        if: always() && matrix.node == '24'
+      - uses: actions/cache@v4
+        id: deps-cache
         with:
-          name: terminal-and-writing-e2e
+          path: |
+            node_modules
+            runtime/node_modules
+            catalog/node_modules
+            evals/node_modules
+          key: node-modules-${{ runner.os }}-node${{ matrix.node }}-${{ hashFiles('package.json', 'bun.lock', 'runtime/package-lock.json', 'catalog/package-lock.json', 'evals/package-lock.json') }}
+      - if: steps.deps-cache.outputs.cache-hit != 'true'
+        run: npm run bootstrap
+      - run: npm run build
+      - run: git diff --exit-code -- runtime/lib
+      - name: Static checks and shard completeness
+        run: |
+          node tools/knowledge-map.mjs --check
+          node tools/method-copies.mjs --check
+          node tools/test-shards.mjs --check --shards 4
+      - name: Package tests and checks
+        run: |
+          node -e '
+            const { spawn } = require("node:child_process");
+            const suites = [
+              { name: "runtime", cmd: "npm --prefix runtime test" },
+              { name: "catalog", cmd: "npm --prefix catalog test && npm --prefix catalog run catalog:check" },
+              { name: "evals", cmd: "npm --prefix evals test && npm --prefix evals run example:local" },
+            ];
+            Promise.all(suites.map(suite => new Promise((resolve, reject) => {
+              const started = Date.now();
+              const child = spawn("sh", ["-c", suite.cmd], { stdio: ["ignore", "pipe", "pipe"] });
+              let out = "";
+              child.stdout.on("data", c => { out += c; });
+              child.stderr.on("data", c => { out += c; });
+              child.on("error", reject);
+              child.on("close", (code, signal) => resolve({ ...suite, code: signal ? 1 : (code ?? 1), ms: Date.now() - started, out }));
+            }))).then(results => {
+              for (const r of results) {
+                console.log(`\n=== ${r.name} (${r.code === 0 ? "PASS" : "FAIL"}, ${(r.ms / 1000).toFixed(1)}s) ===`);
+                process.stdout.write(r.out);
+              }
+              const failed = results.filter(r => r.code !== 0);
+              if (failed.length) {
+                console.error(`\nFailed suites (${failed.length}/${results.length}): ${failed.map(r => r.name).join(", ")}`);
+                process.exit(1);
+              }
+            });
+          '
+      - name: Check timing budget
+        env:
+          BUDGET_SECONDS: 90
+        run: |
+          ELAPSED=$(( $(date +%s) - JOB_START_EPOCH ))
+          echo "Job elapsed: ${ELAPSED}s (budget: ${BUDGET_SECONDS}s)"
+          if [ "$ELAPSED" -gt "$BUDGET_SECONDS" ]; then
+            echo "::error::Job exceeded timing budget: ${ELAPSED}s > ${BUDGET_SECONDS}s"
+            exit 1
+          fi
+
+  node-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24', '26']
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Record job start
+        run: echo "JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/cache@v4
+        id: deps-cache
+        with:
+          path: |
+            node_modules
+            runtime/node_modules
+            catalog/node_modules
+            evals/node_modules
+          key: node-modules-${{ runner.os }}-node${{ matrix.node }}-${{ hashFiles('package.json', 'bun.lock', 'runtime/package-lock.json', 'catalog/package-lock.json', 'evals/package-lock.json') }}
+      - if: steps.deps-cache.outputs.cache-hit != 'true'
+        run: npm run bootstrap
+      - name: Run Node test shard ${{ matrix.shard }}/4
+        run: node tools/test-shards.mjs --shard ${{ matrix.shard }}/4
+      - name: Check timing budget
+        env:
+          BUDGET_SECONDS: 120
+        run: |
+          ELAPSED=$(( $(date +%s) - JOB_START_EPOCH ))
+          echo "Job elapsed: ${ELAPSED}s (budget: ${BUDGET_SECONDS}s)"
+          if [ "$ELAPSED" -gt "$BUDGET_SECONDS" ]; then
+            echo "::error::Job exceeded timing budget: ${ELAPSED}s > ${BUDGET_SECONDS}s"
+            exit 1
+          fi
+
+  e2e-terminal:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Record job start
+        run: echo "JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/cache@v4
+        id: deps-cache
+        with:
+          path: |
+            node_modules
+            runtime/node_modules
+            catalog/node_modules
+            evals/node_modules
+          key: node-modules-${{ runner.os }}-node24-${{ hashFiles('package.json', 'bun.lock', 'runtime/package-lock.json', 'catalog/package-lock.json', 'evals/package-lock.json') }}
+      - if: steps.deps-cache.outputs.cache-hit != 'true'
+        run: npm run bootstrap
+      - name: Terminal E2E shard ${{ matrix.shard }}/2
+        run: node tools/e2e/installer.mjs --shard ${{ matrix.shard }}/2
+      - name: Check E2E
+        if: matrix.shard == 1
+        run: node tools/e2e/check.mjs
+      - name: Social style E2E
+        if: matrix.shard == 2
+        run: node tools/e2e/social-style.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: terminal-and-writing-e2e-shard-${{ matrix.shard }}
           path: dist/e2e
+      - name: Check timing budget
+        env:
+          BUDGET_SECONDS: 90
+        run: |
+          ELAPSED=$(( $(date +%s) - JOB_START_EPOCH ))
+          echo "Job elapsed: ${ELAPSED}s (budget: ${BUDGET_SECONDS}s)"
+          if [ "$ELAPSED" -gt "$BUDGET_SECONDS" ]; then
+            echo "::error::Job exceeded timing budget: ${ELAPSED}s > ${BUDGET_SECONDS}s"
+            exit 1
+          fi
