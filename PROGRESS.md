@@ -1,7 +1,7 @@
 # Progress
 
 Next action: decide whether to re-test the five batch 1 skills with the hard length check, or keep
-their tested text. Then delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub folders.
+their tested text.
 
 ## Shipping
 
@@ -23,7 +23,6 @@ their tested text. Then delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub fol
 - Human blind tests for distilled craft candidates. No craft change before verdicts. See [DISTILL](docs/DISTILL.md).
 - Routing-contract headroom (24 bytes below its 90% budget) before the next routing change.
 - Per-user Durable Object to close the hosted key-write and sign-in race.
-- Delete the `BRAIN.md/` and `STRUCTURE.md/` link-stub folders; 0.15.1 is on npm.
 
 ## Backlog
 
