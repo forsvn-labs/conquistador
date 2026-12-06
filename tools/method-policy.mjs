@@ -13,7 +13,8 @@ const pageThatSells = /\b(?:landing|product|offer)[ -]+pages?\s+(?:(?:that|which
 
 export function requirementsFiles(name, task = '') {
   // Batch 1 (2026-12-04): diagnose, campaign, and pricing won their blind comparisons.
-  if (['position', 'diagnose', 'campaign'].includes(name)) return ['ENTRY.md', 'references/growth-doctrine.md'];
+  // Batch 2 (2026-12-06): channels won its blind comparison with the hard length check.
+  if (['position', 'diagnose', 'campaign', 'channels'].includes(name)) return ['ENTRY.md', 'references/growth-doctrine.md'];
   if (name === 'pricing') return ['ENTRY.md'];
   if (name === 'copy') return (salesDocument.test(task) || pageThatSells.test(task)) ? ['ENTRY.md', ...SALES_FILES] : ['ENTRY.md'];
   return null;

@@ -94,7 +94,7 @@ test('the always-read context standard ties growth work to the funnel', () => {
 //    conflicts; inlining the doctrine would break the thin-route budget.
 // Position, diagnose, and campaign now ship their own doctrine with their requirements entries.
 const strategy = ['funnel', 'diagnose', 'prioritize', 'channels', 'budget', 'campaign', 'shape', 'measure'];
-const shipsDoctrine = ['campaign', 'diagnose'];
+const shipsDoctrine = ['campaign', 'channels', 'diagnose'];
 test('strategy briefs name the doctrine and the funnel rule; their entries allow it', async () => {
   const { createBrief, packBrief, formatReadingList } = await import('./brief.mjs');
   for (const command of strategy) {

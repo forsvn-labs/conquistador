@@ -223,6 +223,7 @@ Find yourself (product files, GROWTH.md, public sources, connected data):
 ## Evidence
 - What counts as evidence, how fresh it must be, and how to label inference.
 - Never invent numbers, quotes, customers, or results.
+- Take dates and the time left in a period only from the user, never from the agent's own clock.
 
 ## Deliverable
 - What the user needs to decide or use. Match the requested format. A stated length is a

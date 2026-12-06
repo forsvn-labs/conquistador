@@ -4,7 +4,7 @@ import { join, posix } from 'node:path';
 export const methodDocument = 'METHOD.md';
 export const commandDocument = 'COMMAND.md';
 export const parentName = 'conquistador';
-export const standaloneSkillNames = ['campaign', 'copy', 'diagnose', 'position', 'pricing'];
+export const standaloneSkillNames = ['campaign', 'channels', 'copy', 'diagnose', 'position', 'pricing'];
 export function pluginSkillEntries(allowedSkills = standaloneSkillNames) {
   // Sorted by path, the order skillDiscovery reports. A standalone name can sort before the parent.
   return [parentName, ...standaloneSkillNames.filter(name => allowedSkills.includes(name))].sort()

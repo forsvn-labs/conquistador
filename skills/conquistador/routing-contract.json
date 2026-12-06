@@ -4720,7 +4720,7 @@
       "chain": [
         {
           "command": "channels",
-          "path": "skills/conquistador/commands/channels/COMMAND.md"
+          "path": "skills/conquistador/commands/channels/ENTRY.md"
         },
         {
           "command": "campaign",
@@ -5311,7 +5311,7 @@
       "chain": [
         {
           "command": "channels",
-          "path": "skills/conquistador/commands/channels/COMMAND.md",
+          "path": "skills/conquistador/commands/channels/ENTRY.md",
           "for": "outlets and people who reach the audience"
         },
         {
