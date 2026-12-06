@@ -1,0 +1,69 @@
+{
+  "verifiedAt": "2026-12-07T00:00:00+07:00",
+  "sourceCommit": "8cec5f0fe7b0208cda803fb1a84d75cd14883551",
+  "release": "https://github.com/forsvn-labs/conquistador/releases/tag/v0.16.0",
+  "publicationRun": "https://github.com/forsvn-labs/conquistador/actions/runs/47678792101",
+  "publicationRetry": "Retried the CLI job after npm exposed the signed main package in the registry.",
+  "releaseAssets": {
+    "count": 7,
+    "allGitHubAssetDigestsMatched": true,
+    "verifiedArchiveChecksums": {
+      "conquistador-0.16.0.zip": "3cdd917e3d6715b042f2fe68941b87c97dde55c569dcdee6a65c6b5dcff82a7e",
+      "forsvn-conquistador-0.16.0.tgz": "427d4f5bfd588a0ddd8de027403a7dbf2f3da64f5ce114ef44e530b1a4afa874",
+      "conquistador-0.16.0.tgz": "0a99feef2f1b245c21da91d36f086a0311eb6a1ca6a94ed5f9f091c6edf27142",
+      "conquistador-skill-0.16.0.zip": "3754549e94ac071abfc7f93646fd2017d56b23c052ec41230bc01d2886bb49de",
+      "conquistador-plugin-0.16.0.zip": "46e358e651c7f986217c173ba3b67a0226da0dd6f0023c6fccf0326fa83a8122"
+    }
+  },
+  "packages": [
+    {
+      "name": "@forsvn/conquistador",
+      "version": "0.16.0",
+      "latest": "0.16.0",
+      "sha256": "427d4f5bfd588a0ddd8de027403a7dbf2f3da64f5ce114ef44e530b1a4afa874",
+      "integrity": "sha512-bfMNrtfPNExNdTJcLs8N1/9UyNuBqPEK7BnRhZdp7C6NRak4biLsH5KLaYeaUVG3rmpfoBFU1j4tAYKTY0PJfw==",
+      "integrityMatchesReleaseAsset": true,
+      "provenancePredicate": "https://slsa.dev/provenance/v1",
+      "provenanceNamesSourceCommit": true,
+      "exactAliasPin": null
+    },
+    {
+      "name": "conquistador",
+      "version": "0.16.0",
+      "latest": "0.16.0",
+      "sha256": "0a99feef2f1b245c21da91d36f086a0311eb6a1ca6a94ed5f9f091c6edf27142",
+      "integrity": "sha512-Lwi5kvq9N8Erato218e9gE78fAG8vcYRYYiMZiaTx2yP65biLHW8TSN9jMQq/X6hOTCkBmerl4aZf01O7KTf2Q==",
+      "integrityMatchesReleaseAsset": true,
+      "provenancePredicate": "https://slsa.dev/provenance/v1",
+      "provenanceNamesSourceCommit": true,
+      "exactAliasPin": "0.16.0"
+    }
+  ],
+  "installedSmoke": {
+    "source": "Fresh Bun install of @forsvn/conquistador@0.16.0 from the public npm registry",
+    "checks": [
+      "public CLI version 0.16.0",
+      "skills/channels/SKILL.md matches the tagged source",
+      "published CLI brief for a channel question serves the channels ENTRY.md and names the growth doctrine",
+      "conquistador check --max-words 6 exits 2 on an eight-word draft"
+    ]
+  },
+  "hostedMcp": {
+    "endpoint": "https://mcp.forsvn.com/mcp",
+    "workerVersionId": "dd37faac-9e27-4e84-8dde-e83ca0ec5899",
+    "rollbackWorkerVersionId": "94903de1-7796-42a5-a746-0d5c284c12f3",
+    "checks": [
+      "Hosted version 0.16.0",
+      "PASS conquistador_check schema has maxWords",
+      "PASS channel brief inlines the channels requirements and the growth doctrine",
+      "PASS conquistador_check maxWords 6 on eight words returns over-word-limit; the receipt records maxWords 6",
+      "PASS conquistador_check maxWords 6 on three words is clean"
+    ]
+  },
+  "candidateChecks": {
+    "sourcePullRequest": "https://github.com/forsvn-labs/conquistador/pull/158",
+    "releasePullRequest": "https://github.com/forsvn-labs/conquistador/pull/160",
+    "releasePullRequestChecks": "17 of 17 required checks passed"
+  },
+  "skillComparison": "https://github.com/forsvn-labs/conquistador/blob/main/docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-comparison"
+}

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Shipped: copy, position. Batch 1 promoted: diagnose, pricing, campaign. Batch 2 promoted: channels. Candidate in `next/`: funnel. |
+| Status | Shipped: copy, position. Batch 1 promoted: diagnose, pricing, campaign. Batch 2 promoted: channels (0.16.0). Candidate in `next/`: funnel (re-test passed). |
 | Date | 2026-12-04 |
 | Starting point | The October 2026 layout in [MIGRATION](../MIGRATION.md): one parent skill, 41 command folders, 21 plays. |
 | Pilot | `position`, `copy`, `diagnose` skills and the `launch` workflow. See [Pilot](#pilot). |
@@ -430,6 +430,22 @@ compare "December 1–6" sessions; the brief gave no date. In batch 1 a revised 
 "one month left in the year". Both dates came from the real calendar, not the brief. The funnel
 candidate and the template now say to take dates and the time left in a period only from
 the user. Funnel re-tests on briefs with a time window.
+
+### Funnel date re-test
+
+On 2026-12-07, the same judge compared the current funnel entry with the candidate that takes
+dates only from the user, on eight new frozen briefs. Three briefs named a deadline but not
+today's date or the time left. Both arms were drafted at commit `4291bc9`. The judge prompt
+named an invented date as a material error.
+
+| Skill | Revised wins | Current wins | Ties | Decision |
+| --- | ---: | ---: | ---: | --- |
+| Funnel | 8 | 0 | 0 | Promote |
+
+The current entry took a date from the real calendar in two drafts ("December 7–24", "about 24
+days, to December 31"). The revised drafts used no date the brief did not give: they marked
+the answer open and gave the threshold, such as 40 selling days or 4.8 months. No revised draft
+went over its word limit.
 
 ## Risks
 

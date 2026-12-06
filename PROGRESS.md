@@ -1,7 +1,7 @@
 # Progress
 
-Next action: re-test the funnel candidate, now with the "dates only from the user" rule, on
-new briefs with a time window. Channels is promoted and waits for a release.
+Next action: promote the funnel candidate. Its date re-test passed, 8 to 0, with no date taken
+from the real calendar. Release it only with an explicit decision.
 
 ## Shipping
 
@@ -10,11 +10,10 @@ new briefs with a time window. Channels is promoted and waits for a release.
 
 ## Next
 
-- Requirements-skill conversion, batch 2: the hard length check removed every over-limit draft
-  (0 of 16, against 3 of 16). Channels passed, 6 to 1, and is promoted (not yet released).
-  Funnel won 5 to 2 but stays in `next/`: a draft took a date from the real calendar, as in
-  batch 1. Its candidate now takes dates only from the user. The five promoted skills get the
-  check only after a comparison. See the [RFC](docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-comparison).
+- Requirements-skill conversion, batch 2: channels shipped in 0.16.0. The funnel candidate with the
+  "dates only from the user" rule won its re-test 8 to 0 and waits for promotion. The five
+  promoted skills get the length check only after a comparison. See the
+  [RFC](docs/RFC-REQUIREMENTS-SKILLS.md#funnel-date-re-test).
 
 - Growth doctrine on real tasks: blind comparisons. The parent skill body is near its
   6,500-byte limit, so deeper wiring needs room first.
@@ -36,6 +35,7 @@ new briefs with a time window. Channels is promoted and waits for a release.
 
 ## Shipped
 
+- 2026-12-07 — 0.16.0 ships the standalone channels skill (batch 2 winner, 6 to 1) and the `--max-words` / `maxWords` word-limit check on npm and the hosted MCP. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.16.0)
 - 2026-12-06 — 0.15.1 ships the cold email playbook in outreach (offer first, first touch under 75 words, new offers and email operations references) on npm and the hosted MCP. Approved without a blind test. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.15.1)
 - 2026-12-06 — 0.15.0 ships standalone diagnose, pricing, and campaign skills on npm and the hosted MCP. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.15.0)
 - 2026-12-04 — 0.14.0 ships standalone copy and positioning skills, both hosted methods and the Summit plugin icon. [Release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.14.0)
