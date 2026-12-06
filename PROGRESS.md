@@ -1,7 +1,7 @@
 # Progress
 
-Next action: freeze 16 new briefs and re-test funnel and channels, now with the hard length
-check, in a delegated blind comparison.
+Next action: promote channels (batch 2 passed, 6 to 1), then add a "use only the user's dates"
+rule to the funnel candidate and re-test it on briefs with a time window.
 
 ## Shipping
 
@@ -10,10 +10,10 @@ check, in a delegated blind comparison.
 
 ## Next
 
-- Requirements-skill conversion, batch 2: the hard length check is built (`check --max-words`,
-  `maxWords`, the template, and both candidates). Funnel and channels re-test on new briefs.
-  The five promoted skills get the check only after a comparison. See the
-  [RFC](docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-hard-length-check).
+- Requirements-skill conversion, batch 2: the hard length check removed every over-limit draft
+  (0 of 16, against 3 of 16). Channels passed, 6 to 1. Funnel won 5 to 2 but stays current: a
+  draft took a date from the real calendar, as in batch 1. The five promoted skills get the
+  check only after a comparison. See the [RFC](docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-comparison).
 
 - Growth doctrine on real tasks: blind comparisons. The parent skill body is near its
   6,500-byte limit, so deeper wiring needs room first.
