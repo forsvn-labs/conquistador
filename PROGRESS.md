@@ -1,7 +1,7 @@
 # Progress
 
-Next action: promote channels (batch 2 passed, 6 to 1), then add a "use only the user's dates"
-rule to the funnel candidate and re-test it on briefs with a time window.
+Next action: re-test the funnel candidate, now with the "dates only from the user" rule, on
+new briefs with a time window. Channels is promoted and waits for a release.
 
 ## Shipping
 
@@ -11,8 +11,9 @@ rule to the funnel candidate and re-test it on briefs with a time window.
 ## Next
 
 - Requirements-skill conversion, batch 2: the hard length check removed every over-limit draft
-  (0 of 16, against 3 of 16). Channels passed, 6 to 1. Funnel won 5 to 2 but stays current: a
-  draft took a date from the real calendar, as in batch 1. The five promoted skills get the
+  (0 of 16, against 3 of 16). Channels passed, 6 to 1, and is promoted (not yet released).
+  Funnel won 5 to 2 but stays in `next/`: a draft took a date from the real calendar, as in
+  batch 1. Its candidate now takes dates only from the user. The five promoted skills get the
   check only after a comparison. See the [RFC](docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-comparison).
 
 - Growth doctrine on real tasks: blind comparisons. The parent skill body is near its

@@ -30,7 +30,7 @@ or `--json`. Without a terminal and without `-y`, it prints the plan and exits w
 
 ### Commands and plays
 
-In the plugin, use `copy` for paste-ready copy, `position` for a buyer, promise, and proof, `diagnose` for why a metric moved, `pricing` for prices and packages, and `campaign` for a launch or growth plan. Each also works through `/conquistador <name>`.
+In the plugin, use `copy` for paste-ready copy, `position` for a buyer, promise, and proof, `diagnose` for why a metric moved, `pricing` for prices and packages, `campaign` for a launch or growth plan, and `channels` for the next channel to test. Each also works through `/conquistador <name>`.
 
 `/conquistador <command> [target]` or `/conquistador <plain request>`. `init` records
 the funnel, product, and growth context in `PRODUCT.md` and `GROWTH.md`; later commands

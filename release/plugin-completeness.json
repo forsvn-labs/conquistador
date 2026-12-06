@@ -107,6 +107,14 @@
       "sha256": "8e5d6d9629b75c7a933a7045ae49e9867d641b283d2d578a15f5d9eafe5871d0"
     },
     {
+      "path": "skills/channels/references/growth-doctrine.md",
+      "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338"
+    },
+    {
+      "path": "skills/channels/SKILL.md",
+      "sha256": "67596b96bcd804cd246a522dbf6a03702136a2760ac5aff73d92027e827ff93d"
+    },
+    {
       "path": "skills/conquistador/adapters/coding-agent.md",
       "sha256": "d8e5bd3115e68454c56f19e99b1e3d625714aa3e0062426d3ab898297bc53c3d"
     },
@@ -1064,11 +1072,11 @@
     },
     {
       "path": "skills/conquistador/commands/channels/COMMAND.md",
-      "sha256": "5a891940d76e77220c6be7d3f1caa0cea13a6460c4b62321e6f27f13476595c3"
+      "sha256": "a94d1eebc8746917c046f2bdd9c639b467ad57d7d2a22b740ddb4eba14a3541e"
     },
     {
       "path": "skills/conquistador/commands/channels/ENTRY.md",
-      "sha256": "3bf022349ae3fee2753a57aefae4d93de8386a538afa7f9eff7424dab530a20a"
+      "sha256": "edc797e9ab22ccd0ed87ec5a7c9f9cc05b445c8e3d164dfda4c643288ade3551"
     },
     {
       "path": "skills/conquistador/commands/channels/fallbacks/sequential.md",
@@ -1101,6 +1109,10 @@
     {
       "path": "skills/conquistador/commands/channels/references/format-conventions.md",
       "sha256": "a5e2a394bfeccb3241c4136029c4a086cbd206fe450c536f0f2d8444392264ff"
+    },
+    {
+      "path": "skills/conquistador/commands/channels/references/growth-doctrine.md",
+      "sha256": "f123d24acfff1cd906f600707ca2d83376824abbd186eeeb828fa82df6a0f338"
     },
     {
       "path": "skills/conquistador/commands/channels/references/platforms/instagram.md",
@@ -4192,7 +4204,7 @@
     },
     {
       "path": "skills/conquistador/plays/expand.md",
-      "sha256": "f2869d2e16e99b6b6e789f4f6599e732136de3886a65463f8bb456aa684ffa2a"
+      "sha256": "69df878ea3b8c0e760475a0a0e985426eee5cd6a7e76cb3d542e913af438b155"
     },
     {
       "path": "skills/conquistador/plays/expand/COMMAND.md",
@@ -4508,7 +4520,7 @@
     },
     {
       "path": "skills/conquistador/plays/press.md",
-      "sha256": "ea4a857b76484cbc6af29df2f72f267e31125b88df46459a43cc2dce072ed4ce"
+      "sha256": "f29aea4757d5c91c92571a351788d7f7296a0b7d05da083786aa4a72f1ead882"
     },
     {
       "path": "skills/conquistador/plays/press/COMMAND.md",
@@ -4936,7 +4948,7 @@
     },
     {
       "path": "skills/conquistador/routing-contract.json",
-      "sha256": "cb41faf0a68367f8d0feaf0443299dfc93f2604291fe6fd6e48c5207ef712307"
+      "sha256": "7d539fc01fd65043e30ae10970c7c053a72f2bd20d6f393f5eb8d56fe04586f5"
     },
     {
       "path": "skills/conquistador/routing-overlay.json",
@@ -5132,11 +5144,11 @@
     },
     {
       "path": "tools/method-library.mjs",
-      "sha256": "614142824041df4f189617b5b839d8a295057c9a285f241f1e979521de5e17a4"
+      "sha256": "1284fec89f01e46cb6630603e0921c2cb022df1c576318282ea1dfe1022f3b0d"
     },
     {
       "path": "tools/method-policy.mjs",
-      "sha256": "bf344f92184a1305e12382e16289bb1d92dcca8562cb66cd77eff22bc90f6f50"
+      "sha256": "8187c9b9bfbcd47e62f87a50fc876c5cffa20049596073d9efc5edd325fd9922"
     },
     {
       "path": "tools/module-root.mjs",
@@ -5168,7 +5180,7 @@
     },
     {
       "path": "tools/search-index.json",
-      "sha256": "c7518586f8925e34aeb52823b97098ba572306c8a3607356e56a288a7e32bcef"
+      "sha256": "511dd27dd025eae0775abc56e9c9241257f25b4d60ba97923586e2ecfeb74645"
     },
     {
       "path": "tools/skills-mcp.mjs",

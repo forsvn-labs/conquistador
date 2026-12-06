@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Shipped: copy, position. Batch 1 promoted: diagnose, pricing, campaign. Batch 2 passed: channels. Candidate in `next/`: funnel. |
+| Status | Shipped: copy, position. Batch 1 promoted: diagnose, pricing, campaign. Batch 2 promoted: channels. Candidate in `next/`: funnel. |
 | Date | 2026-12-04 |
 | Starting point | The October 2026 layout in [MIGRATION](../MIGRATION.md): one parent skill, 41 command folders, 21 plays. |
 | Pilot | `position`, `copy`, `diagnose` skills and the `launch` workflow. See [Pilot](#pilot). |
@@ -223,6 +223,7 @@ Find yourself (product files, GROWTH.md, public sources, connected data):
 ## Evidence
 - What counts as evidence, how fresh it must be, and how to label inference.
 - Never invent numbers, quotes, customers, or results.
+- Take dates and the time left in a period only from the user, never from the agent's own clock.
 
 ## Deliverable
 - What the user needs to decide or use. Match the requested format. A stated length is a
@@ -416,7 +417,7 @@ verified isolation at commit `f0d4a2f`. The rule is the same as batch 1.
 
 | Skill | Revised wins | Current wins | Ties | Decision |
 | --- | ---: | ---: | ---: | --- |
-| Channels | 6 | 1 | 1 | Promote |
+| Channels | 6 | 1 | 1 | Promoted |
 | Funnel | 5 | 2 | 1 | Keep current: its draft again took a date from the real calendar |
 
 The length check worked. With the counter in `conquistador check`, revised drafts went over the
@@ -426,9 +427,9 @@ so it counted without the checker.
 The revised funnel skill fixed three material errors of the current one: a wrong month-by-month
 total, a wrong headline count, and a false "largest drop" claim. But one draft told the user to
 compare "December 1–6" sessions; the brief gave no date. In batch 1 a revised funnel draft said
-"one month left in the year". Both dates came from the real calendar, not the brief. The next
-funnel revision tells the agent to use only the dates the user gives, then re-tests on briefs
-with a time window.
+"one month left in the year". Both dates came from the real calendar, not the brief. The funnel
+candidate and the template now say to take dates and the time left in a period only from
+the user. Funnel re-tests on briefs with a time window.
 
 ## Risks
 
