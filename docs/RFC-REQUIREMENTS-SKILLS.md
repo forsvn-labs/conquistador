@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Shipped: copy, position. Batch 1 promoted: diagnose, pricing, campaign. Candidates in `next/`: funnel, channels. |
+| Status | Shipped: copy, position. Batch 1 promoted: diagnose, pricing, campaign. Batch 2 passed: channels. Candidate in `next/`: funnel. |
 | Date | 2026-12-04 |
 | Starting point | The October 2026 layout in [MIGRATION](../MIGRATION.md): one parent skill, 41 command folders, 21 plays. |
 | Pilot | `position`, `copy`, `diagnose` skills and the `launch` workflow. See [Pilot](#pilot). |
@@ -407,6 +407,28 @@ removes that finding, and the check receipt records the limit. The funnel and ch
 candidates carry the check for their re-test on new briefs. The five promoted skills keep
 their tested text until a comparison tests the same change. Promotion also loads dated messaging facts (SMS) before a promoted reference, so
 the doctrine cannot push compliance facts out of the brief budget.
+
+### Batch 2 comparison
+
+On 2026-12-06, the same delegated judge (Gemini 4 Neon, high thinking) judged 16 new briefs,
+eight per skill, written and frozen before generation. Claude Opus 5.5 drafted both arms in
+verified isolation at commit `f0d4a2f`. The rule is the same as batch 1.
+
+| Skill | Revised wins | Current wins | Ties | Decision |
+| --- | ---: | ---: | ---: | --- |
+| Channels | 6 | 1 | 1 | Promote |
+| Funnel | 5 | 2 | 1 | Keep current: its draft again took a date from the real calendar |
+
+The length check worked. With the counter in `conquistador check`, revised drafts went over the
+stated limit 0 times in 16; current drafts went over 3 times. The drafting model had no tools,
+so it counted without the checker.
+
+The revised funnel skill fixed three material errors of the current one: a wrong month-by-month
+total, a wrong headline count, and a false "largest drop" claim. But one draft told the user to
+compare "December 1–6" sessions; the brief gave no date. In batch 1 a revised funnel draft said
+"one month left in the year". Both dates came from the real calendar, not the brief. The next
+funnel revision tells the agent to use only the dates the user gives, then re-tests on briefs
+with a time window.
 
 ## Risks
 
