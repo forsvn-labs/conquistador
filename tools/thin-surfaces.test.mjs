@@ -30,7 +30,7 @@ const thin = ['ads', 'article', 'audit', 'brand', 'budget', 'campaign', 'channel
   'decide', 'diagnose', 'event', 'flow', 'funnel', 'ideas', 'measure', 'pricing', 'prioritize', 'results',
   'seo', 'shape', 'video', 'watch'];
 // Promoted requirements entries serve their tested references (the doctrine) with the entry.
-const promoted = { campaign: ['references/growth-doctrine.md'], diagnose: ['references/growth-doctrine.md'], pricing: [] };
+const promoted = { campaign: ['references/growth-doctrine.md'], channels: ['references/growth-doctrine.md'], diagnose: ['references/growth-doctrine.md'], pricing: [] };
 const kept = ['outreach', 'social', 'architect', 'build', 'ui', 'init', 'doctor', 'pin', 'connect', 'review',
   'feedback', 'check', 'factcheck', 'vietnamese'];
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -110,7 +110,7 @@ test('standalone installs expose the entry, retain metadata and archived bytes, 
   const temporary = realpathSync(mkdtempSync(join(tmpdir(), 'conquistador-thin-install-')));
   t.after(() => rmSync(temporary, { recursive: true, force: true }));
   // Promoted requirements skills ship standalone. The other targets still stage their command folders.
-  for (const name of [...thin.filter(name => !['campaign', 'copy', 'diagnose', 'position', 'pricing'].includes(name)), 'outreach', 'social', 'build']) {
+  for (const name of [...thin.filter(name => !['campaign', 'channels', 'copy', 'diagnose', 'position', 'pricing'].includes(name)), 'outreach', 'social', 'build']) {
     const target = join(temporary, name);
     const result = spawnSync(process.execPath, ['tools/install.mjs', 'install', `skill:${name}`, target], { cwd: root, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);

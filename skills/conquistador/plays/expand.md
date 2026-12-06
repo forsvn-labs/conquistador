@@ -18,7 +18,7 @@ source text, no disclaimers). Return only what the user asked for, as one finish
 
 Steps, in order. Skip a step whose condition is false. Each step starts from its own entry.
 
-1. `channels`.
+1. [`channels`](../commands/channels/ENTRY.md).
 2. [`campaign`](../commands/campaign/ENTRY.md), when one channel role and first test are chosen.
 3. `social`.
 

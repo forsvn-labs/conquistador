@@ -21,7 +21,7 @@ Core:
 - [creator-channel-fit](references/creator-channel-fit.md): Creator Channel Fit. Load when: a plan considers paying creators or influencers with an existing audience…
 - [evidence-protocol](references/evidence-protocol.md): Platform Evidence Research — Evidence Protocol. Load when: any agent intakes, tags, validates, or reasons…
 
-By step: [confidence-labeling](references/confidence-labeling.md), [instagram](references/platforms/instagram.md), [linkedin](references/platforms/linkedin.md), [tiktok](references/platforms/tiktok.md), [x](references/platforms/x.md), [youtube](references/platforms/youtube.md), [scoring-rubrics](references/scoring-rubrics.md).
+By step: [confidence-labeling](references/confidence-labeling.md), [growth-doctrine](references/growth-doctrine.md), [instagram](references/platforms/instagram.md), [linkedin](references/platforms/linkedin.md), [tiktok](references/platforms/tiktok.md), [x](references/platforms/x.md), [youtube](references/platforms/youtube.md), [scoring-rubrics](references/scoring-rubrics.md).
 
 Specialist roles: [benchmark-agent](agents/benchmark-agent.md), [critic-agent](agents/critic-agent.md), [evidence-intake-agent](agents/evidence-intake-agent.md), [recommendation-agent](agents/recommendation-agent.md), [synthesis-agent](agents/synthesis-agent.md).
 

@@ -44,9 +44,9 @@ const THIN_COMMANDS = ['article', 'audit', 'brand', 'budget', 'campaign', 'chann
 // Ads keep their pass-through. Promoted commands use their tested requirements.
 // The ads campaign test (structure, budget, decision and kill rules) joins them: it never won a blind test.
 const PASS_THROUGH = ['ads'];
-const PROMOTED = ['campaign', 'copy', 'diagnose', 'position', 'pricing'];
+const PROMOTED = ['campaign', 'channels', 'copy', 'diagnose', 'position', 'pricing'];
 // Promoted entries that link the growth doctrine as their one required reference.
-const DOCTRINE_PROMOTED = ['campaign', 'diagnose', 'position'];
+const DOCTRINE_PROMOTED = ['campaign', 'channels', 'diagnose', 'position'];
 const CRAFT_COMMANDS = ['outreach', 'social'];
 const UNCHANGED_COMMANDS = ['architect', 'build', 'docs', 'ui', 'init', 'doctor', 'pin', 'connect', 'review', 'feedback',
   'check', 'factcheck', 'vietnamese'];
@@ -194,7 +194,7 @@ test('plays keep their step order, and each in-scope play is thin', () => {
     }
     for (const rule of FACTS_CHECK) assert.match(text, rule, `${name}: ${rule}`);
     assert.match(text, APPROVAL, name);
-    const outsideRequirements = body(text).replace(/\[`(campaign|copy|diagnose|position|pricing)`\]\(\.\.\/commands\/\1\/ENTRY\.md\)/g, '`$1`');
+    const outsideRequirements = body(text).replace(/\[`(campaign|channels|copy|diagnose|position|pricing)`\]\(\.\.\/commands\/\1\/ENTRY\.md\)/g, '`$1`');
     assert.doesNotMatch(outsideRequirements, DETAIL_LINK, `${name} links a detailed file`);
   }
 });

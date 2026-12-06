@@ -24,8 +24,8 @@ import { createBrief } from './brief.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const shipping = join(root, 'skills');
 const candidates = join(root, 'next/skills');
-const CANDIDATES = ['channels', 'funnel'];
-const PROMOTED = ['campaign', 'copy', 'diagnose', 'position', 'pricing'];
+const CANDIDATES = ['funnel'];
+const PROMOTED = ['campaign', 'channels', 'copy', 'diagnose', 'position', 'pricing'];
 const folderFor = name => join(CANDIDATES.includes(name) ? candidates : shipping, name);
 const workflows = join(root, 'next/workflows');
 const parent = join(root, 'skills/conquistador');
@@ -162,4 +162,13 @@ test('the launch workflow preserves the shorter legacy first-campaign chain', ()
   const skills = [...firstCampaign.matchAll(/^\d+\. `([a-z]+)`/gm)].map(match => match[1]);
   const legacy = [...split(read(join(parent, 'plays/gtm.md'))).front.matchAll(/command: ([a-z]+)[ ,}]/g)].map(match => match[1]);
   assert.deepEqual(skills, legacy);
+});
+
+// Batch 1 and batch 2 (2026-12-05, 2026-12-06): revised funnel drafts took a date from the real
+// calendar ("one month left in the year", "December 1–6 sessions"). The briefs gave no date.
+test('the funnel candidate takes dates and time left only from the user', () => {
+  const evidence = bodyOf('funnel').split('## Evidence')[1].split('\n## ')[0];
+  assert.match(evidence, /today's date/);
+  assert.match(evidence, /time left/);
+  assert.match(bodyOf('funnel'), /- [^\n]*date[^\n]*come from the user\?/);
 });
