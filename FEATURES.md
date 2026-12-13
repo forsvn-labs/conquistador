@@ -42,14 +42,17 @@ See the [usage guide](docs/USAGE.md), [command and play reference](docs/README-R
 
 ### Update, repair or remove an install
 
-1. Run `npx conquistador@latest` again. Open **Settings** → **Installed items** to check paths and scope.
-2. Choose **Update**, **Check and repair** or **Remove**. Check which agents share the folder before you confirm.
+1. Run `npx conquistador@latest` again to open the manager.
+2. For repairs, choose **Check and repair** on the home menu.
+3. To update or remove one install, open **Settings** → **Installed items**.
+   Select an item and press Enter to check its path and scope.
+4. Press `u` to update or `r` to remove. Check which agents share the folder before you confirm.
 
 **Result:** The manager shows the outcome for each selected item.
 
 **Example:** `npx conquistador@latest doctor --fix` attempts repairs. Use `npx conquistador@latest update` or `npx conquistador@latest remove` for the other actions.
 
-**Tip:** Use `--plain` for line prompts.
+**Tip:** From **Installed items**, press Esc to return to the home menu. Use `--plain` for line prompts.
 
 **Limits:** Removing a shared skill can affect several agents.
 

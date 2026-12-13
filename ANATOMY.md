@@ -134,12 +134,21 @@ flowchart LR
 
 ## Run
 
-- Setup: use Node 24. Run `npm run bootstrap`, then `npm run build`. Check `git diff --exit-code -- runtime/lib` for drift.
+- Setup: use Node 24. Run `npm run bootstrap`, then `npm run build`.
+- Check build output: run `git status --porcelain=v1 --untracked-files=all -- runtime/lib`.
+  Expect no output on a clean checkout. Review every listed file, including new files marked `??`.
+  The [pre-push hook](.githooks/pre-push#L10) and [CI](.github/workflows/checks.yml#L42) use `git diff`, which skips untracked files.
 - Test: `npm test`. Focused: `npm --prefix runtime test`, `npm --prefix catalog test`, `npm --prefix evals test`.
 - Local CLI: `node runtime/bin/conquistador.js --help` prints usage. For site checks, see the [docs build](docs-site/README.md#preview-and-check).
 - After skill, hook, or README edits: `node tools/update-completeness.mjs`, then review both `release/*.json` files.
 - Ship packages: follow the [approved release process](CONTRIBUTING.md#release-to-npm). Verify both registry versions and archive hashes.
-- Ship hosted MCP: deploy separately with Wrangler. Check the live endpoint and method versions against the [verification record](docs/release-0.16.1-verification.json).
+- Ship hosted MCP: deploy the Worker separately with [Wrangler](INSTALL.md#bots-and-remote-apps).
+  [Connect to the live endpoint](INSTALL.md#hosted-server) and check the release you deployed:
+  1. Compare `serverInfo.version` in the MCP `initialize` result with `package.json` at the target tag.
+  2. For each changed skill, call `conquistador_read` with its library path.
+     Compare `metadata.version` with the matching file under `skills/` at that tag.
+     For example, compare `funnel/SKILL.md` with `skills/funnel/SKILL.md`. [Skill versions are independent](VERSIONS.md).
+  3. Test the changed behavior. Record the endpoint, Worker version and results in `docs/release-X.Y.Z-verification.json` for that release.
 
 ## Accounts
 
