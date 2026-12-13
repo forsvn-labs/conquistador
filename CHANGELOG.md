@@ -4,6 +4,15 @@ Verified product releases are listed below. [PROGRESS.md](PROGRESS.md) owns
 current acceptance gaps and planned work. [VERSIONS.md](VERSIONS.md)
 distinguishes product versions from method versions.
 
+## Unreleased
+
+None.
+
+## Releases through 0.16.1 — 2026-12-07
+
+Start with [funnel targets](FEATURES.md#test-a-growth-target),
+[channel selection](FEATURES.md#choose-a-channel) or [draft checks](FEATURES.md#check-a-draft).
+
 | Date | Release | Delivered change |
 | --- | --- | --- |
 | 2026-12-07 | [0.16.1](https://github.com/forsvn-labs/conquistador/releases/tag/v0.16.1) | Use `funnel` to test whether a target is feasible: it works backward from the target, names the binding constraint, and gives the assumption to verify first. It takes dates and the time left only from you. It works as a standalone skill and through the existing CLI, plugins, and hosted MCP. [Blind comparison](docs/RFC-REQUIREMENTS-SKILLS.md#funnel-date-re-test) · [Release verification](docs/release-0.16.1-verification.json) |
