@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "id": "conquistador",
+  "name": "Conquistador",
+  "workspace": {
+    "id": "forsvn",
+    "name": "FORSVN",
+    "owner": "forsvn-labs"
+  },
+  "color": "#3585d8"
+}
