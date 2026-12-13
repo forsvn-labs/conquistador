@@ -1,6 +1,6 @@
 name: Install E2E on Linux and Windows
 # Runs tools/e2e/package-install.mjs with the real agent CLIs, in isolated homes, with no model
-# calls. The report for each platform is uploaded as an artifact.
+# calls. Each platform reports the Git and packed npm routes separately.
 on:
   workflow_dispatch:
     inputs:
@@ -34,6 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        route: [git, tarball]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -85,9 +86,10 @@ jobs:
         shell: bash
         env:
           CONQUISTADOR_E2E_REF: ${{ inputs.ref }}
+          CONQUISTADOR_E2E_ROUTE: ${{ matrix.route }}
         run: node tools/e2e/package-install.mjs "dist/e2e/package-install-${{ runner.os }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: package-install-${{ runner.os }}
+          name: package-install-${{ runner.os }}-${{ matrix.route }}
           path: dist/e2e/package-install-${{ runner.os }}
