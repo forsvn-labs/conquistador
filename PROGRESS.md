@@ -3,12 +3,14 @@
 ## 2026-12-13
 
 **Shipped:** Nothing shipped today.
+The owner approved the [vision](VISION.md#our-mission): we connect each piece of marketing work to the step that brings a customer closer to paying.
+The owner also decided to keep the tested wording for `copy`, `position`, `diagnose`, `pricing` and `campaign` until a blind comparison supports adding the hard word limit.
 
 **For people:** You can already check a draft against a word limit. The first five skills still use the wording that won their comparisons.
 
-**Next:** The product owner decides whether to compare copy, positioning, diagnosis, pricing and campaign again with the word limit in place.
+**Next:** Reviewers will compare growth advice on real tasks without knowing which version wrote each answer.
 
-**Blocked:** Reviewers need to compare both versions before the five skills change. The Eve maintainer needs a new adapter and a plan for active sessions before upgrading.
+**Blocked:** The Eve maintainer needs a new adapter and a plan for active sessions before upgrading.
 
 **Proof:** [Length check decision](docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-hard-length-check) · [Eve compatibility](hosts/eve/runtime/README.md#eve-190-compatibility) · [Work list](#work-list)
 
@@ -19,8 +21,7 @@
 
 ### Next
 
-- Compare growth advice on real tasks without showing reviewers which version wrote it.
-  Make room in the parent skill before adding guidance. Its limit is 6,500 bytes.
+- Make room in the parent skill before adding guidance. Its limit is 6,500 bytes.
 - Use the same funnel stages for diagnosis, priorities, campaigns and measurement.
 - Native-client OAuth, ARM, and linked-provider acceptance. Extend claims only after
   observed checks. See [installation acceptance](docs/INSTALLATION-ACCEPTANCE.md).
