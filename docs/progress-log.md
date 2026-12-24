@@ -5,7 +5,7 @@
 The following legacy snapshot is retained unchanged from commit `0b28958`.
 Its release, registry, deployment, and test claims keep their original dates.
 Commands and references to npm latest describe that snapshot, not a new check.
-Current work and gates are in [PROGRESS.md](../PROGRESS.md).
+Current work and gates are in [PROGRESS.md](../.horsemen/PROGRESS.md).
 
 # Conquistador status
 

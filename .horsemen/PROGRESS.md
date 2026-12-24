@@ -12,24 +12,24 @@ The owner also decided to keep the tested wording for `copy`, `position`, `diagn
 
 **Blocked:** The Eve maintainer needs a new adapter and a plan for active sessions before upgrading.
 
-**Proof:** [Length check decision](docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-hard-length-check) · [Eve compatibility](hosts/eve/runtime/README.md#eve-190-compatibility) · [Work list](#work-list)
+**Proof:** [Length check decision](../docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-hard-length-check) · [Eve compatibility](../hosts/eve/runtime/README.md#eve-190-compatibility) · [Work list](#work-list)
 
 ### Work list
 
-- [Executor beta.79](hosts/executor/README.md#explicit-native-smoke) passed local native checks.
-  [Eve stays at 0.80.1](hosts/eve/runtime/README.md#eve-190-compatibility) pending an adapter and session migration.
+- [Executor beta.79](../hosts/executor/README.md#explicit-native-smoke) passed local native checks.
+  [Eve stays at 0.80.1](../hosts/eve/runtime/README.md#eve-190-compatibility) pending an adapter and session migration.
 
 ### Next
 
 - Make room in the parent skill before adding guidance. Its limit is 6,500 bytes.
 - Use the same funnel stages for diagnosis, priorities, campaigns and measurement.
 - Native-client OAuth, ARM, and linked-provider acceptance. Extend claims only after
-  observed checks. See [installation acceptance](docs/INSTALLATION-ACCEPTANCE.md).
-- Real-task evaluations and corrections across methods. See the [public-alpha checklist](docs/PUBLIC-ALPHA.md).
-- Human blind tests for distilled craft candidates. No craft change before verdicts. See [DISTILL](docs/DISTILL.md).
+  observed checks. See [installation acceptance](../docs/INSTALLATION-ACCEPTANCE.md).
+- Real-task evaluations and corrections across methods. See the [public-alpha checklist](../docs/PUBLIC-ALPHA.md).
+- Human blind tests for distilled craft candidates. No craft change before verdicts. See [DISTILL](../docs/DISTILL.md).
 - Free space before changing the routing rules. Only 24 bytes remain below the 90% threshold.
 - Use one Durable Object per user to prevent a sign-in from overwriting a key change.
-- Fix two existing [docs checks](tools/e2e/docs-site.mjs): document `maxWords` for both MCP tools and reconcile `over-word-limit` with the rule list.
+- Fix two existing [docs checks](../tools/e2e/docs-site.mjs): document `maxWords` for both MCP tools and reconcile `over-word-limit` with the rule list.
 
 ### Backlog
 

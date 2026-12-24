@@ -7,8 +7,8 @@ project folder, run `npx conquistador@latest` or `bunx conquistador@latest`.
 Review the install, then run `/conquistador init` **in the agent**. Check the
 funnel in `GROWTH.md` before you ask for a draft.
 
-See the [usage guide](docs/USAGE.md), [command and play reference](docs/README-REFERENCE.md),
-[install routes](INSTALL.md) and [illustrated guides](https://conquistador.app/docs).
+See the [usage guide](../docs/USAGE.md), [command and play reference](../docs/README-REFERENCE.md),
+[install routes](../INSTALL.md) and [illustrated guides](https://conquistador.app/docs).
 
 ## Features
 
@@ -24,7 +24,7 @@ See the [usage guide](docs/USAGE.md), [command and play reference](docs/README-R
 
 **Tip:** For scripts, inspect `--json` output. Use `-y` to apply a reviewed plan.
 
-**Limits:** The installer supports [16 agents](INSTALL.md#install). Without a terminal or `-y`, a normal install prints the plan and exits with code 2.
+**Limits:** The installer supports [16 agents](../INSTALL.md#install). Without a terminal or `-y`, a normal install prints the plan and exits with code 2.
 
 ### Choose a skill, plugin or local server
 
@@ -36,7 +36,7 @@ See the [usage guide](docs/USAGE.md), [command and play reference](docs/README-R
 
 **Example:** `npx conquistador@latest mcp` waits for protocol requests on standard input.
 
-**Tip:** Use the [standalone MCP guide](INSTALL.md#standalone-mcp) if your client needs a configuration file.
+**Tip:** Use the [standalone MCP guide](../INSTALL.md#standalone-mcp) if your client needs a configuration file.
 
 **Limits:** Skills add no hooks or MCP server. Native plugins support Claude Code, Codex, Grok, Cursor and Copilot CLI.
 
@@ -132,7 +132,7 @@ See the [usage guide](docs/USAGE.md), [command and play reference](docs/README-R
 
 **Example:** `npx conquistador@latest check --max-words 5 README.md` reports `over-word-limit` for this project's README.
 
-**Tip:** Run `conquistador check --rules` with the installed CLI for the [rule list](docs/CHECK.md). For MCP, use `conquistador_check` with `maxWords`.
+**Tip:** Run `conquistador check --rules` with the installed CLI for the [rule list](../docs/CHECK.md). For MCP, use `conquistador_check` with `maxWords`.
 
 **Limits:** The rules use no model. They cannot verify every claim. A waiver cannot remove the word limit.
 
@@ -146,7 +146,7 @@ See the [usage guide](docs/USAGE.md), [command and play reference](docs/README-R
 
 **Example:** `conquistador keys revoke ci-bot` stops that key only.
 
-**Tip:** Give each agent, app or job its own key. See [installation](INSTALL.md) before you log out.
+**Tip:** Give each agent, app or job its own key. See [installation](../INSTALL.md) before you log out.
 
 **Limits:** A key appears only once. Finish sign-in before you change keys. Concurrent writes can lose a change.
 
@@ -159,19 +159,19 @@ See the [usage guide](docs/USAGE.md), [command and play reference](docs/README-R
 
 **Example:** `node --input-type=module -e 'import {createConquistador} from "@forsvn/conquistador"; console.log(createConquistador().tools.length)'` prints `8` in 0.16.1.
 
-**Tip:** See the [app guide](docs/APP-INTEGRATION.md) for a `conquistador_brief` call or an MCP mount with `@forsvn/conquistador/mcp`.
+**Tip:** See the [app guide](../docs/APP-INTEGRATION.md) for a `conquistador_brief` call or an MCP mount with `@forsvn/conquistador/mcp`.
 
 **Limits:** Your app provides authentication, context, model access and approval.
 
 ### Check a proposed method
 
-1. In a source checkout, follow [Distill](docs/DISTILL.md) to prepare private notes. Compare each request with its intended command.
+1. In a source checkout, follow [Distill](../docs/DISTILL.md) to prepare private notes. Compare each request with its intended command.
 2. Run the route check. Review missing targets and mismatches separately. Check dated facts before proposing a change.
 
 **Result:** The route report shows where a request takes the wrong path. The freshness check flags overdue or invalid dates.
 
 **Example:** `node tools/distill.mjs routes --notes ./notes` checks a prepared notes folder. `node tools/freshness.mjs` checks the bundled methods.
 
-**Tip:** Use the [review intervals](docs/META-WATCH.md#5-check-freshness) to decide which sources to revisit.
+**Tip:** Use the [review intervals](../docs/META-WATCH.md#5-check-freshness) to decide which sources to revisit.
 
 **Limits:** Keep notes outside public source. Routing does not measure writing quality. Changes to craft rules need human comparisons.

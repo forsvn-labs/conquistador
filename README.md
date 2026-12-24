@@ -31,12 +31,12 @@ Apps that import the tools use `npm i @forsvn/conquistador`.
 [usage guide](https://github.com/forsvn-labs/conquistador/blob/main/docs/USAGE.md)
 and [command reference](https://github.com/forsvn-labs/conquistador/blob/main/docs/README-REFERENCE.md).
 
-- [VISION.md](https://github.com/forsvn-labs/conquistador/blob/main/VISION.md): users, intended outcomes, and boundaries.
-- [FEATURES.md](https://github.com/forsvn-labs/conquistador/blob/main/FEATURES.md): what you can do and how.
-- [PROGRESS.md](https://github.com/forsvn-labs/conquistador/blob/main/PROGRESS.md): daily outcomes, blockers, and next steps.
-- [ANATOMY.md](https://github.com/forsvn-labs/conquistador/blob/main/ANATOMY.md): source architecture and navigation.
-- [DESIGN.md](https://github.com/forsvn-labs/conquistador/blob/main/DESIGN.md): interaction and visual rules.
-- [BINARY.md](https://github.com/forsvn-labs/conquistador/blob/main/BINARY.md): design originals.
+- [VISION.md](https://github.com/forsvn-labs/conquistador/blob/main/.horsemen/VISION.md): users, intended outcomes, and boundaries.
+- [FEATURES.md](https://github.com/forsvn-labs/conquistador/blob/main/.horsemen/FEATURES.md): what you can do and how.
+- [PROGRESS.md](https://github.com/forsvn-labs/conquistador/blob/main/.horsemen/PROGRESS.md): daily outcomes, blockers, and next steps.
+- [ANATOMY.md](https://github.com/forsvn-labs/conquistador/blob/main/.horsemen/ANATOMY.md): source architecture and navigation.
+- [DESIGN.md](https://github.com/forsvn-labs/conquistador/blob/main/.horsemen/DESIGN.md): interaction and visual rules.
+- [BINARY.md](https://github.com/forsvn-labs/conquistador/blob/main/.horsemen/BINARY.md): design originals.
 
 [Documentation](https://conquistador.app/docs) ·
 [Releases](https://github.com/forsvn-labs/conquistador/releases) ·

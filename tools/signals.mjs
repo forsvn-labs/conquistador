@@ -3,7 +3,7 @@
 // Read-only. It never starts a server: Executor is asked for integrations only when a daemon for
 // this folder already answers.
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { isMarketingFile as isMarketingPath } from './check/channels.mjs';
@@ -280,7 +280,7 @@ export async function collectSignals(cwd = process.cwd(), { executor = true, now
     context: {
       product: product && { path: rel(product.path), schema: product.schema, platform: product.platform },
       growth: growth && { path: rel(growth.path), schema: growth.schema, open: growth.open },
-      design: tree.files.includes('DESIGN.md') ? 'DESIGN.md' : null,
+      design: existsSync(join(root, 'DESIGN.md')) ? 'DESIGN.md' : null,  // It can be a link into .horsemen/.
     },
     hasCode: tree.files.some(file => MANIFEST.test(file)) || tree.dirs.some(dir => /^(?:src|app|pages|lib)$/.test(dir)),
     platform: detectPlatforms(tree, names, texts, product?.platform ?? null),

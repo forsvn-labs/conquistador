@@ -1,6 +1,6 @@
 # Conquistador changelog
 
-Verified product releases are listed below. [PROGRESS.md](PROGRESS.md) owns
+Verified product releases are listed below. [PROGRESS.md](.horsemen/PROGRESS.md) owns
 current acceptance gaps and planned work. [VERSIONS.md](VERSIONS.md)
 distinguishes product versions from method versions.
 
@@ -10,8 +10,8 @@ None.
 
 ## Releases through 0.16.1 — 2026-12-07
 
-Start with [funnel targets](FEATURES.md#test-a-growth-target),
-[channel selection](FEATURES.md#choose-a-channel) or [draft checks](FEATURES.md#check-a-draft).
+Start with [funnel targets](.horsemen/FEATURES.md#test-a-growth-target),
+[channel selection](.horsemen/FEATURES.md#choose-a-channel) or [draft checks](.horsemen/FEATURES.md#check-a-draft).
 
 | Date | Release | Delivered change |
 | --- | --- | --- |

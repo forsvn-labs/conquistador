@@ -2,7 +2,7 @@
 
 Use the [design account](ANATOMY.md#accounts) to open these originals.
 Manual verification uses Doop's `updatedAt` in UTC. All frames are on **Brand**.
-See [asset instructions](assets/README.md) for exports tracked in Git.
+See [asset instructions](../assets/README.md) for exports tracked in Git.
 
 ## Assets
 

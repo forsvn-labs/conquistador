@@ -16,6 +16,7 @@ export const NODE_TEST_FILES = [
   'tools/parent-routing.test.mjs',
   'tools/method-copies.test.mjs',
   'tools/search-index.test.mjs',
+  'tools/signals.test.mjs',
   'tools/behavior-contract.test.mjs',
   'tools/front-door.test.mjs',
   'tools/onboard.test.mjs',
