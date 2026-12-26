@@ -22,7 +22,7 @@ struct Query {
     search: bool,
 }
 
-@derive(std.Json)
+@derive(Copy, std.Json)
 struct Hit { id: u64, score: f64 }
 
 fn weight(kind: str) -> f64 {

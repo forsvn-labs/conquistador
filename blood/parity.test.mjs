@@ -161,5 +161,8 @@ test('the opt-in MCP matches the existing stdio tool responses', () => {
 
   expect(original[1].result.tools.length).toBe(8);
   expect(original[2].result.prompts.length).toBe(4);
-  expect(session('./server.mjs', messages)).toEqual(original);
+  const pilot = session('./server.mjs', messages);
+
+  expect(pilot[1].result.tools.pop().name).toBe('conquistador_workflow');
+  expect(pilot).toEqual(original);
 });

@@ -359,11 +359,21 @@ export function buildSearchSnapshot(root = moduleRoot) {
   }) };
 }
 
-function rankQuery(query, index) {
+function queryTerms(query) {
   // Preserve term order and arithmetic so cached query weights do not change scores.
-  const words = [...new Set(query)].map(word => ({
+  return [...new Set(query)].map(word => ({
     word,
     named: !GENERIC.has(word) && !['dev', 'developer', 'saas', 'ios', 'mobile'].includes(word),
+  }));
+}
+
+function rankQuery(query, index, engine) {
+  const terms = queryTerms(query);
+
+  if (engine) return engine.rank(index, terms);
+
+  const words = terms.map(({ word, named }) => ({
+    word, named,
     idf: Math.log(1 + (index.total - (index.df.get(word) ?? 0) + 0.5) / ((index.df.get(word) ?? 0) + 0.5)),
   }));
 
@@ -442,7 +452,7 @@ const AD_CAMPAIGN = /\b(?:campaigns?|budgets?|kill (?:rules?|criteria)|(?:ads?|p
 
 export const taskOf = prompt => Object.values(START_CONTEXT).reduce((rest, sentence) => rest.split(sentence).join(' '), prompt).replace(START_LEAD, '').trim();
 
-export function createBrief(input, { root = moduleRoot, playbooks, persistCache = true, force = false, automatic = false, cwd = process.cwd() } = {}) {
+export function createBrief(input, { root = moduleRoot, playbooks, persistCache = true, force = false, automatic = false, cwd = process.cwd(), engine } = {}) {
   if (!string(input) || !input.trim()) throw Error('Describe the task.');
   const packageRoot = realpathSync(resolve(root));
   const routed = selectRequestContext(input, { root: packageRoot, automatic });
@@ -458,7 +468,8 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
   const explicit = explicitInvocation(input);
   const play = playName ? (contract.plays ?? []).find(item => item.name === playName) : null;
   // A play starts at its first unconditional command step; later steps are read when reached.
-  const firstStep = play ? Math.max(0, play.chain.findIndex(step => step.command && !step.when)) : -1;
+  const plan = play && engine ? engine.plan(play, prompt) : null;
+  const firstStep = plan ? plan.first : play ? Math.max(0, play.chain.findIndex(step => step.command && !step.when)) : -1;
 
   if (play) {
     const lead = play.chain[firstStep]?.command;
@@ -469,7 +480,7 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
   const adDrafting = !play && !AD_CAMPAIGN.test(normalizeRequest(prompt));
 
   if (adDrafting && methods[0]?.name === 'ads') methods = methods.filter(method => !OWN_DELIVERABLE[method.name] || OWN_DELIVERABLE[method.name].test(normalizeRequest(prompt)));
-  const rank = rankQuery(expand(terms(prompt)), index);
+  const rank = rankQuery(expand(terms(prompt)), index, engine);
   const selectedNames = new Set(methods.map(item => item.name));
 
   if (!methods.length && !play && !platforms.length && !(explicit || force)) {
@@ -670,7 +681,7 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
     }
 
     // A thin play's command step starts from that command's entry, not its detailed procedure.
-    const path = step.command && (passThrough || requirements) ? step.path.replace(/COMMAND\.md$/, 'ENTRY.md') : step.path;
+    const path = plan ? plan.paths[position] : step.command && (passThrough || requirements) ? step.path.replace(/COMMAND\.md$/, 'ENTRY.md') : step.path;
     const details = {};
 
     for (const key of ['mode', 'when', 'for']) if (step[key]) details[key] = step[key];
@@ -950,15 +961,20 @@ Use the original request to choose the next action. This is the parent entry, no
   return { structured, text: clipUtf8(render(), limit) };
 }
 
-export function searchKnowledge(query, { root = moduleRoot, playbooks, persistCache = true, limit = 12 } = {}) {
-  const index = knowledgeIndex(root, { playbooks, persistCache });
+function searchIndex(query, index) {
   const rank = rankQuery(terms(query), index);
   const docs = [...index.docs, ...index.users].filter(doc => doc.kind !== 'process');
   const scored = docs.map(doc => ({ doc, score: rank(doc) * (priorWeight[doc.kind] ?? 1) }));
 
   return scored.filter(item => item.score > 0.5)
-    .sort((a, b) => b.score - a.score || a.doc.key.localeCompare(b.doc.key))
-    .slice(0, limit)
+    .sort((a, b) => b.score - a.score || a.doc.key.localeCompare(b.doc.key));
+}
+
+export function searchKnowledge(query, { root = moduleRoot, playbooks, persistCache = true, limit = 12, engine } = {}) {
+  const index = knowledgeIndex(root, { playbooks, persistCache });
+  const hits = engine ? engine.search(index, queryTerms(terms(query))) : searchIndex(query, index);
+
+  return hits.slice(0, limit)
     .map(item => ({ path: item.doc.source === 'user' ? item.doc.absolute : `${index.libraryRoot}/${item.doc.key}`, source: item.doc.source, kind: item.doc.kind, title: item.doc.title, summary: item.doc.summary, score: Number(item.score.toFixed(3)) }));
 }
 

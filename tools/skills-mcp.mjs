@@ -321,7 +321,9 @@ function readFailure(failure) {
 }
 
 // One JSON-RPC handler shared by stdio and HTTP. It returns the response object, or null for notifications.
-export function createMcpHandler({ root = bundledRoot, requireInitialize = true, hosted = false, bundledOnly = false, receiptKey = process.env.CONQUISTADOR_RECEIPT_KEY } = {}) {
+export function createMcpHandler({ root = bundledRoot, requireInitialize = true, hosted = false, bundledOnly = false, engine, receiptKey = process.env.CONQUISTADOR_RECEIPT_KEY } = {}) {
+  const workflow = engine?.createWorkflow();
+  const tools = workflow ? [...TOOLS, engine.workflowTool] : TOOLS;
   let access;
   let initialized = !requireInitialize;
   let ready = !requireInitialize;
@@ -357,7 +359,7 @@ export function createMcpHandler({ root = bundledRoot, requireInitialize = true,
 
     if (!ready) return error(id, -32600, 'Initialize the connection first');
 
-    if (method === 'tools/list') return ok(id, { tools: TOOLS });
+    if (method === 'tools/list') return ok(id, { tools });
 
     if (method === 'prompts/list') return ok(id, { prompts: PROMPTS.map(({ text: _text, ...prompt }) => prompt) });
 
@@ -371,7 +373,7 @@ export function createMcpHandler({ root = bundledRoot, requireInitialize = true,
     }
 
     if (method !== 'tools/call') return error(id, -32601, 'Method not found');
-    const definition = TOOLS.find(tool => tool.name === params.name);
+    const definition = tools.find(tool => tool.name === params.name);
     const args = params.arguments ?? {};
 
     if (!definition) return error(id, -32602, 'Invalid tool arguments');
@@ -398,7 +400,7 @@ export function createMcpHandler({ root = bundledRoot, requireInitialize = true,
         access ??= createMethodAccess(root);
         const bundle = realpathSync(root);
 
-        const pack = packBrief(createBrief(args.task, { root: packageRoot(), ...knowledgeOptions }), {
+        const pack = packBrief(createBrief(args.task, { root: packageRoot(), engine, ...knowledgeOptions }), {
           callerContext: args.context?.trim(), hosted, compact: args.size === 'compact',
           readBundled: item => access.read(relative(bundle, item.absolute).split(sep).join('/')),
         });
@@ -415,15 +417,18 @@ export function createMcpHandler({ root = bundledRoot, requireInitialize = true,
         }
 
         if (!gate) throw usageError('This rubric has no machine-readable gate yet. Apply its pass rules by hand and say so.');
-        value = evaluateGate(gate, { variant: args.variant, scores: args.scores, hardFails: args.hardFails });
+        value = (engine?.evaluateGate ?? evaluateGate)(gate, { variant: args.variant, scores: args.scores, hardFails: args.hardFails });
       } else if (params.name === 'conquistador_check') {
         value = checkDraft(args, receiptKey);
       } else if (params.name === 'conquistador_verify') {
         if (args.maxWords !== undefined && !validLimit(args.maxWords)) throw usageError(`maxWords must be a whole number from 1 to ${MAX_WORD_LIMIT}.`);
         value = verifyReceipt(args.text, args.receipt, receiptKey, { maxWords: args.maxWords, context: args.context, channel: args.channel === undefined ? undefined : normalizeChannel(args.channel) ?? args.channel });
+      } else if (workflow && params.name === engine.workflowTool.name) {
+        access ??= createMethodAccess(root);
+        value = workflow(args, packageRoot(), access, LIMITS.response);
       } else if (params.name === 'conquistador_search') {
         if (!args.query.trim() || args.query.length > 400) throw new Error('Invalid query');
-        value = searchKnowledge(args.query, { root: packageRoot(), ...knowledgeOptions });
+        value = searchKnowledge(args.query, { root: packageRoot(), engine, ...knowledgeOptions });
       } else {
         access ??= createMethodAccess(root);
         value = params.name === 'conquistador_methods' ? access.methods() : params.name === 'conquistador_files' ? access.files(args.method) : access.read(libraryPath(args.path, args.from));
@@ -446,8 +451,8 @@ export function createMcpHandler({ root = bundledRoot, requireInitialize = true,
 
 // Process one bounded frame at a time. There is no task queue or background work
 // to cancel; cancellation notifications need no response. Writes have a deadline.
-export async function runSkillsMcp({ input = process.stdin, output = process.stdout, root = bundledRoot } = {}) {
-  const handler = createMcpHandler({ root });
+export async function runSkillsMcp({ input = process.stdin, output = process.stdout, root = bundledRoot, engine } = {}) {
+  const handler = createMcpHandler({ root, engine });
   let stopped = false;
   let abortWrite;
   const stop = () => { stopped = true; abortWrite?.(); input.destroy(); };
