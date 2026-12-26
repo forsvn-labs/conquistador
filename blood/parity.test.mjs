@@ -8,7 +8,7 @@ import { evaluateGate, parseGate } from '../tools/rubric-gate.mjs';
 
 const library = new URL('../skills/conquistador/', import.meta.url);
 
-const binary = fileURLToPath(new URL('./dist/score', import.meta.url));
+const binary = fileURLToPath(new URL('./dist/conquistador-mcp', import.meta.url));
 
 const rubrics = [];
 
@@ -20,7 +20,7 @@ for (const file of readdirSync(library, { recursive: true }).sort()) {
 }
 
 function run(input) {
-  const result = spawnSync(binary, [], { input, encoding: 'utf8', timeout: 3000 });
+  const result = spawnSync(binary, ['--engine'], { input, encoding: 'utf8', timeout: 3000 });
 
   if (result.error) throw result.error;
   expect(result.status).toBe(0);
@@ -107,7 +107,7 @@ propTest('fractional scores agree across every decision boundary', { maxRuns: 10
 
 test('invalid UTF-8 and oversized requests cannot return a score', () => {
   for (const frame of [Buffer.from([0xff]), Buffer.alloc(524289, 32)]) {
-    const result = spawnSync(binary, [], { input: frame, encoding: 'utf8', timeout: 3000 });
+    const result = spawnSync(binary, ['--engine'], { input: frame, encoding: 'utf8', timeout: 3000 });
 
     expect(result.stdout).toBe('');
     expect(result.status).not.toBe(0);

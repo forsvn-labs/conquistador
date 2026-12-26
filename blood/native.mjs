@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { loadRoutingContract } from '../tools/routing-contract.mjs';
 import { isThinPlay, requirementsFiles } from '../tools/method-policy.mjs';
 
-const binary = fileURLToPath(new URL('./dist/score', import.meta.url));
+const binary = fileURLToPath(new URL('./dist/conquistador-mcp', import.meta.url));
 
 const usage = message => Object.assign(new Error(message), { usage: true });
 
-function request(frame) {
-  const result = spawnSync(binary, [], {
+function standalone(frame) {
+  const result = spawnSync(binary, ['--engine'], {
     input: JSON.stringify(frame),
     encoding: 'utf8',
     env: {},
@@ -28,7 +28,7 @@ function request(frame) {
 
 // Keep the original tokenizer, file access checks and index cache in the host.
 // Only numeric postings and document kinds cross the process boundary.
-function retrieve(index, words, search) {
+function retrieve(index, words, search, request) {
   const docs = [...index.docs, ...index.users];
 
   if (search) docs.sort((a, b) => a.key.localeCompare(b.key));
@@ -78,13 +78,13 @@ function retrieve(index, words, search) {
   return results.map(({ id, score }) => ({ doc: docs[id], score }));
 }
 
-function rank(index, words) {
-  const scores = new Map(retrieve(index, words, false).map(({ doc, score }) => [doc, score]));
+function rank(index, words, request) {
+  const scores = new Map(retrieve(index, words, false, request).map(({ doc, score }) => [doc, score]));
 
   return doc => scores.get(doc) ?? 0;
 }
 
-function plan(play, prompt) {
+function plan(play, prompt, request) {
   const stages = play.chain.map(step => ({
     path: step.path, command: Boolean(step.command), conditional: Boolean(step.when),
     promoted: Boolean(requirementsFiles(step.command, prompt)),
@@ -108,15 +108,15 @@ const workflowTool = {
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
 };
 
-function start(name, root) {
+function start(name, root, request) {
   const play = loadRoutingContract(root).plays.find(item => item.name === name);
 
   if (!play) throw usage('Choose a bundled play from conquistador_methods.');
 
-  return { play, paths: plan(play, '').paths, included: false, results: [] };
+  return { play, paths: plan(play, '', request).paths, included: false, results: [] };
 }
 
-function workflow(runs, args, root, access, limit) {
+function workflow(runs, request, args, root, access, limit) {
   const now = Date.now();
 
   for (const [key, run] of runs) if (run.expires <= now) runs.delete(key);
@@ -129,7 +129,7 @@ function workflow(runs, args, root, access, limit) {
   }
 
   if (args.result !== undefined && (args.action !== 'complete' || args.result.length > 8000)) throw usage('Only complete accepts a result, up to 8000 characters.');
-  const run = initial ? start(args.play, root) : runs.get(args.token);
+  const run = initial ? start(args.play, root, request) : runs.get(args.token);
   const { play, paths } = run;
 
   const { status, results, included } = request({
@@ -160,7 +160,7 @@ function workflow(runs, args, root, access, limit) {
   return text;
 }
 
-export function createEngine() {
+export function createEngine(request = standalone) {
   accessSync(binary, constants.X_OK);
 
   return {
@@ -172,11 +172,14 @@ export function createEngine() {
       return resolved;
     },
     evaluateGate: (gate, input) => request({ gate, input }),
-    rank, search: (index, words) => retrieve(index, words, true), plan, workflowTool,
+    rank: (index, words) => rank(index, words, request),
+    search: (index, words) => retrieve(index, words, true, request),
+    plan: (play, prompt) => plan(play, prompt, request),
+    workflowTool,
     createWorkflow() {
       const runs = new Map();
 
-      return (...args) => workflow(runs, ...args);
+      return (...args) => workflow(runs, request, ...args);
     },
   };
 }

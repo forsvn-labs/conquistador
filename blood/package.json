@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "mkdir -p dist && blood build conquistador.main -o dist/score",
+    "build": "mkdir -p dist && blood build conquistador.main -o dist/conquistador-mcp",
     "check": "blood check && blood test && blood lint && bun run build && bun test --timeout 30000"
   },
   "devDependencies": {

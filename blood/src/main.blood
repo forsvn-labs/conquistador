@@ -25,8 +25,9 @@ fn process(text: str) -> str {
 
 @derive(Copy) struct RequestTooLarge {}
 
-pub fn main() fails { std.sys.IoError, std.Malformed, RequestTooLarge } {
-    provide { std.sys.Host } {
+pub fn main() fails { std.sys.IoError, std.Malformed, RequestTooLarge, WorkerClosed } {
+    provide { std.sys.Host, Deadline } {
+        if std.sys.Env.arg(0) != .Some("--engine") { return mcp()? }
         let data = std.bytes.Bytes.new()
         while std.sys.Stdio.read_in(mut data)? > 0 {
             if data.len() > 524288 { fail RequestTooLarge {} }

@@ -1,1 +1,1 @@
-Package { name: "conquistador" }
+Package { name: "conquistador", ffi: Ffi { symbols: ["alarm"] } }
