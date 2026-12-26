@@ -123,20 +123,33 @@ const queries = terms.flatMap(a => terms.map(b => b + ' ' + a));
 
 let ranked;
 
+function searchRows() {
+  if (!ranked) {
+    const home = mkdtempSync(join(tmpdir(), 'cq-rank-'));
+
+    try {
+      ranked = session(native, queries.map(query => ['search', { query }]), home).slice(1).map(row => JSON.parse(row.content[0].text));
+    } finally { rmSync(home, { recursive: true, force: true }); }
+  }
+
+  return ranked;
+}
+
+test('every ordered search pair matches the original scores and paths', () => {
+  const rows = searchRows();
+
+  expect(rows.length).toBe(queries.length);
+
+  for (const [i, query] of queries.entries()) expect(rows[i], query).toEqual(searchKnowledge(query, options));
+});
+
 propTest('ranked results preserve scores and order', { maxRuns: 50 }, property(
   gen.int({ min: 0, max: terms.length ** 2 - 1 }),
   i => {
-    if (!ranked) {
-      const home = mkdtempSync(join(tmpdir(), 'cq-rank-'));
-
-      try {
-        ranked = session(native, queries.map(query => ['search', { query }]), home).slice(1).map(row => JSON.parse(row.content[0].text));
-      } finally { rmSync(home, { recursive: true, force: true }); }
-    }
-
+    const rows = searchRows();
     const query = queries[i];
 
-    expect(ranked[i], 'matching paths and scores').toEqual(searchKnowledge(query, options));
+    expect(rows[i], 'matching paths and scores').toEqual(searchKnowledge(query, options));
   },
 ));
 

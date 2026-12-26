@@ -302,4 +302,3 @@ fn check_draft(c: Catalog, args: std.json.Value, key: str) -> str fails { Issue 
     let data = std.json.encode(CheckReport { channel: draft.channel.clone(), clean, blocking, truncated: results.len() > 100, findings, receipt })
     structured(data,data)
 }
-

@@ -9,8 +9,6 @@ extern service Deadline {
 @derive(Copy)
 struct Session { initialized: bool, ready: bool }
 
-
-
 fn rpc_error(id: str, code: i64, message: str) -> str {
     let detail = std.json.encode(message)
     "{\"jsonrpc\":\"2.0\",\"id\":$id,\"error\":{\"code\":$code,\"message\":$detail}}"
@@ -127,4 +125,3 @@ fn mcp() needs { std.sys.Stdio, Deadline, std.sys.Clock, std.sys.Random, std.sys
     }
     if pending.len() > 0 { let _ = send_frame(rpc_error("null", -32700, "Incomplete JSONL frame"))? }
 }
-
