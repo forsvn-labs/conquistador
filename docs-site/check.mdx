@@ -1,117 +1,24 @@
 ---
-title: "Copy check"
-description: "conquistador check: a rule-based checker for marketing text. Every rule, its severity, its channels, and its source."
+title: "Check a draft"
+description: "Use the native checker and verify the final text."
 ---
 
-`conquistador check` is a deterministic checker for marketing text. It uses no model and no key.
-It reads Markdown, MDX, HTML, plain text, folders of those files, and http(s) URLs. It works like
-Impeccable's design detector, but for copy.
-
-A clean check is not approval. The checker cannot prove that a claim is true, that a page
-converts, or that copy is legal in every market. It finds the mechanical problems so a human
-review can spend its time on the rest.
-
-## Run it
-
-```bash
-conquistador check landing.html                 # one file
-conquistador check marketing/                   # a folder (.md, .mdx, .html, .htm, .txt)
-conquistador check https://example.com/pricing  # a page: visible text and meta tags
-conquistador check --json emails/               # JSON array on stdout
-conquistador check --channel x post.md          # force the channel
-conquistador check --no-config drafts/          # ignore config and inline waivers
-conquistador check --max-words 120 plan.md      # fail the draft over 120 words
-conquistador check --rules                      # list every rule
-```
-
-In a plugin install without the npm CLI, run `node <plugin-root>/tools/check/index.mjs` with the
-same arguments.
-
-Human-readable findings go to stderr. `--json` prints the findings array to stdout. Each finding
-has `rule`, `name`, `family`, `severity`, `message`, `fix`, `file`, `channel`, `line`, and
-`snippet`.
-
-| Exit | Meaning |
-| --- | --- |
-| 0 | Scan finished with no `error` or `warning` findings. `advisory` findings can still print. |
-| 2 | Scan finished with at least one `error` or `warning` finding. |
-| 1 | At least one target could not be scanned, or the arguments are wrong. This outranks 2. |
-
-## Channels
-
-The channel decides which channel, email, and link rules run. The checker takes the first match:
-
-1. `--channel <name>`.
-2. `channel:` in the front matter, or `<meta name="channel">` in HTML.
-3. The file name, then up to three parent folder names. For example `launch-email.md`,
-   `x-thread.md`, `linkedin/`, `google-ads-rsa.md`, `meta-ad.md`, `landing.html`.
-4. HTML with a form, a button, and an `<h1>` is `landing`. Other HTML is `web`. Other text is
-   `general`.
-
-Channels: `x`, `linkedin`, `email`, `landing`, `google-ads`, `meta-ads`, `article`, `social`,
-`web`, `general`. Aliases such as `twitter`, `newsletter`, `rsa`, and `facebook` also work.
-
-## File formats
-
-- **Front matter fields** that rules read: `channel`, `subject`, `preheader` (or `preview_text`),
-  `title`, `meta_title`, `description`, `meta_description`, `headlines`, `descriptions`, `paths`,
-  `primary_text`, `headline`.
-- **Label lines** work too: `Subject: ...`, `Preheader: ...`, `Headline 1: ...`,
-  `Description 2: ...`, `Path 1: ...`, `Primary text: ...`.
-- **Sections** work for ads: a `## Headlines`, `## Descriptions`, or `## Paths` heading followed
-  by a list.
-- **X and LinkedIn**: each `##` section is one post. Without headings, `---` lines split posts.
-- **HTML**: the checker reads `<title>`, `<meta name="description">`, visible text, links, and
-  buttons. It skips `<head>`, `<script>`, `<style>`, `<noscript>`, `<template>`, and `<svg>`.
-  An element with `preheader` or `preview` in its class or id is the email preheader.
-- **Markdown**: the checker skips front matter, fenced code, HTML comments, and MDX imports.
-
-## Ignore findings
-
-Project config in `.conquistador/config.json`:
+Call `conquistador_check` with the exact draft text, its channel, the
+source facts as context, and any word limit. Your agent reads the file
+before making the call. Use `markdown`, `text`, or `html` as the format.
 
 ```json
-{
-  "check": {
-    "ignoreRules": ["ai-em-dash"],
-    "ignoreFiles": ["drafts/**", "legal/*.md"]
-  }
-}
+{"text":"Try the booking calendar.","format":"markdown","channel":"general","maxWords":10}
 ```
 
-Inline waivers travel with the file. They work in any comment syntax. Give a reason.
+Read errors and warnings first. The tool lists up to 100 findings and
+counts all blocking findings. A clean check cannot prove a factual claim
+or authorize publication. Correct the text, check it again, and pass the
+receipt with the exact final text to `conquistador_verify`. See the
+[tool reference](/reference/mcp-tools) for required inputs.
 
-```html
-<!-- conquistador-disable ai-delve: quoting a competitor's page -->
-We are #1 on G2. <!-- conquistador-disable-line claim-superlative: G2 Fall 2026 grid -->
-<!-- conquistador-disable-next-line claim-number-unsourced: internal benchmark, appendix A -->
-```
-
-`conquistador-disable` covers the whole file, `-line` covers its own line, and `-next-line`
-covers the next nonblank line. List several rules with commas. `--no-config` turns off both the
-config and the inline waivers.
-
-## Edit hook
-
-The plugin runs `hooks/check-hook.mjs` after the agent writes or edits a file:
-
-| Host | Event | Matcher | Output |
-| --- | --- | --- | --- |
-| Claude Code | `PostToolUse` | `Write\|Edit\|MultiEdit` | `hookSpecificOutput.additionalContext` |
-| Codex | `PostToolUse` | `Edit\|Write\|apply_patch` | `hookSpecificOutput.additionalContext` |
-| Cursor | `postToolUse` | `Write` | `additional_context` |
-
-The hook checks only marketing files: a file with a `channel:` field, an HTML file, a file whose
-name names a channel, or a file in a folder such as `marketing/`, `campaigns/`, `content/`,
-`social/`, `ads/`, or `launch/`. It skips code, `README.md` and other project documents, and
-folders such as `node_modules/`, `skills/`, `.claude/`, and `dist/`. It reports `error` and
-`warning` findings, at most 12 per file. It does not repeat the same findings for the same file
-in one session. It never blocks the edit and always exits 0. It reads
-`.conquistador/config.json` from the project root.
-
-Turn it off with `conquistador hooks off` (in your agent: `/conquistador hooks off`), or with
-`CONQUISTADOR_HOOKS=off`. That also turns off the prompt and stop hooks. It runs in Claude Code,
-Codex, Cursor, GitHub Copilot CLI, and Grok CLI.
+The rule catalog describes the intent of each check. Extraction, exceptions
+and open-ended routing can differ from earlier versions.
 
 ## Rules
 

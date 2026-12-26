@@ -2,13 +2,17 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Conquistador",
-  "description": "Growth, marketing, sales, and product playbooks for AI coding agents and deployed agents. Install, use, copy check, hosted MCP, and reference.",
+  "description": "Run Conquistador as a native stdio server to plan, draft and check marketing work in your agent.",
   "colors": {
     "primary": "#08070E",
     "light": "#FFC24B",
     "dark": "#08070E"
   },
-  "background": { "color": { "dark": "#08070E" } },
+  "background": {
+    "color": {
+      "dark": "#08070E"
+    }
+  },
   "favicon": "/favicon.svg",
   "logo": {
     "light": "/logo/light.svg",
@@ -17,7 +21,10 @@
   },
   "navbar": {
     "links": [
-      { "label": "npm", "href": "https://www.npmjs.com/package/@forsvn/conquistador" }
+      {
+        "label": "Releases",
+        "href": "https://github.com/forsvn-labs/conquistador/releases"
+      }
     ],
     "primary": {
       "type": "github",
@@ -26,32 +33,51 @@
   },
   "navigation": {
     "groups": [
-      { "group": "Get started", "pages": ["index", "quickstart"] },
       {
-        "group": "Install",
+        "group": "Get started",
         "pages": [
+          "index",
           "install/overview",
-          "install/coding-agents",
-          "install/app",
-          "install/mcp-apps",
-          "install/hosted-mcp",
-          "install/executor",
-          "install/chat-bots",
+          "quickstart",
           "install/update-remove"
         ]
       },
-      { "group": "Use", "pages": ["use/overview", "use/growth-doctrine", "use/commands", "use/plays", "use/your-playbooks"] },
-      { "group": "Copy check", "pages": ["check"] },
       {
-        "group": "Deployed agents",
-        "pages": ["hosted/overview", "hosted/receipts", "hosted/verify-gate", "hosted/self-host"]
+        "group": "Use",
+        "pages": [
+          "use/plays",
+          "use/growth-doctrine",
+          "use/your-playbooks",
+          "check"
+        ]
       },
-      { "group": "Help", "pages": ["troubleshooting"] },
-      { "group": "Reference", "pages": ["reference/cli", "reference/mcp-tools", "reference/config", "changelog"] }
+      {
+        "group": "Reference",
+        "pages": [
+          "reference/mcp-tools",
+          "troubleshooting",
+          "changelog"
+        ]
+      },
+      {
+        "group": "Existing hosted connections",
+        "pages": [
+          "install/hosted-mcp",
+          "hosted/receipts"
+        ]
+      }
     ]
   },
   "contextual": {
-    "options": ["copy", "view", "chatgpt", "claude", "mcp", "cursor", "vscode"]
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
   },
   "footer": {
     "socials": {

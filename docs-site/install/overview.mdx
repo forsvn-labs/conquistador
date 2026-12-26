@@ -1,81 +1,64 @@
 ---
-title: "Installation"
-description: "Choose Skills, CLI, MCP, or Plugins."
+title: "Install the native server"
+description: "Run Conquistador without a JavaScript runtime."
 ---
 
-Choose how you want to reach Conquistador. All four methods use the same playbooks.
-[The installation page](https://conquistador.app/install) offers the same choices.
-
-Start the reviewed installer with Node 22.18 or later:
+Choose one local stdio connection. Use the [source repository](https://github.com/forsvn-labs/conquistador) until native downloads are published. Use a Git checkout with Blood 0.0.19, Make, Python 3 and Git.
+The first build can fetch the locked Blood regex package.
 
 ```sh
-npx conquistador@latest
+make install
+"$HOME/.local/bin/conquistador-mcp" --version
 ```
 
-Use `bunx conquistador@latest` or `pnpm dlx conquistador@latest` if preferred.
-For a permanent command, run `npm i -g conquistador`.
+The installer prints the installed path. For a custom location use
+`make install PREFIX="$HOME/Tools"`. The executable goes in the prefix's
+`bin` directory. A failed checksum or version check leaves the old file in place.
 
-## Skills
+## Install a release
+
+Use this route only when the [release](https://github.com/forsvn-labs/conquistador/releases)
+has native assets. The build targets Apple silicon Macs, Linux x86-64 and Linux arm64.
+Download `install.sh` from the release you want. Inspect it, then run `sh install.sh`.
+It selects the host build and verifies its SHA-256 checksum and version before installing.
+A checksum detects transfer errors. Get both files from the trusted release.
+
+For offline installation, put the matching executable, its `.sha256` file, and
+the same release's installer in a directory and run `sh install.sh --from .`.
+You can also copy the installed executable to another compatible machine.
+No background service starts during installation.
+
+## Connect an agent
+
+Replace the example path below with the absolute path the installer printed.
+Use your client's stdio configuration. Shell variables may not expand in JSON.
+
+```json
+{
+  "mcpServers": {
+    "conquistador": {
+      "command": "/absolute/path/to/conquistador-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+For Codex, you can register the command from your terminal instead.
 
 ```sh
-npx conquistador@latest skills
+codex mcp add conquistador -- "$HOME/.local/bin/conquistador-mcp"
 ```
 
-One project skill folder, without hooks or MCP. The Conquistador installer supports agent selection and previews every change.
+If you use a plugin from this checkout, put the executable on the agent's
+`PATH`. The plugin already registers it. Remove any duplicate manual entry.
+Reconnect the agent, confirm nine tools and four prompts, and call
+`conquistador_methods`. A manual launch with no arguments waits for JSON-RPC
+on standard input. Use `--help` to print usage and exit.
 
-## CLI
+## Update or remove
 
-```sh
-npx conquistador@latest install
-```
-
-Choose coding agents, review changes, then install. Use `--providers=claude,codex` to preselect
-clients and `--dry-run` or `--json` to preview. Use `conquistador install-cli` to keep the command.
-
-For deployed agents, add the [production app dependency](/install/app). Imports start no UI,
-agent, or listener. Your app owns the model, user context, and access rules.
-
-## MCP
-
-For local stdio clients:
-
-```sh
-npx conquistador@latest mcp
-```
-
-`conquistador mcp install --apps=zed,vscode` configures selected desktop clients after review.
-No HTTP bridge is required. See [standalone MCP](/install/mcp-apps) for coding agents,
-Executor, and Composio. Remote apps need a public HTTPS deployment with verified authentication.
-
-## Plugins
-
-```sh
-npx conquistador@latest plugins
-```
-
-Choose Claude Code, Codex, Grok, Cursor, or Copilot CLI. Each uses its own plugin mechanism.
-Other compatible clients can use the prepared plugin bundle from the
-[release assets](https://github.com/forsvn-labs/conquistador/releases).
-Hooks and MCP support depend on the client. A shared format does not guarantee every feature.
-
-## Install without questions
-
-```sh
-conquistador skills --providers=codex --yes --plain
-conquistador install --providers=claude,codex --dry-run --json
-conquistador mcp install --apps=zed,vscode
-```
-
-The advanced installer keeps `--surface`, `--executor-name`, and `--bot-out` for existing
-workflows. They stay in the [CLI reference](/reference/cli) and the packaged INSTALL.md.
-These options do not add new public installation methods.
-
-## Maintenance
-
-Run `conquistador doctor`, `conquistador update`, or `conquistador remove`. Existing advanced
-flags and [bot exports](/install/chat-bots) remain available without becoming separate setup
-methods. Installation starts no agent task. Your agent supplies the model.
-
-The four routes require 0.8.0 or later. The short-name `conquistador` CLI package pins the
-matching `@forsvn/conquistador` release; both names use the same installer.
-See the repository [handoff](https://github.com/forsvn-labs/conquistador/blob/main/ROADMAP.md).
+Save workflow results first. Run the installer for the new version and
+restart the connection. To roll back, use the previous verified binary.
+To remove Conquistador, remove its connection and the installed executable.
+Keep your own notes in `~/.conquistador/playbooks`.
