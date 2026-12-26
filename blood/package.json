@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "mkdir -p dist && blood build conquistador.main -o dist/score",
+    "check": "blood check && blood test && blood lint && bun run build && bun test --timeout 30000"
+  },
+  "devDependencies": {
+    "@anomaly/tear": "0.4.0"
+  }
+}
