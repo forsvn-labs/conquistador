@@ -8,8 +8,8 @@ local MCP, and a hosted Cloudflare Worker MCP all consume.
 | ID | Version | Job | Source |
 | --- | --- | --- | --- |
 | `runtime:node` | >=22.18 | Run the CLI. Use Node 24 for development and the self-hosted runtime. | [CLI](../package.json), [runtime](../runtime/package.json) |
-| `cli:blood` | 0.0.19 | Build the local scoring pilot. | [Evaluator](../blood/src/score.blood) |
-| `npm:@anomaly/tear` | 0.4.0 | Compare generated scores with the JavaScript evaluator. | [Tests](../blood/package.json) |
+| `cli:blood` | 0.0.19 | Build the local MCP pilot. | [Search](../blood/src/search.blood), [workflows](../blood/src/workflow.blood), [scoring](../blood/src/score.blood) |
+| `npm:@anomaly/tear` | 0.4.0 | Compare generated queries and rubric scores with JavaScript. | [Tests](../blood/package.json) |
 | `manager:npm` | managed | Install locked runtime, catalog and evaluation packages. | [Bootstrap](../tools/dev.mjs) |
 | `npm:npm` | ^11.5.1 | Publish with provenance. | [Publish](../.github/workflows/publish.yml) |
 | `manager:bun` | 1 | Install the docs, host and example workspaces. | [Install checks](../.github/workflows/installation-methods.yml) |

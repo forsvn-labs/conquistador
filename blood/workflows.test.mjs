@@ -227,3 +227,24 @@ test('three interactive stdio runs carry real search evidence to completion', as
     rmSync(home, { recursive: true, force: true });
   }
 }, 60000);
+
+test('missing guidance and oversized replies preserve the last usable workflow token', () => {
+  const empty = mkdtempSync(join(tmpdir(), 'cq-unavailable-'));
+
+  try {
+    const advance = engine.createWorkflow();
+    const root = fileURLToPath(new URL('..', import.meta.url));
+    const access = createMethodAccess();
+    const start = JSON.parse(advance({ play: 'launch' }, root, access, 524288));
+    const reply = { token: start.token, action: 'skip' };
+
+    expect(() => advance(reply, root, createMethodAccess(empty), 524288)).toThrow();
+    expect(() => advance(reply, root, access, 1050)).toThrow('Workflow response too large');
+    const next = JSON.parse(advance(reply, root, access, 524288));
+
+    expect(next.step).toBe(2);
+    expect(next.command).toBe('campaign');
+    expect(next.results).toEqual([null]);
+    expect(() => advance(reply, root, access, 524288)).toThrow();
+  } finally { rmSync(empty, { recursive: true, force: true }); }
+});
