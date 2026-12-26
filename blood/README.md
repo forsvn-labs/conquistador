@@ -1,29 +1,45 @@
 # Run the Blood MCP pilot
 
-Use this local server to search Conquistador knowledge and run a play one
-step at a time. Blood ranks search results and brief resources, resolves
-library links, selects play entries, advances workflows, and evaluates
-rubrics. The agent applies each method and supplies the work.
+Launch the local [stdio server](src/transport.blood) directly. Blood reads
+JSON-RPC frames, validates the session, and serves requests in order. It
+builds a [search index](src/index.blood) in memory, ranks knowledge, resolves
+library links, plans plays, advances workflows, and evaluates rubrics.
 
-Node handles MCP, request routing, the index, text normalization, guarded
-file reads, brief formatting, and draft checks. The standard CLI, hosted
-MCP, and service runtime keep their existing engines.
+The executable starts one [Node worker](worker.mjs) for the session. The
+worker discovers files, reads Markdown, normalizes text, routes requests,
+formats briefs, checks drafts, and keeps workflow results. It calls back
+into the running Blood process over private pipes. Keep the executable
+in this checkout so it can locate the worker and the library.
 
 ## Start from a source checkout
 
-Use Node 24, Blood 0.0.19, and Bun 1.4.3. From the repository root, run
+Tested on macOS with Node 24, Blood 0.0.19, and Bun 1.4.3. The output deadline requires POSIX `alarm`. From the repository root, run
 the [project setup](../.horsemen/ANATOMY.md#run) once. Then run these commands.
 
 ```sh
 cd blood
 bun install --frozen-lockfile --ignore-scripts
 bun run check
-node server.mjs
+./dist/conquistador-mcp
 ```
 
-The server waits for JSON-RPC messages on standard input. In an agent,
-use `node` as the stdio command with the absolute path to `blood/server.mjs`
-as its only argument. Use `mcp/server.mjs` for the standard eight tools.
+Set the agent's stdio command to the absolute path of
+`blood/dist/conquistador-mcp` with no arguments. The server waits for
+requests on standard input. If the agent cannot find `node` on its
+`PATH`, set `CONQUISTADOR_NODE` to the absolute path of Node 24.
+
+Existing configurations that use `node blood/server.mjs` start the same
+executable. To switch back to the standard eight tools, use
+`node mcp/server.mjs`. The standard CLI and hosted server are unchanged.
+
+## Refresh knowledge
+
+The first search or routed brief indexes the bundled library and configured
+local playbooks. Blood splits the normalized fields into terms, removes stop
+words, applies stemming and field weights, and records which documents match
+each term. It reuses the index until the session ends. The pilot writes
+no search cache to disk. Save your workflow results and restart the server
+after editing playbooks.
 
 ## Run a play
 
@@ -51,8 +67,8 @@ server discards all runs. Keep important drafts outside this session.
 
 ## Verify the port
 
-Run `bun run check` here after changing Blood code. It builds the binary,
-checks the [scorer](parity.test.mjs), and runs the [workflow suite](workflows.test.mjs).
+Run `bun run check` here after changing Blood code. It builds the binary and runs the [transport and index tests](transport.test.mjs),
+[scorer checks](parity.test.mjs), and [workflow suite](workflows.test.mjs).
 To repeat the three interactive stdio runs against the current build, use
 `bun test workflows.test.mjs -t 'three interactive' --timeout 60000`.
 
@@ -68,10 +84,17 @@ verification, run the following command from this directory.
 PBT_REPLAY=tpbt2_VFBCVAIAe3u6ofLrmpkBAgEocmFua2VkIHJlc3VsdHMgcHJlc2VydmUgc2NvcmVzIGFuZCBvcmRlcgMQUafsRhtOovbfHGbwWByHsgEAeQABAAABGvsTQA bun test workflows.test.mjs -t 'ranked results'
 ```
 
+To replay the Unicode ID case that caught a shortened limit during testing,
+run the following command.
+
+```sh
+PBT_REPLAY=tpbt2_VFBCVAIAQXJyMAQLURMBAgExVVRGLTggcmVxdWVzdCBJRHMgc3Vydml2ZSBhIGZ1bGwgc3RkaW8gcm91bmQgdHJpcAMQqAa28Y5qGxx-aENW3zUNGQEBQAABAAABXcRDIg bun test transport.test.mjs -t 'UTF-8 request IDs'
+```
+
 ## Runtime limits
 
-Each native operation starts a local process with a three-second deadline
-and a 512 KiB input and output limit. A large search uses several batches.
-The ranking process receives query statistics and document IDs. Document
-bodies and user playbook paths stay in the host. Measure latency before
-making the pilot the default.
+Send one UTF-8 JSON object per line. Requests can use up to 64 KiB before
+the newline. An oversized request ends the session after an error. The
+server limits responses to 512 KiB including the newline. A blocked stdout
+write ends the process after three seconds. The internal worker channel
+allows 1 MiB per frame and a 30-second wait for each read.

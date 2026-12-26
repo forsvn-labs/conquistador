@@ -8,8 +8,8 @@ local MCP, and a hosted Cloudflare Worker MCP all consume.
 | ID | Version | Job | Source |
 | --- | --- | --- | --- |
 | `runtime:node` | >=22.18 | Run the CLI. Use Node 24 for development and the self-hosted runtime. | [CLI](../package.json), [runtime](../runtime/package.json) |
-| `cli:blood` | 0.0.19 | Build the local MCP pilot. | [Search](../blood/src/search.blood), [workflows](../blood/src/workflow.blood), [scoring](../blood/src/score.blood) |
-| `npm:@anomaly/tear` | 0.4.0 | Compare generated queries and rubric scores with JavaScript. | [Tests](../blood/package.json) |
+| `cli:blood` | 0.0.19 | Build the local MCP pilot. | [Transport](../blood/src/transport.blood), [index](../blood/src/index.blood), [search](../blood/src/search.blood), [workflows](../blood/src/workflow.blood), [scoring](../blood/src/score.blood) |
+| `npm:@anomaly/tear` | 0.4.0 | Check request IDs, query results, and rubric scores. | [Tests](../blood/package.json) |
 | `manager:npm` | managed | Install locked runtime, catalog and evaluation packages. | [Bootstrap](../tools/dev.mjs) |
 | `npm:npm` | ^11.5.1 | Publish with provenance. | [Publish](../.github/workflows/publish.yml) |
 | `manager:bun` | 1 | Install the docs, host and example workspaces. | [Install checks](../.github/workflows/installation-methods.yml) |
@@ -141,7 +141,7 @@ flowchart LR
   Expect no output on a clean checkout. Review every listed file, including new files marked `??`.
   The [pre-push hook](../.githooks/pre-push#L10) and [CI](../.github/workflows/checks.yml#L42) use `git diff`, which skips untracked files.
 - Test: `npm test`. Focused: `npm --prefix runtime test`, `npm --prefix catalog test`, `npm --prefix evals test`.
-- For the [Blood pilot](../blood/README.md), run `cd blood && bun run check` after setup.
+- For the [Blood pilot](../blood/README.md), run `cd blood && bun run check` after setup. Launch `./dist/conquistador-mcp` there. Keep Node 24 on the path for its [worker](../blood/worker.mjs).
 - Local CLI: `node runtime/bin/conquistador.js --help` prints usage. For site checks, see the [docs build](../docs-site/README.md#preview-and-check).
 - After skill, hook, or README edits: `node tools/update-completeness.mjs`, then review both `release/*.json` files.
 - Ship packages: follow the [approved release process](../CONTRIBUTING.md#release-to-npm). Verify both registry versions and archive hashes.

@@ -2,11 +2,13 @@
 
 ## 2026-12-26
 
-**Shipped:** Nothing shipped today. The development branch includes local Markdown review and a Blood pilot for search, scoring, and step-by-step plays.
+**Shipped:** Nothing shipped today. The development branch includes local Markdown review and a Blood MCP server with an in-memory index, scoring, and step-by-step plays.
 
 **For people:** The desktop app is retired. You can check a draft locally without installing an editor. Review the
 exact draft in your agent or editor. A person still makes the decision. HTML review
-continues to use Lavish. In the local pilot, an agent can follow a play one step at a time and keep the results until the session ends.
+continues to use Lavish. You can now launch the Blood pilot directly. It keeps
+playbook searches and workflow results in memory. Save the results before
+restarting to pick up edited playbooks.
 
 **Next:** The release maintainer should include the new review command in the next
 release. On older versions, use `conquistador check draft.md` and review the text
@@ -14,7 +16,7 @@ with a person. Reviewers still need to compare growth advice on real tasks.
 
 **Blocked:** The Eve maintainer needs a new adapter and a plan for active sessions before upgrading.
 
-**Proof:** [Try it](FEATURES.md#check-a-draft) · [Blood pilot](../blood/README.md) · [Workflow runs](../blood/workflows.test.mjs) · [Score comparison](../blood/parity.test.mjs) · [Review guide](../docs/PREVIEW.md) · [Offline checks](../tools/review.test.mjs) · [End-to-end test](../tools/e2e/review.mjs) · [Work list](#work-list)
+**Proof:** [Try it](FEATURES.md#check-a-draft) · [Blood pilot](../blood/README.md) · [Transport and index checks](../blood/transport.test.mjs) · [Workflow runs](../blood/workflows.test.mjs) · [Score comparison](../blood/parity.test.mjs) · [Review guide](../docs/PREVIEW.md) · [Offline checks](../tools/review.test.mjs) · [End-to-end test](../tools/e2e/review.mjs) · [Work list](#work-list)
 
 ## 2026-12-13
 
