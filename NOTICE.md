@@ -2,37 +2,68 @@
 
 Copyright (c) 2026 forsvn. Conquistador is licensed under MIT.
 
-The complete distribution includes portable skills and host/agent contracts, the optional runtime,
-typed tool catalog, and Eval Lab. The portable ZIP excludes the runtime, catalog, Eval Lab, and install
-helper. Installing a portable package starts no service and invokes no provider. Individual outcomes
-can require tools or external model access when invoked, as declared in their instructions.
+The native executable includes the public method library and uses Blood
+and its regex package. External tools and hosted services have separate terms.
+Provider names identify integrations and do not imply endorsement.
+The following notices cover Blood and its Unicode data.
 
-CHANGELOG.md records public releases. Product versions are separate from internal module, skill,
-schema, and projector versions.
+MIT License
 
-The public methods operate without private course records or practitioner source collections.
-Technical provider and platform names identify compatibility or documented interfaces; they do not
-state affiliation or endorsement. Third-party dependency license obligations remain applicable.
+Copyright (c) 2026 Anomaly
 
-The optional Eve job host depends on the upstream `eve` package, licensed under Apache-2.0.
-The optional Executor connection host depends on upstream `executor`, licensed under MIT, and
-the official MCP SDK. These dependencies are installed separately through their exact manifests
-and lockfiles. Their source and license notices remain with the upstream packages; the root MIT
-license does not relicense them. Hosted services have separate terms and are not included by
-installing the Conquistador skill. Upstream identities are https://github.com/vercel/eve and
-https://github.com/UsefulSoftwareCo/executor.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-The separate app is UNLICENSED and excluded. Private course records, internal planning and review
-documents, source release authority, and landing are also excluded. Dependency notices and rights
-checks are separate acceptance evidence and must be verified for the exact artifact before release.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-The optional interactive setup bundles Clack prompts and its MIT-licensed dependencies.
-Exact versions are pinned in tools/tui/package-lock.json. Their notices are retained in
-`tools/vendor/NOTICE.txt` in the complete source distribution. The bundle runs locally and is loaded only
-for the terminal guide.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+UNICODE LICENSE V3
 
-Hosted OAuth includes `@cloudflare/workers-oauth-provider` 1.2.3, copyright (c) 2025 Cloudflare,
-Inc., under the MIT license. Its unmodified distribution is `tools/vendor/oauth-provider.mjs`.
-The full license is retained in `tools/vendor/OAUTH-PROVIDER-LICENSE`. The upstream source is
-https://github.com/cloudflare/workers-oauth-provider. Local skill installs and app imports do
-not load this Worker-only module.
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.

@@ -18,8 +18,7 @@ make check
 ```
 
 The server waits for JSON-RPC messages on standard input. For a build
-without tests, run `make build`. The [packer](pack.py) checks tracked
-library files against the search metadata and embeds the library and
+without tests, run `make build`. The [packer](pack.py) derives search metadata from tracked files and embeds the library and
 [tool and check definitions](policy.json). Rebuild after changing them.
 Local playbooks are never part of this archive.
 
@@ -86,33 +85,10 @@ Run `make check` for type checks, lint, Blood tests, and an [isolated
 test of all nine tools](smoke.py) with an empty PATH. No Node or Bun
 installation is required.
 
-For additional comparisons with the existing JavaScript server, install
-Bun and run `bun install --frozen-lockfile --ignore-scripts` in this
-directory. Run `bun run check` to include [transport and index tests](transport.test.mjs),
-[scorer checks](parity.test.mjs), and [workflow suite](workflows.test.mjs).
-To repeat the three interactive stdio runs against the current build, use
-`bun test workflows.test.mjs -t 'three interactive' --timeout 60000`.
-
-The suite compares search scores, result order, briefs, step paths, and
-file contents with the JavaScript implementation. It exercises every
-bundled play and passes search evidence between steps in the landing,
-launch, and outbound runs. Free-form routing, draft parsing, and rule
-exceptions can differ from the published CLI. The tests do not establish
-full equivalence or judge marketing quality.
-
-To replay the case that caught a missing document-name bonus during
-verification, run the following command from this directory.
-
-```sh
-PBT_REPLAY=tpbt2_VFBCVAIAe3u6ofLrmpkBAgEocmFua2VkIHJlc3VsdHMgcHJlc2VydmUgc2NvcmVzIGFuZCBvcmRlcgMQUafsRhtOovbfHGbwWByHsgEAeQABAAABGvsTQA bun test workflows.test.mjs -t 'ranked results'
-```
-
-To replay the Unicode ID case that caught a shortened limit during testing,
-run the following command.
-
-```sh
-PBT_REPLAY=tpbt2_VFBCVAIAQXJyMAQLURMBAgExVVRGLTggcmVxdWVzdCBJRHMgc3Vydml2ZSBhIGZ1bGwgc3RkaW8gcm91bmQgdHJpcAMQqAa28Y5qGxx-aENW3zUNGQEBQAABAAABXcRDIg bun test transport.test.mjs -t 'UTF-8 request IDs'
-```
+From the repository root, run `make check` to also test every play,
+121 ordered search queries, rubric cases, receipts, plugin commands and
+the installed executable. The [acceptance tests](../tests/native.py)
+use the real server in a fresh directory with an empty PATH.
 
 ## Runtime limits
 
