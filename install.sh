@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install a native release, or verify an offline copy with --from DIRECTORY.
 set -eu
-version=0.17.0
+version=0.17.1
 prefix=${HOME:?}/.local
 source_dir=
 while [ "$#" -gt 0 ]; do

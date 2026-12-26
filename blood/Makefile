@@ -1,6 +1,7 @@
 .PHONY: prepare build check test
 
 prepare:
+	blood pkg fetch
 	python3 pack.py
 
 build: prepare

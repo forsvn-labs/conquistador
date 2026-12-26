@@ -1,32 +1,31 @@
 # Install Conquistador
 
-## Install
+## Install a release
 
-Choose one local stdio connection. A source install works before the first
-native release. Use a Git checkout with Blood 0.0.19, Make, Python 3 and Git.
-The first build can fetch the locked Blood regex package.
+Choose one local stdio connection. [Version 0.17.1](https://github.com/forsvn-labs/conquistador/releases/tag/v0.17.1)
+supports Apple silicon Macs and Linux on x86-64 and arm64. Download
+[install.sh](https://github.com/forsvn-labs/conquistador/releases/download/v0.17.1/install.sh)
+and inspect it. Open a terminal in the download folder.
 
 ```sh
-make install
+sh install.sh
 "$HOME/.local/bin/conquistador-mcp" --version
 ```
 
-The installer prints the installed path. For a custom location use
-`make install PREFIX="$HOME/Tools"`. The executable goes in the prefix's
-`bin` directory. A failed checksum or version check leaves the old file in place.
-
-## Install a release
-
-Use this route only when the [release](https://github.com/forsvn-labs/conquistador/releases)
-has native assets. The build targets Apple silicon Macs, Linux x86-64 and Linux arm64.
-Download `install.sh` from the release you want. Inspect it, then run `sh install.sh`.
-It selects the host build and verifies its SHA-256 checksum and version before installing.
-A checksum detects transfer errors. Get both files from the trusted release.
+The installer prints the path to the executable. To change the destination, run
+`sh install.sh --prefix "$HOME/Tools"`. The script installs into the prefix’s
+`bin` directory. It checks the SHA-256 checksum and version before replacing a
+previous executable. Download the installer and checksum from the same trusted release.
 
 For offline installation, put the matching executable, its `.sha256` file, and
 the same release's installer in a directory and run `sh install.sh --from .`.
 You can also copy the installed executable to another compatible machine.
 No background service starts during installation.
+
+## Build from source
+
+Use a Git checkout with Blood 0.0.19, Make, Python 3 and Git. Run `make install`
+from the repository root. The first build fetches the locked Blood regex package.
 
 ## Connect an agent
 

@@ -7,11 +7,13 @@ You decide what to publish, send, or spend.
 
 ## Quick start
 
-The native release is in development. From a Git checkout with Blood 0.0.19,
-Make, and Python 3, run the following commands.
+Download [install.sh](https://github.com/forsvn-labs/conquistador/releases/download/v0.17.1/install.sh)
+from the [native release](https://github.com/forsvn-labs/conquistador/releases/tag/v0.17.1)
+for Apple silicon Macs or Linux on x86-64 or arm64. Inspect the script and run
+these commands in the download folder.
 
 ```sh
-make install
+sh install.sh
 "$HOME/.local/bin/conquistador-mcp" --version
 ```
 
