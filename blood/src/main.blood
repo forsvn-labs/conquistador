@@ -16,16 +16,20 @@ fn process(text: str) -> str {
     }
 }
 
-@derive(Copy) struct InvalidArguments {}
+const HELP: str = "Usage: conquistador-mcp [--help | --version]\nRun without arguments to serve MCP over stdio.\n"
 
-pub fn main() fails { std.sys.IoError, InvalidArguments, Issue } {
-    provide { std.sys.Host, Deadline } {
+pub fn main() fails { std.sys.IoError, Issue } {
+    provide { std.sys.Host, Deadline, std.os.Libc } {
         let arg = std.sys.Env.arg(0) ?? { return mcp()? }
-        if std.sys.Env.arg(1) is .Some(_) { fail InvalidArguments {} }
         let message = match arg {
             "--version" => "conquistador-mcp $VERSION\n",
-            "--help" | "-h" => "Usage: conquistador-mcp [--help | --version]\nRun without arguments to serve MCP over stdio.\n",
-            _ => fail InvalidArguments {},
+            "--help" | "-h" => HELP,
+            _ => "",
+        }
+        if message.is_empty() || std.sys.Env.arg(1) is .Some(_) {
+            std.os.write_stderr(std.bytes.of_str(HELP))
+            std.sys.Process.exit(2)
+            return
         }
         std.sys.Stdio.write_out(std.bytes.of_str(message))?
     }

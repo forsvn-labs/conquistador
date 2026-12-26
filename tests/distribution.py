@@ -1,7 +1,6 @@
 """Check the actual install and release files. Run with python3 tests/distribution.py."""
 import hashlib
 import json
-import os
 from pathlib import Path
 import platform
 import shutil
@@ -19,8 +18,8 @@ def invoke(binary, home):
     version = subprocess.check_output([binary, '--version'], cwd=home, env=env, text=True, timeout=5)
     assert version.strip() == f'{EXE} {VERSION}', version
     result = subprocess.run([binary, '--unknown'], env=env, stdin=subprocess.DEVNULL,
-                            stdout=subprocess.PIPE, timeout=5)
-    assert result.returncode != 0 and not result.stdout
+                            capture_output=True, timeout=5)
+    assert result.returncode != 0 and not result.stdout and b"Usage:" in result.stderr
     messages = [
         dict(id=1, method='initialize', params=dict(protocolVersion='2025-11-25', clientInfo={}, capabilities={})),
         dict(method='notifications/initialized'), dict(id=2, method='tools/list'),
@@ -40,6 +39,10 @@ class Distribution(unittest.TestCase):
         scripts = [f for f in files if f.endswith(('.js','.cjs','.mjs','.ts','.mts','.cts','.tsx','.jsx'))
                    or Path(f).name in {'package.json','bun.lock','package-lock.json','wrangler.toml'}]
         self.assertEqual(scripts, [], f'{len(scripts)} runtime or package files remain')
+        for file in (ROOT / 'kit').glob('*.html'):
+            self.assertNotIn('<script', file.read_text().lower(), file)
+        for path in (ROOT / 'skills').rglob('*.md'):
+            self.assertNotRegex(path.read_text(),r'`(?:npx (?:@forsvn/)?conquistador|conquistador (?:check|review|brief|connect|doctor|pin|signals|context))\b',str(path))
 
     def test_plugins(self):
         for path in ['plugin.json','.codex-plugin/plugin.json','.cursor-plugin/plugin.json','.claude-plugin/plugin.json']:
@@ -72,7 +75,9 @@ class Distribution(unittest.TestCase):
             installed = target / 'bin' / EXE
             invoke(installed, home)
             artifact.write_bytes(b'corrupt')
-            self.assertNotEqual(subprocess.run(cmd, cwd=home).returncode, 0)
+            rejected = subprocess.run(cmd, cwd=home, capture_output=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn(b'checksum mismatch', rejected.stderr)
             self.assertEqual(hashlib.sha256(installed.read_bytes()).hexdigest(), digest)
             subprocess.run(['make','install',f'PREFIX={target}'], cwd=ROOT, check=True)
             invoke(installed, home)
