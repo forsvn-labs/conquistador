@@ -2,6 +2,7 @@
 // Every write is followed by exactly one read, including nested operations.
 import { readSync, writeSync } from 'node:fs';
 import { createMcpHandler } from '../tools/skills-mcp.mjs';
+import { residentIndex } from './index.mjs';
 import { createEngine } from './native.mjs';
 
 const buffer = Buffer.alloc(1048576);
@@ -37,7 +38,7 @@ function call(operation) {
   return response;
 }
 
-const handle = createMcpHandler({ requireInitialize: false, engine: createEngine(call) });
+const handle = createMcpHandler({ requireInitialize: false, engine: { ...createEngine(call), ...residentIndex(call) } });
 
 for (;;) {
   const message = read();

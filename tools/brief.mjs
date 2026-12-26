@@ -191,7 +191,7 @@ function walkMarkdown(root, { limitFiles, limitBytes, depth, followRoot = false 
   return found;
 }
 
-function document(absolute, key, { source, method }, prepared) {
+function document(absolute, key, { source, method }, prepared, native = false) {
   let raw;
 
   try { raw = readFileSync(absolute, 'utf8'); } catch { return null; }
@@ -205,9 +205,20 @@ function document(absolute, key, { source, method }, prepared) {
 
   if (raw.includes('\0')) return null;
   const info = describe(raw);
-  const pathTerms = terms(key.replace(/\.[a-z]+$/i, '').replace(/[/_.-]/g, ' '));
-  const titleTerms = terms([info.title, ...info.headings.slice(0, 12)].join(' '));
-  const bodyTerms = terms(info.body.slice(0, 40_000));
+  const kind = source === 'user' ? 'user' : classify(key);
+  const doc = { key, absolute, source, method, kind, digest, title: info.title, summary: info.summary, bytes: Buffer.byteLength(raw) };
+  const path = key.replace(/\.[a-z]+$/i, '').replace(/[/_.-]/g, ' ');
+  const name = posix.basename(key).replace(/\.[a-z]+$/i, '').replace(/[_.-]/g, ' ');
+  const title = [info.title, ...info.headings.slice(0, 12)].join(' ');
+  const body = info.body.slice(0, 40_000);
+
+  if (native) {
+    return { doc, fields: { path: text(path), name: text(name), title: text(title), body: text(body), summary: text(info.summary), kind, size: doc.bytes } };
+  }
+
+  const pathTerms = terms(path);
+  const titleTerms = terms(title);
+  const bodyTerms = terms(body);
   const tf = new Map();
   const add = (list, weight) => { for (const word of list) tf.set(word, (tf.get(word) ?? 0) + weight); };
 
@@ -215,10 +226,9 @@ function document(absolute, key, { source, method }, prepared) {
   add(titleTerms, 2);
   add(terms(info.summary), 2);
   add(bodyTerms, 1);
-  const kind = source === 'user' ? 'user' : classify(key);
-  const nameTerms = new Set(terms(posix.basename(key).replace(/\.[a-z]+$/i, '').replace(/[_.-]/g, ' ')));
+  const nameTerms = new Set(terms(name));
 
-  return { key, absolute, source, method, kind, digest, nameTerms, title: info.title, summary: info.summary, bytes: Buffer.byteLength(raw), tf, length: bodyTerms.length + pathTerms.length * 4 + titleTerms.length * 2 };
+  return { key, absolute, source, method, kind, digest, nameTerms, title: info.title, summary: info.summary, bytes: doc.bytes, tf, length: bodyTerms.length + pathTerms.length * 4 + titleTerms.length * 2 };
 }
 
 // JSON and CLI inputs must be primitive strings, without coercion.
@@ -255,11 +265,13 @@ const revive = doc => ({ ...doc, tf: new Map(doc.tf), nameTerms: new Set(doc.nam
 
 // Index every knowledge file. The on-disk cache is keyed by each file's path, size, and mtime,
 // so an edited playbook or a plugin update rebuilds it. Hooks run per prompt and need this.
-export function knowledgeIndex(root = moduleRoot, { playbooks = userPlaybookRoots(), persistCache = true, packagedIndex = true } = {}) {
+export function knowledgeIndex(root = moduleRoot, { playbooks = userPlaybookRoots(), persistCache = true, packagedIndex = true, engine } = {}) {
   const packageRoot = realpathSync(resolve(root));
   const cacheKey = `${packageRoot}\0${playbooks.join('\0')}\0${persistCache}\0${packagedIndex}`;
 
-  if (cache.has(cacheKey)) return cache.get(cacheKey);
+  const indexes = engine?.indexes ?? cache;
+
+  if (indexes.has(cacheKey)) return indexes.get(cacheKey);
   const contract = loadRoutingContract(packageRoot);
   const libraryRoot = posix.dirname(contract.parentPath);
   const entryName = contract.document ?? 'SKILL.md';
@@ -291,6 +303,15 @@ export function knowledgeIndex(root = moduleRoot, { playbooks = userPlaybookRoot
     const files = stat.isDirectory() ? walkMarkdown(real, { limitFiles: LIMITS.userFiles, limitBytes: LIMITS.userFileBytes, depth: LIMITS.userDepth, followRoot: true }) : stat.isFile() ? [real] : [];
 
     for (const absolute of files) planned.push({ absolute, key: relative(dirname(real), absolute).split(sep).join('/'), source: 'user', method: null });
+  }
+
+  if (engine?.buildIndex) {
+    const data = engine.buildIndex(planned, STOP, item => document(item.absolute, item.key, item, undefined, true));
+    const index = { packageRoot, contract, libraryRoot, entryName, ...data };
+
+    indexes.set(cacheKey, index);
+
+    return index;
   }
 
   const signature = createHash('sha256').update(JSON.stringify([INDEX_VERSION, packageRoot, planned.map(item => {
@@ -461,7 +482,7 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
   const prompt = routed.query;
   // A platform named only in pasted context ("we launch on Product Hunt") still applies when the request names none.
   const platforms = namedPlatforms(prompt).length || !routed.supportingQuery ? namedPlatforms(prompt) : namedPlatforms(routed.supportingQuery);
-  const index = knowledgeIndex(packageRoot, { playbooks, persistCache });
+  const index = knowledgeIndex(packageRoot, { playbooks, persistCache, engine });
   const { contract, libraryRoot } = index;
   let methods = routed.selected.map(item => contract.methods[item.name]).filter(Boolean);
   const playName = routed.play?.name;
@@ -480,7 +501,7 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
   const adDrafting = !play && !AD_CAMPAIGN.test(normalizeRequest(prompt));
 
   if (adDrafting && methods[0]?.name === 'ads') methods = methods.filter(method => !OWN_DELIVERABLE[method.name] || OWN_DELIVERABLE[method.name].test(normalizeRequest(prompt)));
-  const rank = rankQuery(expand(terms(prompt)), index, engine);
+  const rank = rankQuery(expand(engine?.terms ? engine.terms(text(prompt)) : terms(prompt)), index, engine);
   const selectedNames = new Set(methods.map(item => item.name));
 
   if (!methods.length && !play && !platforms.length && !(explicit || force)) {
@@ -971,8 +992,8 @@ function searchIndex(query, index) {
 }
 
 export function searchKnowledge(query, { root = moduleRoot, playbooks, persistCache = true, limit = 12, engine } = {}) {
-  const index = knowledgeIndex(root, { playbooks, persistCache });
-  const hits = engine ? engine.search(index, queryTerms(terms(query))) : searchIndex(query, index);
+  const index = knowledgeIndex(root, { playbooks, persistCache, engine });
+  const hits = engine ? engine.search(index, queryTerms(engine.terms ? engine.terms(text(query)) : terms(query))) : searchIndex(query, index);
 
   return hits.slice(0, limit)
     .map(item => ({ path: item.doc.source === 'user' ? item.doc.absolute : `${index.libraryRoot}/${item.doc.key}`, source: item.doc.source, kind: item.doc.kind, title: item.doc.title, summary: item.doc.summary, score: Number(item.score.toFixed(3)) }));

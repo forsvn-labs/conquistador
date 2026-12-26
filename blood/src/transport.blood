@@ -43,13 +43,13 @@ fn worker_line(mut child: std.sys.IoChild) -> str fails { std.sys.IoError, Worke
 
 // Private lockstep channel. Only the application worker may issue native
 // operations. Tool arguments from the public connection never select an op.
-fn invoke(mut child: std.sys.IoChild, id: str, method: str, params: std.json.Value) -> str fails { std.sys.IoError, WorkerClosed } {
+fn invoke(mut index: Index, mut child: std.sys.IoChild, id: str, method: str, params: std.json.Value) -> str fails { std.sys.IoError, WorkerClosed } {
     let args = std.json.encode(params)
     child.write_all(std.bytes.of_str("[\"$method\",$args]\n"))?
     loop {
         let response = worker_line(mut child)?
         if response.starts_with("!") {
-            let result = process(response[1..])
+            let result = operation(mut index, response[1..])
             child.write_all(std.bytes.of_str("$result\n"))?
         } else {
             return "{\"jsonrpc\":\"2.0\",\"id\":$id,$response}"
@@ -57,7 +57,7 @@ fn invoke(mut child: std.sys.IoChild, id: str, method: str, params: std.json.Val
     }
 }
 
-fn handle_frame(mut session: Session, mut child: std.sys.IoChild, line: str) -> str fails { std.sys.IoError, WorkerClosed } {
+fn handle_frame(mut index: Index, mut session: Session, mut child: std.sys.IoChild, line: str) -> str fails { std.sys.IoError, WorkerClosed } {
     let input = std.json.Value.parse(line) ?? { return rpc_error("null", -32700, "Invalid JSON") }
     let version = input.get("jsonrpc") ?? .Null
     let name = input.get("method") ?? .Null
@@ -84,7 +84,7 @@ fn handle_frame(mut session: Session, mut child: std.sys.IoChild, line: str) -> 
     } else if method != "tools/list" && method != "tools/call" && method != "prompts/list" && method != "prompts/get" {
         return rpc_error(id, -32601, "Method not found")
     }
-    invoke(mut child, id, method, params)?
+    invoke(mut index, mut child, id, method, params)?
 }
 
 fn send_frame(frame: str) -> bool needs { std.sys.Stdio, Deadline } fails { std.sys.IoError } {
@@ -97,6 +97,7 @@ fn send_frame(frame: str) -> bool needs { std.sys.Stdio, Deadline } fails { std.
 }
 
 fn serve(mut child: std.sys.IoChild) needs { std.sys.Stdio, Deadline } fails { std.sys.IoError, WorkerClosed } {
+    let index = new_index([])
     let session = Session { initialized: false, ready: false }
     let chunk = std.bytes.Bytes.new()
     let pending = std.bytes.Bytes.new()
@@ -104,7 +105,7 @@ fn serve(mut child: std.sys.IoChild) needs { std.sys.Stdio, Deadline } fails { s
         for i in 0..chunk.len() {
             let b = chunk.byte(i)
             if b == 10 {
-                let response = handle_frame(mut session, mut child, pending.to_str() ?? "")?
+                let response = handle_frame(mut index, mut session, mut child, pending.to_str() ?? "")?
                 if !send_frame(response)? { return }
                 pending.clear()
             } else if pending.len() == 65536 {

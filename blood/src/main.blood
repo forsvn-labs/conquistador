@@ -3,11 +3,23 @@ namespace conquistador
 const INVALID: str = r#"{"error":"Invalid scoring request."}"#
 
 fn process(text: str) -> str {
+    let index = new_index([])
+    operation(mut index, text)
+}
+
+fn operation(mut index: Index, text: str) -> str {
     let bytes = std.bytes.of_str(text)
     let stream = std.json.Cursor.new(bytes)
     try {
         let .Some(doc) = stream.next_doc()? else { return INVALID }
         let report = match doc.str_or("op", "score")? {
+            "begin" => {
+                index = new_index(doc.field("stop")?.decode<Vec<str>>()?)
+                "true"
+            },
+            "index" => std.json.encode(add_documents(mut index, doc.field("documents")?.decode<Vec<Fields>>()?)),
+            "terms" => std.json.encode(terms(doc.field("text")?.as_str()?, index.stop)),
+            "lookup" => std.json.encode(lookup(index, doc.decode<Lookup>()?)?),
             "resolve" => std.json.encode(library_path(doc.field("path")?.as_str()?, doc.opt_str("from")?)),
             "rank" => std.json.encode(retrieve(doc.decode<Query>()?)?),
             "plan" => std.json.encode(plan(doc.decode<Play>()?)?),

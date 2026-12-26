@@ -1,0 +1,105 @@
+namespace conquistador
+
+// The host supplies normalized fields in stable library-key order, with
+// document IDs implicit in that order. Retain postings, never source bodies.
+@derive(std.Json)
+struct Fields {
+    path: str,
+    name: str,
+    title: str,
+    summary: str,
+    body: str,
+    kind: str,
+    size: u64,
+}
+
+@derive(Copy)
+struct Posting { id: u64, frequency: u64 }
+
+struct Record { size: u64, length: u64, kind: str }
+
+struct Index {
+    stop: Set<str>,
+    records: Vec<Record>,
+    postings: Map<str, Vec<Posting>>,
+    names: Map<str, Vec<u64>>,
+    length: u64,
+}
+
+fn new_index(stop: Vec<str>) -> Index {
+    let ignored = Set.new<str>()
+    for word in stop { let _ = ignored.insert(word.clone()) }
+    Index { stop: ignored, records: [], postings: Map.new(), names: Map.new(), length: 0 }
+}
+
+// Input is NFKD-normalized ASCII, including the host's Vietnamese d mapping.
+fn terms(text: str, stop: Set<str>) -> Vec<str> {
+    let words = Vec.new<str>()
+    for word in text.split(" ") {
+        let n = word.len()
+        if n <= 1 || stop.contains(word) { continue }
+        if n > 4 && word.ends_with("ies") {
+            words.push("${word[0..n - 3]}y")
+        } else if n > 5 && word.ends_with("ing") {
+            words.push(word[0..n - 3].clone())
+        } else if n > 3 && word.ends_with("s") && !word.ends_with("ss") {
+            words.push(word[0..n - 1].clone())
+        } else {
+            words.push(word.clone())
+        }
+    }
+    words
+}
+
+fn accumulate(mut counts: Map<str, u64>, words: Vec<str>, boost: u64) -> u64 {
+    for word in words {
+        let old = counts.get(word) ?? 0
+        counts.insert(word.clone(), old + boost)
+    }
+    words.len() * boost
+}
+
+fn add_documents(mut index: Index, documents: Vec<Fields>) -> u64 {
+    for doc in documents {
+        let id = index.records.len()
+        let counts = Map.new<str, u64>()
+        let length = accumulate(mut counts, terms(doc.path, index.stop), 4)
+        length += accumulate(mut counts, terms(doc.title, index.stop), 2)
+        // Summaries boost matches without increasing the length normalizer.
+        let _ = accumulate(mut counts, terms(doc.summary, index.stop), 2)
+        length += accumulate(mut counts, terms(doc.body, index.stop), 1)
+        for (term, frequency) in counts.entries() {
+            index.postings.push_entry(term.clone(), Posting { id, frequency })
+        }
+        let seen = Set.new<str>()
+        for word in terms(doc.name, index.stop) {
+            if seen.insert(word.clone()) { index.names.push_entry(word.clone(), id) }
+        }
+        index.length += length
+        index.records.push(Record { size: doc.size, length, kind: doc.kind.clone() })
+    }
+    index.records.len()
+}
+
+@derive(std.Json)
+struct Lookup { words: Vec<str>, named: Vec<bool>, search: bool }
+
+fn lookup(index: Index, input: Lookup) -> Vec<Hit> fails { Issue } {
+    let total = index.records.len().to_f64()
+    if total == 0.0 { return [] }
+    let rows = Vec.new<Candidate>()
+    for doc in index.records {
+        rows.push(Candidate { id: rows.len(), size: doc.size, length: doc.length.to_f64(), kind: doc.kind.clone(), hits: [], names: [] })
+    }
+    let df = Vec.new<f64>()
+    for i in 0..input.words.len() {
+        let word = input.words[i]
+        let postings = index.postings.get(word) ?? []
+        df.push(postings.len().to_f64())
+        for posting in postings {
+            rows[posting.id].hits.push([i, posting.frequency])
+        }
+        for id in (index.names.get(word) ?? []) { rows[id].names.push(i) }
+    }
+    retrieve(Query { total, average: index.length.to_f64() / total, df, named: input.named.clone(), rows, search: input.search })?
+}
