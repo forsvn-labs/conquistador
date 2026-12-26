@@ -3,30 +3,11 @@ namespace conquistador
 const INVALID: str = r#"{"error":"Invalid scoring request."}"#
 
 fn process(text: str) -> str {
-    let index = new_index([])
-    operation(mut index, text)
-}
-
-fn operation(mut index: Index, text: str) -> str {
     let bytes = std.bytes.of_str(text)
     let stream = std.json.Cursor.new(bytes)
     try {
         let .Some(doc) = stream.next_doc()? else { return INVALID }
-        let report = match doc.str_or("op", "score")? {
-            "begin" => {
-                index = new_index(doc.field("stop")?.decode<Vec<str>>()?)
-                "true"
-            },
-            "index" => std.json.encode(add_documents(mut index, doc.field("documents")?.decode<Vec<Fields>>()?)),
-            "terms" => std.json.encode(terms(doc.field("text")?.as_str()?, index.stop)),
-            "lookup" => std.json.encode(lookup(index, doc.decode<Lookup>()?)?),
-            "resolve" => std.json.encode(library_path(doc.field("path")?.as_str()?, doc.opt_str("from")?)),
-            "rank" => std.json.encode(retrieve(doc.decode<Query>()?)?),
-            "plan" => std.json.encode(plan(doc.decode<Play>()?)?),
-            "advance" => std.json.encode(advance(doc.decode<Advance>()?)?),
-            "score" => std.json.encode(evaluate(doc.field("gate")?, doc.field("input")?)?),
-            _ => return INVALID,
-        }
+        let report = std.json.encode(evaluate(doc.field("gate")?, doc.field("input")?)?)
         if !stream.at_end() { return INVALID }
         report
     } catch {
@@ -35,16 +16,17 @@ fn operation(mut index: Index, text: str) -> str {
     }
 }
 
-@derive(Copy) struct RequestTooLarge {}
+@derive(Copy) struct InvalidArguments {}
 
-pub fn main() fails { std.sys.IoError, std.Malformed, RequestTooLarge, Issue } {
+pub fn main() fails { std.sys.IoError, InvalidArguments, Issue } {
     provide { std.sys.Host, Deadline } {
-        if std.sys.Env.arg(0) != .Some("--engine") { return mcp()? }
-        let data = std.bytes.Bytes.new()
-        while std.sys.Stdio.read_in(mut data)? > 0 {
-            if data.len() > 524288 { fail RequestTooLarge {} }
+        let arg = std.sys.Env.arg(0) ?? { return mcp()? }
+        if std.sys.Env.arg(1) is .Some(_) { fail InvalidArguments {} }
+        let message = match arg {
+            "--version" => "conquistador-mcp $VERSION\n",
+            "--help" | "-h" => "Usage: conquistador-mcp [--help | --version]\nRun without arguments to serve MCP over stdio.\n",
+            _ => fail InvalidArguments {},
         }
-        let result = process(data.to_str()?)
-        std.sys.Stdio.write_out(std.bytes.of_str("$result\n"))?
+        std.sys.Stdio.write_out(std.bytes.of_str(message))?
     }
 }

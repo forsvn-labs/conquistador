@@ -3,10 +3,8 @@
   "mcpServers": {
     "conquistador": {
       "type": "stdio",
-      "command": "node",
-      "args": [
-        "${PLUGIN_ROOT}/mcp/server.mjs"
-      ]
+      "command": "conquistador-mcp",
+      "args": []
     }
   }
 }

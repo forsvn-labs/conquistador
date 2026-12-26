@@ -1,8 +1,8 @@
 {
   "name": "conquistador",
   "displayName": "Conquistador",
-  "version": "0.16.1",
-  "description": "Growth, marketing, sales, and product playbooks for your coding agent. Standalone copy and positioning skills, growth workflows, copy checks, hooks, and MCP.",
+  "version": "0.17.0",
+  "description": "Native MCP server with growth, marketing, sales, and product playbooks, guided workflows, and draft checks.",
   "author": {
     "name": "FORSVN",
     "url": "https://forsvn.com"
@@ -23,6 +23,5 @@
   ],
   "logo": "assets/conquistador-icon.png",
   "skills": "./skills/",
-  "mcpServers": "./mcp.json",
-  "hooks": "./hooks/cursor.json"
+  "mcpServers": "./mcp.json"
 }
