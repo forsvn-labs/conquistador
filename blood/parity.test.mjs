@@ -90,10 +90,29 @@ const numeric = {
   variants: { default: { minEach: 2, minScore: { A: 3 }, minTotal: 8, doneAt: 12, concernsBelowEach: 4 } },
 };
 
+test('equality at the total and completion thresholds passes each gate', () => {
+  for (const score of [4, 6]) compare(numeric, { scores: { A: score, B: score } });
+});
+
+test('tiny scores retain the original decimal spelling in failure messages', () => {
+  for (const A of [0.00001, 0.000001, 0.000012345, 1.1e-7, Number.MIN_VALUE]) {
+    compare(numeric, { scores: { A, B: 0 } });
+  }
+});
+
 propTest('fractional scores agree across every decision boundary', { maxRuns: 100 }, property(
   gen.int({ min: -1, max: 21 }), gen.int({ min: -1, max: 21 }),
   (a, b) => compare(numeric, { scores: { A: a / 2, B: b / 2 } }),
 ));
+
+test('invalid UTF-8 and oversized requests cannot return a score', () => {
+  for (const frame of [Buffer.from([0xff]), Buffer.alloc(524289, 32)]) {
+    const result = spawnSync(binary, [], { input: frame, encoding: 'utf8', timeout: 3000 });
+
+    expect(result.stdout).toBe('');
+    expect(result.status).not.toBe(0);
+  }
+});
 
 test('malformed frames never produce a verdict', () => {
   for (const frame of ['', '{}', 'true', '{', '{}{}']) expect(run(frame)).toEqual({ error: 'Invalid scoring request.' });
@@ -133,6 +152,14 @@ test('the opt-in MCP matches the existing stdio tool responses', () => {
   const original = session('../mcp/server.mjs', messages);
 
   expect(original.length).toBe(messages.length - 1);
-  expect(original[3].result.structuredContent.verdict).toBe('pass');
+
+  for (let i = 3; i < original.length; i += 3) {
+    expect(original[i].result.structuredContent.verdict).toBe('pass');
+    expect(original[i + 1].result.structuredContent.verdict).toBe('incomplete');
+    expect(original[i + 2].result.isError).toBe(true);
+  }
+
+  expect(original[1].result.tools.length).toBe(8);
+  expect(original[2].result.prompts.length).toBe(4);
   expect(session('./server.mjs', messages)).toEqual(original);
 });

@@ -16,18 +16,15 @@ fn process(text: str) -> str {
     }
 }
 
-pub fn main() {
+@derive(Copy) struct RequestTooLarge {}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, RequestTooLarge } {
     provide { std.sys.Host } {
         let data = std.bytes.Bytes.new()
-        try {
-            while std.sys.Stdio.read_in(mut data)? > 0 {
-                if data.len() > 524288 { return }
-            }
-            let result = process(data.to_str()?)
-            std.sys.Stdio.write_out(std.bytes.of_str("$result\n"))?
-        } catch {
-            std.sys.IoError { .. } => std.sys.Stdio.eprintln("Scoring I/O failed."),
-            std.Malformed { .. } => std.sys.Stdio.eprintln("Expected UTF-8."),
+        while std.sys.Stdio.read_in(mut data)? > 0 {
+            if data.len() > 524288 { fail RequestTooLarge {} }
         }
+        let result = process(data.to_str()?)
+        std.sys.Stdio.write_out(std.bytes.of_str("$result\n"))?
     }
 }

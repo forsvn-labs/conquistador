@@ -17,6 +17,14 @@ struct Issue { error: str }
 fn decimal(value: f64) -> str {
     let text = ""
     std.text.push_f64_shortest_compact(mut text, value)
+    // Blood switches to scientific notation two orders of magnitude
+    // earlier than JavaScript. Preserve the text of the existing MCP errors.
+    if text.ends_with("e-5") || text.ends_with("e-6") {
+        let sign = if value < 0.0 { "-" } else { "" }
+        let digits = text[sign.len()..text.len() - 3].clone().replace(".", "")
+        let prefix = if text.ends_with("e-5") { "0.0000" } else { "0.00000" }
+        return "$sign$prefix$digits"
+    }
     text
 }
 
