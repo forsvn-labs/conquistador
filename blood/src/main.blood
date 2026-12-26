@@ -8,6 +8,7 @@ fn process(text: str) -> str {
     try {
         let .Some(doc) = stream.next_doc()? else { return INVALID }
         let report = match doc.str_or("op", "score")? {
+            "resolve" => std.json.encode(library_path(doc.field("path")?.as_str()?, doc.opt_str("from")?)),
             "rank" => std.json.encode(retrieve(doc.decode<Query>()?)?),
             "plan" => std.json.encode(plan(doc.decode<Play>()?)?),
             "advance" => std.json.encode(advance(doc.decode<Advance>()?)?),

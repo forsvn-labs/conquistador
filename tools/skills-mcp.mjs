@@ -323,6 +323,7 @@ function readFailure(failure) {
 // One JSON-RPC handler shared by stdio and HTTP. It returns the response object, or null for notifications.
 export function createMcpHandler({ root = bundledRoot, requireInitialize = true, hosted = false, bundledOnly = false, engine, receiptKey = process.env.CONQUISTADOR_RECEIPT_KEY } = {}) {
   const workflow = engine?.createWorkflow();
+  const resolvePath = engine?.libraryPath ?? libraryPath;
   const tools = workflow ? [...TOOLS, engine.workflowTool] : TOOLS;
   let access;
   let initialized = !requireInitialize;
@@ -411,7 +412,7 @@ export function createMcpHandler({ root = bundledRoot, requireInitialize = true,
         access ??= createMethodAccess(root);
         let gate;
 
-        try { gate = parseGate(access.read(libraryPath(args.rubric))); } catch (failure) {
+        try { gate = parseGate(access.read(resolvePath(args.rubric))); } catch (failure) {
           if (failure instanceof SyntaxError) throw usageError('This rubric\'s gate block is not valid JSON.');
           throw usageError(readFailure(failure));
         }
@@ -431,7 +432,7 @@ export function createMcpHandler({ root = bundledRoot, requireInitialize = true,
         value = searchKnowledge(args.query, { root: packageRoot(), engine, ...knowledgeOptions });
       } else {
         access ??= createMethodAccess(root);
-        value = params.name === 'conquistador_methods' ? access.methods() : params.name === 'conquistador_files' ? access.files(args.method) : access.read(libraryPath(args.path, args.from));
+        value = params.name === 'conquistador_methods' ? access.methods() : params.name === 'conquistador_files' ? access.files(args.method) : access.read(resolvePath(args.path, args.from));
       }
 
       result = { content: [{ type: 'text', text: string(value) ? value : JSON.stringify(value) }] };

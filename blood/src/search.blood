@@ -72,3 +72,16 @@ fn retrieve(query: Query) -> Vec<Hit> fails { Issue } {
     }
     results
 }
+
+// Resolve links as POSIX library names on every host. The file opener still
+// enforces the extension, size, symlink and containment checks.
+fn library_path(path: str, source: Option<str>) -> Option<str> {
+    let .Some(from) = source else { return .Some(path.strip_prefix("skills/") ?? path.clone()) }
+    let file = from.strip_prefix("skills/") ?? from.clone()
+    if file.starts_with("/") || path.ends_with("/") { return .None }
+    let base = std.path.parent(file) ?? "."
+    let joined = if base.is_empty() { "./$path" } else { "$base/$path" }
+    let resolved = std.path.normalize(joined)
+    if resolved == ".." || resolved.starts_with("../") || resolved.starts_with("/") { return .None }
+    .Some(resolved)
+}

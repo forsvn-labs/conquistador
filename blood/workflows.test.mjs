@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 import { gen, property } from '@anomaly/tear/pbt';
 import { propTest } from '@anomaly/tear/pbt/bun';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { createInterface } from 'node:readline';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createBrief, knowledgeIndex, searchKnowledge } from '../tools/brief.mjs';
@@ -145,3 +146,84 @@ test('stdio search, play briefs and relative reads match the original MCP', () =
     expect(session('./server.mjs', calls, home)).toEqual(baseline);
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
+
+test('Blood resolves library links before the host opens a file', () => {
+  const from = 'skills/conquistador/plays/launch.md';
+
+  expect(engine.libraryPath('../commands/copy/ENTRY.md', from)).toBe('conquistador/commands/copy/ENTRY.md');
+  expect(engine.libraryPath(from)).toBe('conquistador/plays/launch.md');
+  expect(() => engine.libraryPath('../../../other.md', from)).toThrow();
+  expect(() => engine.libraryPath('../commands/copy/ENTRY.md/', from)).toThrow();
+});
+
+test('three interactive stdio runs carry real search evidence to completion', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'cq-run-'));
+
+  const child = spawn('node', [fileURLToPath(new URL('./server.mjs', import.meta.url))], {
+    cwd: home, env: { PATH: process.env.PATH, CONQUISTADOR_HOME: home, CONQUISTADOR_CACHE: home },
+  });
+
+  const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+  let id = 0;
+  const send = message => child.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...message }) + '\n');
+
+  const rpc = async (method, params) => {
+    send({ id: ++id, method, params });
+    const line = await lines.next();
+    const reply = JSON.parse(line.value);
+
+    expect(reply.id).toBe(id);
+    expect(reply.error).toBeUndefined();
+    expect(reply.result.isError, reply.result.content?.[0].text).toBeUndefined();
+
+    return reply.result;
+  };
+
+  const call = async (name, args) => {
+    const value = await rpc('tools/call', { name: 'conquistador_' + name, arguments: args });
+
+    return JSON.parse(value.content[0].text);
+  };
+
+  try {
+    await rpc('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'agent', version: '1' } });
+    send({ method: 'notifications/initialized' });
+
+    for (const play of ['landing', 'launch', 'outbound']) {
+      const record = contract.plays.find(item => item.name === play);
+      const task = 'Use Conquistador ' + play + ' for ' + record.intents[0];
+      const brief = await rpc('tools/call', { name: 'conquistador_brief', arguments: { task } });
+
+      expect(brief.structuredContent.play).toBe(play);
+      let current = await call('workflow', { play });
+      const expected = [];
+
+      for (const stage of record.chain) {
+        if (stage.when && play !== 'landing') {
+          current = await call('workflow', { token: current.token, action: 'skip' });
+          expected.push(null);
+          continue;
+        }
+
+        if (stage.when) current = await call('workflow', { token: current.token, action: 'include' });
+        expect(current.status).toBe('active');
+        const reference = await rpc('tools/call', { name: 'conquistador_read', arguments: { path: current.path } });
+
+        expect(current.guidance).toBe(reference.content[0].text);
+        const [best] = await call('search', { query: play + ' ' + (stage.command ?? stage.method) });
+        const result = best.path + ' — ' + best.title;
+
+        expected.push(result);
+        current = await call('workflow', { token: current.token, action: 'complete', result });
+        expect(current.results).toEqual(expected);
+      }
+
+      expect(current.status).toBe('completed');
+      expect(current.results).toEqual(expected);
+    }
+  } finally {
+    child.stdin.end();
+    child.kill();
+    rmSync(home, { recursive: true, force: true });
+  }
+}, 60000);

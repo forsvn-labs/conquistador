@@ -21,7 +21,7 @@ function request(frame) {
   if (result.status !== 0 || !result.stdout) throw usage('The Blood engine could not process this request.');
   const report = JSON.parse(result.stdout);
 
-  if (report.error) throw usage(report.error);
+  if (report?.error) throw usage(report.error);
 
   return report;
 }
@@ -164,6 +164,13 @@ export function createEngine() {
   accessSync(binary, constants.X_OK);
 
   return {
+    libraryPath(path, from) {
+      const resolved = request({ op: 'resolve', path, from });
+
+      if (!resolved) throw new Error('Invalid path');
+
+      return resolved;
+    },
     evaluateGate: (gate, input) => request({ gate, input }),
     rank, search: (index, words) => retrieve(index, words, true), plan, workflowTool,
     createWorkflow() {
