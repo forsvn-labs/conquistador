@@ -64,9 +64,9 @@ Keep the installed path on one line. Use the host’s terminal or settings edito
 | Summit | Project and plugin icons | production | [Summit icon](BINARY.md#summit-icon) | [0.14.0](https://github.com/forsvn-labs/conquistador/releases/tag/v0.14.0) |
 | Night camp | Docs | production | [Palette](BINARY.md#night-camp) | [Docs change](https://github.com/forsvn-labs/conquistador/pull/140) |
 | Tangerine v1 | Docs | retired | [Retired palettes](BINARY.md#retired-palettes) | Replaced by Night camp. |
-| Native | Installer | production | [Terminal reference](BINARY.md#terminal-and-code) | Print the [installed path](../INSTALL.md#install). |
-| Four steps | Installer | retired | [Terminal reference](BINARY.md#terminal-and-code) | Replaced by the [native install](../INSTALL.md#install). |
-| Terminal defaults | CLI output | production | [Terminal reference](BINARY.md#terminal-and-code) | [Plain output](../INSTALL.md#install) respects terminal settings. |
+| Native | Installer | production | [Terminal reference](BINARY.md#terminal-and-code) | Print the [installed path](../INSTALL.md#install-a-release). |
+| Four steps | Installer | retired | [Terminal reference](BINARY.md#terminal-and-code) | Replaced by the [native install](../INSTALL.md#install-a-release). |
+| Terminal defaults | CLI output | production | [Terminal reference](BINARY.md#terminal-and-code) | [Plain output](../INSTALL.md#install-a-release) respects terminal settings. |
 | Marigold next step, Ember warning, Haze hint | CLI output | candidate | [Terminal and code](BINARY.md#terminal-and-code) | Not adopted. |
 
 ## Surface map
