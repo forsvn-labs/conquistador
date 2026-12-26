@@ -287,7 +287,12 @@ it. `CONQUISTADOR_HOOKS=off` in the environment also turns them off, and wins ov
 
 Use MCP alone when you want tools without installing skills or activating hooks.
 Do not add a second MCP connection if your Conquistador plugin already supplies one.
-The client needs Node 22.18 or later and npm on its PATH.
+From a source checkout, run `make -C blood check` and configure the
+absolute path of `blood/dist/conquistador-mcp` with no arguments. See
+[the native server guide](blood/README.md) for build requirements and
+how to replace the old launcher. The native server runs without Node.
+
+The published npm commands below need Node 22.18 or later and npm on the client PATH.
 
 ### Coding agents
 

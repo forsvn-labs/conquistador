@@ -1,45 +1,60 @@
-# Run the Blood MCP pilot
+# Run the native Conquistador MCP server
 
-Launch the local [stdio server](src/transport.blood) directly. Blood reads
-JSON-RPC frames, validates the session, and serves requests in order. It
-builds a [search index](src/index.blood) in memory, ranks knowledge, resolves
-library links, plans plays, advances workflows, and evaluates rubrics.
+The [Blood server](src/transport.blood) handles all nine tools and four
+prompts in one process. You can copy the executable to a compatible machine.
+It needs no checkout, package manager, or language runtime at launch.
 
-The executable starts one [Node worker](worker.mjs) for the session. The
-worker discovers files, reads Markdown, normalizes text, routes requests,
-formats briefs, checks drafts, and keeps workflow results. It calls back
-into the running Blood process over private pipes. Keep the executable
-in this checkout so it can locate the worker and the library.
+## Build from source
 
-## Start from a source checkout
-
-Tested on macOS with Node 24, Blood 0.0.19, and Bun 1.4.3. The output deadline requires POSIX `alarm`. From the repository root, run
-the [project setup](../.horsemen/ANATOMY.md#run) once. Then run these commands.
+Use a Git checkout with Blood 0.0.19, Make, Python 3, and Git. The build
+uses the [locked regex package](package.lock). The first build may need
+network access for that package. Tested on macOS arm64. The write deadline
+uses POSIX `alarm`.
 
 ```sh
 cd blood
-bun install --frozen-lockfile --ignore-scripts
-bun run check
+make check
 ./dist/conquistador-mcp
 ```
 
-Set the agent's stdio command to the absolute path of
-`blood/dist/conquistador-mcp` with no arguments. The server waits for
-requests on standard input. If the agent cannot find `node` on its
-`PATH`, set `CONQUISTADOR_NODE` to the absolute path of Node 24.
+The server waits for JSON-RPC messages on standard input. For a build
+without tests, run `make build`. The [packer](pack.py) checks tracked
+library files against the search metadata and embeds the library and
+[tool and check definitions](policy.json). Rebuild after changing them.
+Local playbooks are never part of this archive.
 
-Existing configurations that use `node blood/server.mjs` start the same
-executable. To switch back to the standard eight tools, use
-`node mcp/server.mjs`. The standard CLI and hosted server are unchanged.
+## Connect an agent
+
+Set the stdio command to the absolute path of the executable. Remove the
+old `node blood/server.mjs` command and all its arguments. Keep one
+Conquistador connection per client.
+
+```json
+{
+  "mcpServers": {
+    "conquistador": {
+      "command": "/absolute/path/to/conquistador-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+For signed draft checks, supply `CONQUISTADOR_RECEIPT_KEY` through the
+host environment. Use the same key for verification. Require `valid`,
+`signed`, and `clean` before treating a receipt as evidence of a clean
+check. State the expected channel, context, and word limit when applicable.
+Without a key, verification can confirm only that the text matches.
+A clean check cannot establish that claims are true.
 
 ## Refresh knowledge
 
-The first search or routed brief indexes the bundled library and configured
-local playbooks. Blood splits the normalized fields into terms, removes stop
-words, applies stemming and field weights, and records which documents match
-each term. It reuses the index until the session ends. The pilot writes
-no search cache to disk. Save your workflow results and restart the server
-after editing playbooks.
+The first search or brief builds an [in-memory index](src/index.blood).
+The server reads local playbooks from `~/.conquistador/playbooks`, paths
+in the `playbooks` array of `~/.conquistador/config.json`, and paths in
+`CONQUISTADOR_PLAYBOOKS` separated by colons. Set `CONQUISTADOR_HOME`
+to change the default directory. Only configure paths whose content the
+agent can use. Save workflow results and restart after editing playbooks.
 
 ## Run a play
 
@@ -67,7 +82,13 @@ server discards all runs. Keep important drafts outside this session.
 
 ## Verify the port
 
-Run `bun run check` here after changing Blood code. It builds the binary and runs the [transport and index tests](transport.test.mjs),
+Run `make check` for type checks, lint, Blood tests, and an [isolated
+test of all nine tools](smoke.py) with an empty PATH. No Node or Bun
+installation is required.
+
+For additional comparisons with the existing JavaScript server, install
+Bun and run `bun install --frozen-lockfile --ignore-scripts` in this
+directory. Run `bun run check` to include [transport and index tests](transport.test.mjs),
 [scorer checks](parity.test.mjs), and [workflow suite](workflows.test.mjs).
 To repeat the three interactive stdio runs against the current build, use
 `bun test workflows.test.mjs -t 'three interactive' --timeout 60000`.
@@ -75,7 +96,9 @@ To repeat the three interactive stdio runs against the current build, use
 The suite compares search scores, result order, briefs, step paths, and
 file contents with the JavaScript implementation. It exercises every
 bundled play and passes search evidence between steps in the landing,
-launch, and outbound runs. It does not judge marketing quality.
+launch, and outbound runs. Free-form routing, draft parsing, and rule
+exceptions can differ from the published CLI. The tests do not establish
+full equivalence or judge marketing quality.
 
 To replay the case that caught a missing document-name bonus during
 verification, run the following command from this directory.
@@ -96,5 +119,4 @@ PBT_REPLAY=tpbt2_VFBCVAIAQXJyMAQLURMBAgExVVRGLTggcmVxdWVzdCBJRHMgc3Vydml2ZSBhIGZ
 Send one UTF-8 JSON object per line. Requests can use up to 64 KiB before
 the newline. An oversized request ends the session after an error. The
 server limits responses to 512 KiB including the newline. A blocked stdout
-write ends the process after three seconds. The internal worker channel
-allows 1 MiB per frame and a 30-second wait for each read.
+write ends the process after three seconds.

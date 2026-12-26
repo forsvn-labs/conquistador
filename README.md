@@ -6,7 +6,12 @@ supplies the model and runs the work.
 
 ## Quick start
 
-With Node 22.18 or later, start the installer:
+For a local MCP server from this checkout, run `make -C blood check`.
+Set the agent's stdio command to the absolute path of
+`blood/dist/conquistador-mcp`. The [native server](blood/README.md) runs
+without Node and lets agents execute plays one step at a time.
+
+For the published installer, use Node 22.18 or later.
 
 ```sh
 npx conquistador@latest

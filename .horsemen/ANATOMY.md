@@ -8,7 +8,8 @@ local MCP, and a hosted Cloudflare Worker MCP all consume.
 | ID | Version | Job | Source |
 | --- | --- | --- | --- |
 | `runtime:node` | >=22.18 | Run the CLI. Use Node 24 for development and the self-hosted runtime. | [CLI](../package.json), [runtime](../runtime/package.json) |
-| `cli:blood` | 0.0.19 | Build the local MCP pilot. | [Transport](../blood/src/transport.blood), [index](../blood/src/index.blood), [search](../blood/src/search.blood), [workflows](../blood/src/workflow.blood), [scoring](../blood/src/score.blood) |
+| `cli:blood` | 0.0.19 | Build the standalone local MCP server. | [Transport](../blood/src/transport.blood), [index](../blood/src/index.blood), [search](../blood/src/search.blood), [workflows](../blood/src/workflow.blood), [scoring](../blood/src/score.blood) |
+| `cli:make` | managed | Build and test the native server without a JavaScript runtime. | [Makefile](../blood/Makefile) |
 | `npm:@anomaly/tear` | 0.4.0 | Check request IDs, query results, and rubric scores. | [Tests](../blood/package.json) |
 | `manager:npm` | managed | Install locked runtime, catalog and evaluation packages. | [Bootstrap](../tools/dev.mjs) |
 | `npm:npm` | ^11.5.1 | Publish with provenance. | [Publish](../.github/workflows/publish.yml) |
@@ -83,7 +84,7 @@ local MCP, and a hosted Cloudflare Worker MCP all consume.
 | `cli:find` | managed | Select files for substitution. | [Bootstrap](../skills/conquistador/commands/build/references/modes/ios/scripts/bootstrap.sh#L215) |
 | `cli:cat` | managed | Write the app manifest. | [Bootstrap](../skills/conquistador/commands/build/references/modes/ios/scripts/bootstrap.sh#L221) |
 
-Lock inventories: [root](../bun.lock), [Blood pilot](../blood/bun.lock), [runtime](../runtime/package-lock.json),
+Lock inventories: [root](../bun.lock), [Blood test tools](../blood/bun.lock), [runtime](../runtime/package-lock.json),
 [catalog](../catalog/package-lock.json), [evals](../evals/package-lock.json),
 [Promptfoo](../evals/promptfoo-isolated/package-lock.json), [docs](../docs-site/bun.lock),
 [terminal](../tools/tui/bun.lock), [Eve](../hosts/eve/runtime/bun.lock),
@@ -141,7 +142,7 @@ flowchart LR
   Expect no output on a clean checkout. Review every listed file, including new files marked `??`.
   The [pre-push hook](../.githooks/pre-push#L10) and [CI](../.github/workflows/checks.yml#L42) use `git diff`, which skips untracked files.
 - Test: `npm test`. Focused: `npm --prefix runtime test`, `npm --prefix catalog test`, `npm --prefix evals test`.
-- For the [Blood pilot](../blood/README.md), run `cd blood && bun run check` after setup. Launch `./dist/conquistador-mcp` there. Keep Node 24 on the path for its [worker](../blood/worker.mjs).
+- For the [native MCP](../blood/README.md), run `make -C blood check` with Blood, Git, Make, and Python 3. Launch `blood/dist/conquistador-mcp` directly. The [packer](../blood/pack.py) bundles tracked resources. The server runs without Node. Use Bun for [comparison tests](../blood/workflows.test.mjs).
 - Local CLI: `node runtime/bin/conquistador.js --help` prints usage. For site checks, see the [docs build](../docs-site/README.md#preview-and-check).
 - After skill, hook, or README edits: `node tools/update-completeness.mjs`, then review both `release/*.json` files.
 - Ship packages: follow the [approved release process](../CONTRIBUTING.md#release-to-npm). Verify both registry versions and archive hashes.
