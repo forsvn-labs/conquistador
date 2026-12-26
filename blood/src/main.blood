@@ -7,9 +7,15 @@ fn process(text: str) -> str {
     let stream = std.json.Cursor.new(bytes)
     try {
         let .Some(doc) = stream.next_doc()? else { return INVALID }
-        let report = evaluate(doc.field("gate")?, doc.field("input")?)?
+        let report = match doc.str_or("op", "score")? {
+            "rank" => std.json.encode(retrieve(doc.decode<Query>()?)?),
+            "plan" => std.json.encode(plan(doc.decode<Play>()?)?),
+            "advance" => std.json.encode(advance(doc.decode<Advance>()?)?),
+            "score" => std.json.encode(evaluate(doc.field("gate")?, doc.field("input")?)?),
+            _ => return INVALID,
+        }
         if !stream.at_end() { return INVALID }
-        std.json.encode(report)
+        report
     } catch {
         std.json.Bad { .. } => INVALID,
         Issue { error } => std.json.encode(Issue { error }),

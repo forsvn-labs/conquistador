@@ -1,0 +1,65 @@
+namespace conquistador
+
+@derive(std.Json)
+struct Stage { path: str, command: bool, conditional: bool, promoted: bool }
+
+@derive(std.Json)
+struct Play { thin: bool, stages: Vec<Stage> }
+
+@derive(std.Json)
+struct Plan { first: u64, paths: Vec<str> }
+
+// A brief highlights the first unconditional command. An execution starts
+// at zero so the agent can resolve any earlier conditions explicitly.
+fn plan(play: Play) -> Plan fails { Issue } {
+    if play.stages.is_empty() { fail Issue { error: "This play has no steps." } }
+    let first = Option.None<u64>
+    let paths = Vec.new<str>()
+    for stage in play.stages {
+        if stage.command && !stage.conditional && first is .None { first = .Some(paths.len()) }
+        if stage.command && (play.thin || stage.promoted) && stage.path.ends_with("/COMMAND.md") {
+            paths.push(stage.path.replace("/COMMAND.md", "/ENTRY.md"))
+        } else {
+            paths.push(stage.path.clone())
+        }
+    }
+    Plan { first: first ?? 0, paths }
+}
+
+@derive(std.Json)
+struct Advance {
+    conditions: Vec<bool>,
+    results: Vec<Option<str>>,
+    included: bool,
+    action: str,
+    output: str,
+}
+
+@derive(std.Json)
+struct Progress { status: str, results: Vec<Option<str>>, included: bool }
+
+fn advance(request: Advance) -> Progress fails { Issue } {
+    let index = request.results.len()
+    if index >= request.conditions.len() { fail Issue { error: "No remaining step." } }
+    let waiting = request.conditions[index] && !request.included
+    let results = request.results.clone()
+    let included = false
+    if request.action != "complete" && !request.output.is_empty() {
+        fail Issue { error: "Only complete accepts a result." }
+    }
+    if request.action == "start" && index == 0 && !request.included {
+        // Return the initial state without consuming a step.
+    } else if waiting && request.action == "include" {
+        included = true
+    } else if waiting && request.action == "skip" {
+        results.push(.None)
+    } else if !waiting && request.action == "complete" && !request.output.trim().is_empty() {
+        results.push(.Some(request.output.clone()))
+    } else {
+        fail Issue { error: if waiting { "Resolve the condition with include or skip." } else { "Complete this step with a nonempty result." } }
+    }
+    let next = results.len()
+    let status = if next == request.conditions.len() { "completed" }
+        else if request.conditions[next] && !included { "condition" } else { "active" }
+    Progress { status, results, included }
+}

@@ -1,0 +1,74 @@
+namespace conquistador
+
+// Each row contains only the postings for this query. Document IDs are
+// assigned in locale order by the host, so equal scores have stable ties.
+@derive(std.Json)
+struct Candidate {
+    id: u64,
+    size: u64,
+    length: f64,
+    kind: str,
+    names: Vec<u64>,
+    hits: Vec<Vec<u64>>,
+}
+
+@derive(std.Json)
+struct Query {
+    total: f64,
+    average: f64,
+    df: Vec<f64>,
+    named: Vec<bool>,
+    rows: Vec<Candidate>,
+    search: bool,
+}
+
+@derive(std.Json)
+struct Hit { id: u64, score: f64 }
+
+fn weight(kind: str) -> f64 {
+    match kind {
+        "playbook" => 1.25,
+        "platform" | "channel" => 1.1,
+        "specialist" => 0.7,
+        "example" => 0.8,
+        "play" => 0.9,
+        "standard" => 0.4,
+        "process" => 0.0,
+        "user" => 1.6,
+        _ => 1.0,
+    }
+}
+
+fn retrieve(query: Query) -> Vec<Hit> fails { Issue } {
+    let weights = Vec.new<f64>()
+    for df in query.df {
+        weights.push((1.0 + (query.total - df + 0.5) / (df + 0.5)).ln())
+    }
+    let results = Vec.new<Hit>()
+    for row in query.rows {
+        let score: f64 = 0.0
+        for name in row.names {
+            if name >= query.named.len() { fail Issue { error: "Invalid term." } }
+            if query.named[name] { score += 3.0 }
+        }
+        for pair in row.hits {
+            if pair.len() != 2 || pair[0] >= weights.len() || query.average <= 0.0 {
+                fail Issue { error: "Invalid posting." }
+            }
+            let frequency = pair[1].to_f64()
+            score += weights[pair[0]] * (frequency * 2.2) / (frequency + 1.2 * (0.25 + 0.75 * row.length / query.average))
+        }
+        let factor: f64 = if row.size > 16000 { 0.6 } else { 1.0 }
+        score = (score * factor * 10000.0 + 0.5).floor() / 10000.0
+        if query.search { score *= weight(row.kind) }
+        if score > (if query.search { 0.5 } else { 0.0 }) {
+            results.push(Hit { id: row.id, score })
+        }
+    }
+    if query.search {
+        results.sort_by(|a, b| {
+            if a.score > b.score { .Less } else if a.score < b.score { .Greater } else { a.id.cmp(b.id) }
+        })
+    }
+    results
+}
