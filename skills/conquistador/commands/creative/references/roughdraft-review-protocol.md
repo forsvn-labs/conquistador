@@ -23,8 +23,7 @@ in-page form on the HTML twin — rendered + served by the **forsvn-preview**
 review module of the single `forsvn` plugin (`/forsvn:review`, or directly
 `bun forsvn-preview/bin/forsvn-preview.ts <artifact.md>`; the skill emits no
 HTML; see [reviewable-artifact-contract](reviewable-artifact-contract.md) § "Review surface"). For
-collaborative documents, Proof is the preferred working surface; see
-`docs/runbooks/collaborative-docs.md`. Roughdraft remains an escape hatch for
+collaborative documents, ask for feedback in the conversation. Roughdraft is optional for
 reviewers who prefer inline CriticMarkup. When `review_surface: md`, the
 checkbox gate can be handled directly in Markdown; Roughdraft is only needed for
 the CriticMarkup UI.

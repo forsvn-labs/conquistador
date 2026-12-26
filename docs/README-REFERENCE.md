@@ -200,8 +200,8 @@ Make a shortcut for a command you use often: `/conquistador pin outreach` create
 - `conquistador connect`: checks capabilities through the legacy Executor 1 adapter. For
   Executor 2, use its [Connect an agent flow](https://executor.sh/docs/mcp-clients). Native v2
   capability discovery is pending.
-- `conquistador review FILE`: opens a deliverable for human review. Markdown opens in Proof for
-  comments and suggestions. HTML opens in Lavish.
+- `conquistador review FILE` checks Markdown locally for a human decision or
+  opens HTML in Lavish. See [Review a draft](PREVIEW.md).
 
 ## Usage examples
 

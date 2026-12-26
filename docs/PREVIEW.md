@@ -1,55 +1,50 @@
-# Review and preview
+# Review a draft
 
-`conquistador review` opens a deliverable for human review on your machine. Markdown opens in
-[Proof](https://github.com/forsvn-labs/proof), the FORSVN fork of Proof SDK. HTML opens in
-[Lavish](https://github.com/kunchenguid/lavish-axi). Both are MIT licensed and listen only on
-`127.0.0.1`.
+## Check Markdown locally
 
-## Commands
+Run `conquistador review launch-email.md` to see [copy check](CHECK.md) findings.
+Use `--json` for the file path, findings, approval state and next step. The command
+reads one `.md` or `.markdown` file. It installs nothing, starts no server and
+leaves the draft and any earlier review data untouched.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | No blocking findings. You may see advisory notes. |
+| 2 | The checker found errors or warnings, or the command syntax is invalid. |
+| 1 | The file could not be checked. Check the path, size and ignore settings. |
+
+Show the exact draft and findings to a person in your agent or editor. Ask them to
+accept it, request changes or decline it. Check the file again after each edit and
+ask for a new decision. The CLI always reports `approval: pending`. It cannot record
+a decision or infer one from earlier reviews.
+
+**Upgrading from a version that used Proof?** Export edits from any open review
+before you stop the old editor. Keep your original files and private project data
+in `.conquistador/review/`. The new command does not open, migrate or delete that
+data. Markdown has no session to poll, sync or end. On older versions, run
+`conquistador check launch-email.md` and review the draft in your editor.
+
+## Annotate HTML with Lavish
 
 ```sh
-conquistador review <file.md|file.html> [--no-open]   # open; prints the review URL
-conquistador review poll <file> [--json] [--wait <seconds>]
-conquistador review sync <file> [--force]             # send the revised source
-conquistador review end <file>
-conquistador review kit [<template> <destination.html>]
+conquistador review kit
+conquistador review kit social-posts social-posts.html
+conquistador review social-posts.html
+conquistador review poll social-posts.html
+conquistador review sync social-posts.html
+conquistador review end social-posts.html
 ```
 
-In an agent, ask `/conquistador review` and name the deliverable.
+Fill in the copied template before you open it. Keep the poll in the foreground
+while you wait for comments. Edit the source file to apply a change. Lavish reloads
+it automatically. The `sync` command confirms that behavior.
 
-## Markdown in Proof
+Review runs `lavish-axi@0.1.80` through `bunx`, or `npm exec` when Bun is absent.
+It sets `LAVISH_AXI_TELEMETRY=0` and `LAVISH_AXI_HOST=127.0.0.1` and gives each
+session its own state directory and free port. For a remote agent host, use
+`--no-open` and an authorized private tunnel to the printed URL. Never use hosted sharing.
 
-The first review installs Proof from a pinned Git commit into `~/.conquistador/proof/`. It needs
-Git, npm, and Node 22.20+, 24.12+, or 26+. The install runs `npm ci` and builds the editor once.
+## Keep decisions separate
 
-The review page has a **Review** panel:
-
-- **Preview** shows the text as an X post, LinkedIn post, email, search result, or ad card. Set
-  `channel:` in the front matter. Counters show the channel limits.
-- **Playbooks applied** lists the items of the document's final `## Playbooks applied` section.
-- **Approval** records your name, the time, and the SHA-256 of the exact text. Any edit clears it.
-
-`conquistador check` findings arrive as comments. `review poll` returns new comments, replies,
-suggestions, and the approval state. Per-project state, the Proof database, and document tokens
-stay in `.conquistador/review/`.
-
-## HTML in Lavish
-
-Review runs `lavish-axi@0.1.80` through `bunx`, or `npm exec` when Bun is absent. It sets
-`LAVISH_AXI_TELEMETRY=0` and `LAVISH_AXI_HOST=127.0.0.1` (Lavish otherwise also binds a Tailscale
-address), and gives each session its own state directory and free port. Nothing is
-installed globally. `review poll` is Lavish's long poll; keep it running in the foreground.
-
-The artifact kit has templates for an ad set, social posts, an email, a landing
-section, a funnel (Mermaid), and a campaign calendar.
-`conquistador review kit` lists them and copies one next to your deliverable.
-
-## Rules
-
-- An annotation or comment is a revision request.
-- An approval stamp is your decision for one exact text. The agent still asks before each send,
-  publish, or spend.
-- Review never uses hosted sharing. For a remote agent host, use `--no-open` and an authorized
-  private tunnel to the printed URL.
-
-Saving a lesson from review feedback needs separate approval. See [LEARNING.md](LEARNING.md).
+Comments request revisions. Ask before each send, publication or spend, even if a
+person accepted the draft. Saving a lesson needs [separate approval](LEARNING.md).

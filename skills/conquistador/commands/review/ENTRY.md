@@ -1,8 +1,7 @@
 # Review a deliverable with a human
 
-Use `conquistador review` to get human comments, suggestions, and an approval on a growth
-deliverable before it ships. Markdown opens in the FORSVN Proof fork. HTML opens in Lavish.
-Both run on the user's machine on `127.0.0.1`.
+Check Markdown locally and show the draft to the user in their agent or editor.
+Open HTML in Lavish for visual feedback. Only a person can accept a draft.
 
 ## Use this method
 

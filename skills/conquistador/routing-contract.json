@@ -3638,7 +3638,7 @@
     "review": {
       "name": "review",
       "label": "Open a deliverable for human review",
-      "description": "Open a deliverable for human review: Proof for Markdown, Lavish for HTML. Apply the feedback and report the approval state.",
+      "description": "Check Markdown locally or open HTML in Lavish. Ask a human to review the exact draft and apply their feedback.",
       "path": "skills/conquistador/commands/review/COMMAND.md",
       "kind": "meta",
       "explicitOnly": true,

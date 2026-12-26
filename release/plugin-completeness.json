@@ -400,7 +400,7 @@
     },
     {
       "path": "skills/conquistador/commands/architect/references/report-template.md",
-      "sha256": "7edb3ff760e3ba5a81b4f67ec348b1b3b306f187065aae97281963ab82bd4976"
+      "sha256": "b853682be64e8fcfbbac2bd6c90678be41bd8992a425564af769d3283e252b01"
     },
     {
       "path": "skills/conquistador/commands/architect/references/security-patterns.md",
@@ -588,7 +588,7 @@
     },
     {
       "path": "skills/conquistador/commands/brand/references/artifact-templates.md",
-      "sha256": "93db7b9b1d6c87c530c712ded9dad8a27ef0047f1f71929ace0a7429caec7531"
+      "sha256": "9648111e0a0efbcdc11e96c3cc7494897f6812d8e3e4653f0ae445e6007eb2cf"
     },
     {
       "path": "skills/conquistador/commands/brand/references/assets-inventory.md",
@@ -636,7 +636,7 @@
     },
     {
       "path": "skills/conquistador/commands/brand/references/format-conventions.md",
-      "sha256": "3b16d07ee52ad289212c3af8ac70e5945aae3d001dc296ed090c56e61a405ee6"
+      "sha256": "99e93f203650b847da9f647b38a800d6cdb5ee6436301c7dc40a941e406ce629"
     },
     {
       "path": "skills/conquistador/commands/brand/references/frame-direction.md",
@@ -1424,7 +1424,7 @@
     },
     {
       "path": "skills/conquistador/commands/creative/references/format-conventions.md",
-      "sha256": "674cde3907a4b742ea65f6e242909ce02aba60efeaef538fe47803332eb4fc6c"
+      "sha256": "968bac80ced01c26f0b8a3ebb391f6d51b1e9b5c8764ec0332333ed98f9320d4"
     },
     {
       "path": "skills/conquistador/commands/creative/references/graphic-brief-method.md",
@@ -1464,11 +1464,11 @@
     },
     {
       "path": "skills/conquistador/commands/creative/references/reviewable-artifact-contract.md",
-      "sha256": "fc3b099d9fa58b42e128af2bda8beedc29b69d91d9ff848d0b8290cfda5ab65b"
+      "sha256": "0b35e22627a7aa0e154c98b94db63832fc82806a552375eb4a60d74d7c8192f2"
     },
     {
       "path": "skills/conquistador/commands/creative/references/roughdraft-review-protocol.md",
-      "sha256": "7890a2ceab58b8593c57a563639dd99b7ad42cf27af3ea06246732498d56c777"
+      "sha256": "60074d46adb5c29b4b059679c6d7dc3022f21000b47e42742c9c39c07fd280e2"
     },
     {
       "path": "skills/conquistador/commands/creative/references/visual-rubric.md",
@@ -1636,7 +1636,7 @@
     },
     {
       "path": "skills/conquistador/commands/decide/references/report-template.md",
-      "sha256": "6e5ad5ef2a04f4ef2f85213054bd7fd2cc86882f8bf1ee2df8539366d1f4835b"
+      "sha256": "196bf481f58e725382d52b2459fa5bc0ad65fbf8147701314e4b5af78756a641"
     },
     {
       "path": "skills/conquistador/commands/diagnose/agents/critic-agent.md",
@@ -3108,11 +3108,11 @@
     },
     {
       "path": "skills/conquistador/commands/review/COMMAND.md",
-      "sha256": "3e7e803fb68248f3e87e4eaaaaa672938aafee47efd12c40135c9f40e4253213"
+      "sha256": "e456bdc8e65b46a3319ebcaf3232f6c19030e5edfe26bc8ca7c0fc3ec4acfdd2"
     },
     {
       "path": "skills/conquistador/commands/review/ENTRY.md",
-      "sha256": "880424a2545832f1c6b2a67e2077782bd1eefc03a3e5a20e2b24a9e67417d09c"
+      "sha256": "017e4fb8389736cb5fdac1bb826d2a54680b1d94c58fd513a9674c05e7329a8a"
     },
     {
       "path": "skills/conquistador/commands/seo/agents/ai-presence-agent.md",
@@ -3408,7 +3408,7 @@
     },
     {
       "path": "skills/conquistador/commands/shape/references/output-formats.md",
-      "sha256": "702a513335b841cf647109cc09f1d0e799173f61aea94991ac33cac33fa7fa76"
+      "sha256": "f9ccfa89494f4dcb273575a0f41b94b715db78a343c39d83c2e74918b7d30797"
     },
     {
       "path": "skills/conquistador/commands/shape/references/plan-review-modes.md",
@@ -3724,7 +3724,7 @@
     },
     {
       "path": "skills/conquistador/commands/video/references/format-conventions.md",
-      "sha256": "1605bdf7811d456980044e1085c067342cb361f9f285344a5d72589252ed8a5a"
+      "sha256": "87b82c0037652d8718178d64b723b343f90057ac9a80d32dfb39a3aa01d9979f"
     },
     {
       "path": "skills/conquistador/commands/video/references/hook-archetypes.md",
@@ -4404,7 +4404,7 @@
     },
     {
       "path": "skills/conquistador/plays/landing/references/format-conventions.md",
-      "sha256": "e979a25336eb2a843f807dc7d0746563748bdf0686af6045f3d5ac68346007e0"
+      "sha256": "aad7c567b4ebeb15643503e4c68518898c5acd2c77b3ba4cbe5a0c077d53cba8"
     },
     {
       "path": "skills/conquistador/plays/landing/references/handoff-formats.md",
@@ -4492,7 +4492,7 @@
     },
     {
       "path": "skills/conquistador/plays/lifecycle/references/format-conventions.md",
-      "sha256": "a159b77778639b0119bc4c6c3b475d496cfbc1f701f7e6c2f5bb3eee929e0a8b"
+      "sha256": "afcdb350886b853d3e77052ef81da75e19e81f9c1cdc436d0d52736137383317"
     },
     {
       "path": "skills/conquistador/plays/lifecycle/references/measurement.md",
@@ -4728,7 +4728,7 @@
     },
     {
       "path": "skills/conquistador/plays/trailer/references/format-conventions.md",
-      "sha256": "911807efa078cac9be75ca5591dbcfdd907d5f4db2028a2d0ef00966066fde67"
+      "sha256": "aff5a44d7cc51168540bd44ae105f2d77201d08c109f0b471730ae0f677eda3d"
     },
     {
       "path": "skills/conquistador/plays/trailer/references/interaction-grammar.md",
@@ -4952,7 +4952,7 @@
     },
     {
       "path": "skills/conquistador/routing-contract.json",
-      "sha256": "42ce7c505bda7ca6479bc65d2a5c251b86e2a0abaa95c8b605bbfc27b005eb16"
+      "sha256": "651f4dde57db213084798e1447c24421e629a46983179d816d30e989cbcd5f58"
     },
     {
       "path": "skills/conquistador/routing-overlay.json",
@@ -5036,7 +5036,7 @@
     },
     {
       "path": "skills/conquistador/standards/preview.md",
-      "sha256": "9851ccfe4ebb266e0d8fde39f41e8a775d5409fd74e90f07f145d2ddf553ebbc"
+      "sha256": "2d21a5b16ce5ab6fbc679face727f11b68b15d0c6b400e6c47f7eb7a6bb3ba2e"
     },
     {
       "path": "skills/conquistador/standards/quality.md",
@@ -5192,7 +5192,7 @@
     },
     {
       "path": "tools/search-index.json",
-      "sha256": "302faf8b1a3be55ed0f31ab527304b5de78921999a9c2bef8005aeda1add1e5a"
+      "sha256": "dff8b918d44fc7eb43e4b321cbccb535cb5c94ab9d54c1e5c51320d11843e5c5"
     },
     {
       "path": "tools/skills-mcp.mjs",

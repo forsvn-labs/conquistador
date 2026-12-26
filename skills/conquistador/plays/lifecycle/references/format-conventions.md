@@ -24,7 +24,7 @@ id: design-lifecycle-<slug>
 type: pipeline
 keywords: [lifecycle, retention, <flow-type>, activation, email-flow]
 decision_state: not_required  # pending | approved | denied | suggested | not_required
-review_tool: inline           # proof | inline | roughdraft | none
+review_tool: inline           # inline | roughdraft | none
 reviewed_at:                  # empty until reviewed
 reviewer:                     # empty until reviewed
 flow_type:                    # onboarding | activation | winback | churn-save

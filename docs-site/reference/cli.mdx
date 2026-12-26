@@ -244,14 +244,18 @@ Show which capabilities you can use through Executor, add an integration, or ver
 ### `conquistador review`
 
 ```sh
-conquistador review <file.md|file.html> [--no-open]
-conquistador review poll <file> [--json] [--wait <seconds>]
-conquistador review sync <file> [--force]
-conquistador review end <file>
+conquistador review <file.md> [--json]
+conquistador review <file.html> [--no-open]
+conquistador review poll <file.html>
+conquistador review sync <file.html>
+conquistador review end <file.html>
 conquistador review kit [<template> <destination.html>]
 ```
 
-Open a deliverable for human review. Markdown opens in Proof. HTML opens in Lavish. `poll` reads new comments, suggestions, and the approval. `sync` sends the revised source. `kit` lists or copies an artifact template.
+Check Markdown locally with the [copy checker](/check). Review the exact text
+and findings with a person in your agent or editor. The CLI leaves approval pending.
+Run the check again after edits. Only HTML uses Lavish sessions for annotations.
+Ask separately before sending, publishing or spending.
 
 ### `conquistador pin`
 
