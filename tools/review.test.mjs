@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const cli = fileURLToPath(new URL('../runtime/bin/conquistador.js', import.meta.url));
 
 function fixture(t) {
-  const cwd = mkdtempSync(join(tmpdir(), 'cq-review-'));
+  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'cq-review-')));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const home = join(cwd, 'home');
 
