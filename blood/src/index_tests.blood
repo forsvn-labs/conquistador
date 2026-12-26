@@ -1,0 +1,22 @@
+namespace conquistador
+
+test "a posting counts each document once and omits the summary from length" {
+    let index = new_index(["the"])
+    let fields = Fields {
+        name: "studies studies", path: "case studies", title: "studies",
+        summary: "the studies", body: "studies studies", size: 110, kind: "user",
+    }
+    assert add_documents(mut index, [fields]) == 1
+    let postings = index.postings.get("study")?
+    assert postings.len() == 1
+    assert postings[0].frequency == 10
+    assert index.length == 12
+    assert index.names.get("study")?.len() == 1
+    assert !index.postings.contains("the")
+}
+
+test "an empty index has no search results" {
+    let index = new_index([])
+    let query = Lookup { words: ["launch"], named: [true], search: true }
+    assert lookup(index, query)?.is_empty()
+}

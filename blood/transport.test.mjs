@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 import { gen, property } from '@anomaly/tear/pbt';
 import { propTest } from '@anomaly/tear/pbt/bun';
+import { loadRoutingContract } from '../tools/routing-contract.mjs';
 import { searchKnowledge } from '../tools/brief.mjs';
 
 const server = fileURLToPath(new URL('./dist/conquistador-mcp', import.meta.url));
@@ -73,30 +74,27 @@ test('a blocked client cannot hold the server open', async () => {
 
 const probes = ['seo', 'marketing', 'launch', 'app store', 'outbound outreach', 'Định vị', 'pricing strategy', 'product hunt', 'studies', 'podcasts', 'email', 'zzzunmatched'];
 
-const home = mkdtempSync(join(tmpdir(), 'cq-native-'));
-
-const playbooks = join(home, 'playbooks');
-
-mkdirSync(playbooks);
-
-writeFileSync(join(playbooks, 'case-studies.md'), '# Các nghiên cứu\n\nĐịnh vị. Caldera studies, pricing and outreach.');
-
 const queries = [...probes, 'caldera', 'a the or', 'ĐỊNH VỊ', 'sales copywriting', 'launch launch', 'campaign', 'sms'];
 
-function answers(words) {
+function answers(words, home) {
   const replies = session(start + ready + words.map(search).join(''), home);
 
   return replies.slice(1).map(reply => JSON.parse(reply.result.content[0].text));
 }
 
 test('resident index includes current local files without writing a derived disk cache', () => {
+  const home = mkdtempSync(join(tmpdir(), 'cq-native-'));
+
   try {
+    const playbooks = join(home, 'playbooks');
+    mkdirSync(playbooks);
+    writeFileSync(join(playbooks, 'case-studies.md'), '# Các nghiên cứu\n\nĐịnh vị. Caldera studies, pricing and outreach.');
     const expected = words => words.map(query => searchKnowledge(query, { playbooks: [playbooks], persistCache: false, packagedIndex: false }));
 
-    expect(answers(queries)).toEqual(expected(queries));
+    expect(answers(queries, home)).toEqual(expected(queries));
     expect(readdirSync(home)).toEqual(['playbooks']);
     writeFileSync(join(playbooks, 'case-studies.md'), '# Zebraquartz');
-    expect(answers(['zebraquartz'])[0][0].source).toBe('user');
+    expect(answers(['zebraquartz'], home)[0][0].source).toBe('user');
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
@@ -107,3 +105,44 @@ propTest('UTF-8 request IDs survive a full stdio round trip', { maxRuns: 12 }, p
     expect(session(frame(id, 'ping'))[0].id, 'same UTF-16 id').toBe(id);
   },
 ));
+
+test('an incomplete UTF-8 sequence waits for the next chunk', async () => {
+  const child = spawn(server, []);
+
+  try {
+    const id = 'à🧭';
+    const input = Buffer.from(frame(id, 'ping'));
+    const cut = input.indexOf('🧭') + 2;
+    const output = new Response(child.stdout).text();
+
+    child.stdin.write(input.subarray(0, cut));
+    await Bun.sleep(40);
+    child.stdin.end(input.subarray(cut));
+    expect(parse(await output)).toEqual([{ jsonrpc: '2.0', id, result: {} }]);
+  } finally { child.kill(); }
+});
+
+test('every play brief survives transport and native indexing unchanged', () => {
+  const home = mkdtempSync(join(tmpdir(), 'cq-brief-'));
+
+  try {
+    const calls = loadRoutingContract().plays.map(({ name, intents }, id) => frame(id + 1, 'tools/call', {
+      name: 'conquistador_brief', arguments: { task: 'Use Conquistador ' + name + ' for ' + intents[0] },
+    }));
+
+    const input = start + ready + calls.join('');
+
+    const baseline = spawnSync('node', [fileURLToPath(new URL('../mcp/server.mjs', import.meta.url))], {
+      cwd: home, env: { PATH: process.env.PATH, CONQUISTADOR_HOME: home, CONQUISTADOR_CACHE: home },
+      input, encoding: 'utf8', timeout: 30000, maxBuffer: 16 * 1024 * 1024,
+    });
+
+    expect(baseline.status, baseline.stderr).toBe(0);
+    const original = parse(baseline.stdout);
+
+    expect(original.length).toBe(calls.length + 1);
+
+    for (const reply of original.slice(1)) expect(reply.result.structuredContent.play).toBeTruthy();
+    expect(session(input, home)).toEqual(original);
+  } finally { rmSync(home, { recursive: true, force: true }); }
+}, 60000);
