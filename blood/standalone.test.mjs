@@ -25,7 +25,7 @@ function run(calls) {
     ];
 
     const result = spawnSync(path, [], {
-      cwd: home, env: { PATH: '', HOME: home, CONQUISTADOR_RECEIPT_KEY: key }, timeout: 20000,
+      cwd: home, env: { PATH: '', HOME: home, CONQUISTADOR_HOME: home, CONQUISTADOR_RECEIPT_KEY: key }, timeout: 20000,
       input: messages.map(m => JSON.stringify({ jsonrpc: '2.0', ...m })).join('\n') + '\n', encoding: 'utf8',
     });
 

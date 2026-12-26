@@ -9,8 +9,7 @@ extern service Deadline {
 @derive(Copy)
 struct Session { initialized: bool, ready: bool }
 
-@derive(Copy)
-struct WorkerClosed {}
+
 
 fn rpc_error(id: str, code: i64, message: str) -> str {
     let detail = std.json.encode(message)
@@ -29,35 +28,42 @@ fn valid_id(id: std.json.Value) -> bool {
     units <= 128
 }
 
-fn worker_line(mut child: std.sys.IoChild) -> str fails { std.sys.IoError, WorkerClosed } {
-    let buffer = std.bytes.Bytes.new()
-    loop {
-        if child.read_stdout_within(mut buffer, 30000000000)? == 0 || buffer.len() > 1048576 { fail WorkerClosed {} }
-        if buffer.byte(buffer.len() - 1) == 10 {
-            let line = buffer.to_str() ?? ""
-            if line.is_empty() { fail WorkerClosed {} }
-            return line.trim().clone()
-        }
+fn invoke(mut c: Catalog, mut runs: Map<str, Run>, id: str, method: str, params: std.json.Value) -> str needs { std.sys.Clock, std.sys.Random, std.sys.Env, std.sys.Fs } {
+    let result = match method {
+        "initialize" => {
+            let wanted = string(params, "protocolVersion")
+            let version = if c.lib.versions.contains(wanted) { wanted } else { "2025-11-25" }
+            std.text.join([r#"{"protocolVersion":"#, quote(version), r#","capabilities":{"tools":{},"prompts":{}},"serverInfo":{"name":"conquistador","title":"Conquistador","version":"#, quote(c.lib.version), r#"},"instructions":"#, quote(c.lib.instructions), "}"], "")
+        },
+        "tools/list" => std.text.join([r#"{"tools":"#, std.json.encode(c.lib.tools), "}"], ""),
+        "prompts/list" => {
+            let prompts = Vec.new<std.json.Value>()
+            for p in c.lib.prompts {
+                let obj = std.json.object()
+                for key in object_pairs(p) { if key != "text" { obj.push(key, field(p,key)) } }
+                prompts.push(obj.finish())
+            }
+            std.text.join([r#"{"prompts":"#, std.json.encode(prompts), "}"], "")
+        },
+        "prompts/get" => {
+            let p = find_named(c.lib.prompts, string(params, "name")) ?? { return rpc_error(id,-32602,"Unknown prompt") }
+            let product = clipped(string(field(params,"arguments"), "product"), 8000)
+            let text = string(p,"text").replace("{{product}}", if product.is_empty() { "my product" } else { product.clone() })
+            std.text.join([r#"{"description":"#, quote(string(p,"description")), r#","messages":[{"role":"user","content":{"type":"text","text":"#, quote(text), "}}]}"], "")
+        },
+        _ => {
+            let name = string(params,"name")
+            let definition = find_named(c.lib.tools,name) ?? { return rpc_error(id,-32602,"Invalid tool arguments") }
+            let args = if field(params,"arguments").is_null() { parse("{}") } else { field(params,"arguments") }
+            if !validate(definition,args) { return rpc_error(id,-32602,"Invalid tool arguments") }
+            let reply = try { dispatch(mut c,mut runs,name,args)? } catch { Issue { error } => tool_error(error) }
+            if reply.len() > 523264 { tool_error("Encoded text exceeds the response limit.") } else { reply }
+        },
     }
+    std.text.join([r#"{"jsonrpc":"2.0","id":"#, id.clone(), r#","result":"#, result, "}"], "")
 }
 
-// Private lockstep channel. Only the application worker may issue native
-// operations. Tool arguments from the public connection never select an op.
-fn invoke(mut index: Index, mut child: std.sys.IoChild, id: str, method: str, params: std.json.Value) -> str fails { std.sys.IoError, WorkerClosed } {
-    let args = std.json.encode(params)
-    child.write_all(std.bytes.of_str("[\"$method\",$args]\n"))?
-    loop {
-        let response = worker_line(mut child)?
-        if response.starts_with("!") {
-            let result = operation(mut index, response[1..])
-            child.write_all(std.bytes.of_str("$result\n"))?
-        } else {
-            return "{\"jsonrpc\":\"2.0\",\"id\":$id,$response}"
-        }
-    }
-}
-
-fn handle_frame(mut index: Index, mut session: Session, mut child: std.sys.IoChild, line: str) -> str fails { std.sys.IoError, WorkerClosed } {
+fn handle_frame(mut c: Catalog, mut runs: Map<str, Run>, mut session: Session, line: str) -> str needs { std.sys.Clock, std.sys.Random, std.sys.Env, std.sys.Fs } {
     let input = std.json.Value.parse(line) ?? { return rpc_error("null", -32700, "Invalid JSON") }
     let version = input.get("jsonrpc") ?? .Null
     let name = input.get("method") ?? .Null
@@ -84,7 +90,7 @@ fn handle_frame(mut index: Index, mut session: Session, mut child: std.sys.IoChi
     } else if method != "tools/list" && method != "tools/call" && method != "prompts/list" && method != "prompts/get" {
         return rpc_error(id, -32601, "Method not found")
     }
-    invoke(mut index, mut child, id, method, params)?
+    invoke(mut c,mut runs,id,method,params)
 }
 
 fn send_frame(frame: str) -> bool needs { std.sys.Stdio, Deadline } fails { std.sys.IoError } {
@@ -96,8 +102,10 @@ fn send_frame(frame: str) -> bool needs { std.sys.Stdio, Deadline } fails { std.
     ok
 }
 
-fn serve(mut child: std.sys.IoChild) needs { std.sys.Stdio, Deadline } fails { std.sys.IoError, WorkerClosed } {
-    let index = new_index([])
+fn mcp() needs { std.sys.Stdio, Deadline, std.sys.Clock, std.sys.Random, std.sys.Env, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Issue } {
+    std.sys.Process.ignore_sigpipe()
+    let c = catalog()?
+    let runs = Map.new<str, Run>()
     let session = Session { initialized: false, ready: false }
     let chunk = std.bytes.Bytes.new()
     let pending = std.bytes.Bytes.new()
@@ -105,7 +113,7 @@ fn serve(mut child: std.sys.IoChild) needs { std.sys.Stdio, Deadline } fails { s
         for i in 0..chunk.len() {
             let b = chunk.byte(i)
             if b == 10 {
-                let response = handle_frame(mut index, mut session, mut child, pending.to_str() ?? "")?
+                let response = handle_frame(mut c,mut runs,mut session,pending.to_str() ?? "")
                 if !send_frame(response)? { return }
                 pending.clear()
             } else if pending.len() == 65536 {
@@ -120,14 +128,3 @@ fn serve(mut child: std.sys.IoChild) needs { std.sys.Stdio, Deadline } fails { s
     if pending.len() > 0 { let _ = send_frame(rpc_error("null", -32700, "Incomplete JSONL frame"))? }
 }
 
-fn mcp() needs { std.sys.Process, std.sys.Env, std.sys.Stdio, Deadline } fails { std.sys.IoError, WorkerClosed } {
-    std.sys.Process.ignore_sigpipe()
-    let dir = std.path.parent(std.sys.Process.self_path()?) ?? "."
-    let cmd = std.sys.command(std.sys.Env.var("CONQUISTADOR_NODE") ?? "node")
-    std.sys.arg(mut cmd, "$dir/../worker.mjs")
-    let options = std.sys.SpawnOptions.piped()
-    options.stderr = .Inherit
-    let child = std.sys.spawn_io(cmd, options)?
-    defer child.abort()
-    serve(mut child)?
-}

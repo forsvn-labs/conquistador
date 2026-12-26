@@ -1,0 +1,169 @@
+namespace conquistador
+
+fn text_result(value: str) -> str {
+    "{\"content\":[{\"type\":\"text\",\"text\":${quote(value)}}]}"
+}
+fn structured(message: str, data: str) -> str {
+    "{\"content\":[{\"type\":\"text\",\"text\":${quote(message)}}],\"structuredContent\":$data}"
+}
+fn tool_error(message: str) -> str {
+    "{\"isError\":true,\"content\":[{\"type\":\"text\",\"text\":${quote(message)}}]}"
+}
+fn entry_only(name: str) -> bool {
+    !one_of(name, ["outreach","social","architect","build","ui","init","doctor","pin","connect","review","feedback","check","factcheck","vietnamese"])
+}
+fn promoted(name: str) -> bool {
+    one_of(name, ["position","diagnose","campaign","channels","funnel","pricing","copy"])
+}
+fn thin_play(name: str) -> bool { name != "spec" && name != "outbound" }
+
+fn method_list(c: Catalog) -> str {
+    let methods = Vec.new<str>()
+    let plays = Vec.new<str>()
+    for record in c.lib.methods {
+        let name = string(record, "name")
+        let file = if entry_only(name) { "ENTRY.md" } else { "COMMAND.md" }
+        methods.push("{\"method\":\"$name\",\"path\":\"conquistador/commands/$name/$file\"}")
+    }
+    for p in c.lib.plays {
+        let name = string(p, "name")
+        plays.push("{\"play\":\"$name\",\"path\":\"conquistador/plays/$name.md\"}")
+    }
+    "{\"guide\":\"conquistador/SKILL.md\",\"methods\":[${std.text.join(methods,",")}],\"plays\":[${std.text.join(plays,",")}]}"
+}
+
+fn file_list(c: Catalog, name: str) -> str fails { Issue } {
+    let paths = Vec.new<str>()
+    let folder = "conquistador/"
+    if find_named(c.lib.methods, name) is .Some(_) {
+        folder = "conquistador/commands/$name/"
+        if entry_only(name) { paths.push("${folder}ENTRY.md") }
+    } else if find_named(c.lib.plays, name) is .Some(_) {
+        paths.push("conquistador/plays/$name.md")
+        folder = "conquistador/plays/$name/"
+        if thin_play(name) { return "{\"files\":${std.json.encode(paths)}}" }
+    } else if name != "conquistador" { fail Issue { error: "Unknown method." } }
+    if paths.is_empty() || folder.starts_with("conquistador/plays/") {
+        for file in c.lib.files {
+            if !file.key.starts_with(folder) { continue }
+            if name == "conquistador" && (file.key.starts_with("conquistador/plays/") || file.key.starts_with("conquistador/commands/")) { continue }
+            if paths.len() >= 256 { fail Issue { error: "Too many files." } }
+            paths.push(file.key.clone())
+        }
+    }
+    "{\"files\":${std.json.encode(paths)}}"
+}
+
+fn rubric(c: Catalog, args: std.json.Value) -> str fails { Issue } {
+    let raw = read_resource(c, string(args,"rubric"))?
+    let first = raw.split_once("```json conquistador-gate\n") ?? { fail Issue { error: "This rubric's gate block is not readable." } }
+    let end = first.after.split_once("\n```") ?? { fail Issue { error: "Invalid rubric." } }
+    let result = process("{\"gate\":${end.before},\"input\":${std.json.encode(args)}}")
+    let err = string(parse(result), "error")
+    if !err.is_empty() { fail Issue { error: err } }
+    let report = parse(result)
+    let total = field(report,"total").as_f64()
+    let max = field(report,"max").as_f64()
+    let text = if total is .Some(t) && max is .Some(m) {
+        result.replace("\"total\":${std.json.encode(t)},\"max\":${std.json.encode(m)},", "\"total\":${decimal(t)},\"max\":${decimal(m)},")
+    } else { result.clone() }
+    structured(text,result)
+}
+
+fn stages(play: std.json.Value) -> Plan fails { Issue } {
+    let chain = field(play, "chain")
+    let steps = Vec.new<Stage>()
+    for i in 0..chain.len() {
+        let step = chain.at(i) ?? .Null
+        let name = string(step, "command")
+        steps.push(Stage { path: string(step, "path"), command: !name.is_empty(), conditional: !field(step,"when").is_null(), promoted: promoted(name) })
+    }
+    plan(Play { thin: thin_play(string(play,"name")), stages: steps })?
+}
+
+struct Run { name: str, results: Vec<Option<str>>, included: bool, expires: u64 }
+
+fn workflow(c: Catalog, mut runs: Map<str, Run>, args: std.json.Value) -> str needs { std.sys.Clock, std.sys.Random } fails { Issue } {
+    let now = std.sys.Clock.now()
+    for key in runs.keys() {
+        if runs.lookup(key) is .Some(old) && now >= old.expires { let _ = runs.remove(key) }
+    }
+    let token = string(args, "token")
+    let initial = !field(args,"play").is_null()
+    let action = if initial { "start" } else { string(args,"action") }
+    if initial && (args.len() != 1 || runs.len() >= 32) { fail Issue { error: "Start with only a play name. At most 32 runs can be active." } }
+    if !initial && !one_of(action, ["include","skip","complete"]) { fail Issue { error: "Use include, skip or complete." } }
+    let run = if initial {
+        Run { name: string(args,"play"), results: [], included: false, expires: 0 }
+    } else {
+        runs.get(token) ?? { fail Issue { error: "Use a current session token and an action." } }
+    }
+    let play = find_named(c.lib.plays, run.name) ?? { fail Issue { error: "Choose a bundled play from conquistador_methods." } }
+    let chain = field(play,"chain")
+    let conditions = Vec.new<bool>()
+    for i in 0..chain.len() { conditions.push(!field(chain.at(i) ?? .Null,"when").is_null()) }
+    let output = string(args,"result")
+    if clipped(output,8000) != output || (action != "complete" && !field(args,"result").is_null()) { fail Issue { error: "Only complete accepts a result, up to 8000 characters." } }
+    let next = advance(Advance { conditions, results: run.results.clone(), included: run.included, action, output })?
+    let pos = next.results.len()
+    let parts = Vec.new<str>()
+    parts.push("\"play\":${quote(run.name)},\"status\":${quote(next.status)},\"results\":${std.json.encode(next.results)}")
+    let fresh = ""
+    if pos < chain.len() {
+        let step = chain.at(pos) ?? .Null
+        let layout = stages(play)?
+        let path = layout.paths[pos]
+        for key in ["command","method","mode","when","for"] {
+            if field(step,key).is_str() { parts.push("${quote(key)}:${quote(string(step,key))}") }
+        }
+        if next.status == "active" { parts.push("\"guidance\":${quote(read_resource(c,path)?)}") }
+        let entropy = std.sys.Random.bytes(32) ?? { fail Issue { error: "Cannot create a session token." } }
+        fresh = std.enc.hex_32(std.crypto.sha256(entropy))[..32].clone()
+        parts.push("\"step\":${pos+1},\"path\":${quote(path)},\"token\":${quote(fresh)}")
+    }
+    let result = text_result("{${std.text.join(parts,",")}}")
+    if result.len() > 523264 { fail Issue { error: "Workflow response too large. Shorten your result." } }
+    let _ = runs.remove(token)
+    if !fresh.is_empty() { runs.insert(fresh, Run { name: run.name.clone(), included: next.included, results: next.results.clone(), expires: now + 3600000000000 }) }
+    result
+}
+
+fn validate(tool: std.json.Value, args: std.json.Value) -> bool {
+    if !args.is_object() { return false }
+    let schema = field(tool, "inputSchema")
+    for key in list(schema, "required") { if field(args,key).is_null() { return false } }
+    let properties = field(schema,"properties")
+    for key in object_pairs(args) {
+        let value = field(args,key)
+        let kind = string(field(properties,key), "type")
+        if kind == "string" && value.is_str() { continue }
+        if kind == "object" && value.is_object() { continue }
+        if kind == "integer" && value.is_number() { continue }
+        if kind == "array" && value.is_array() && list(args,key).len() == value.len() { continue }
+        return false
+    }
+    true
+}
+
+fn one_of(value: str, values: Vec<str>) -> bool { values.contains(value) }
+
+fn dispatch(mut c: Catalog, mut runs: Map<str, Run>, name: str, args: std.json.Value) -> str needs { std.sys.Fs, std.sys.Env, std.sys.Clock, std.sys.Random } fails { Issue } {
+    match name {
+        "conquistador_methods" => text_result(method_list(c)),
+        "conquistador_files" => text_result(file_list(c,string(args,"method"))?),
+        "conquistador_read" => {
+            let path = library_path(string(args,"path"),field(args,"from").as_str()) ?? { fail Issue { error: "Invalid path." } }
+            text_result(read_resource(c,path)?)
+        },
+        "conquistador_workflow" => workflow(c,mut runs,args)?,
+        "conquistador_score" => rubric(c,args)?,
+        "conquistador_brief" => { ensure_index(mut c); brief(c,args)? },
+        "conquistador_search" => {
+            let query = string(args,"query")
+            if query.trim().is_empty() || clipped(query,400) != query { fail Issue { error: "Supply a query of 1 to 400 characters." } }
+            ensure_index(mut c)
+            text_result(search_docs(c,query)?)
+        },
+        _ => fail Issue { error: "Unsupported tool." },
+    }
+}

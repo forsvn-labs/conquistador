@@ -40,7 +40,7 @@ fn without_extension(path: str) -> str {
     path[..dot].clone()
 }
 
-fn ingest(mut c: Catalog, id: u64) {
+fn ingest(mut c: Catalog, id: u64, key: str) {
     let doc = c.lib.files[id]
     let (_, _, body) = metadata(doc.raw)
     let headings = Vec.new<str>()
@@ -52,7 +52,7 @@ fn ingest(mut c: Catalog, id: u64) {
             headings.push(pair.after.trim().clone())
         }
     }
-    let path = without_extension(doc.key)
+    let path = without_extension(key)
     let fields = Fields {
         path: normalize(path, c.fold), name: normalize(std.path.file_name(path) ?? "", c.fold),
         title: normalize(std.text.join(headings, " "), c.fold),
@@ -75,7 +75,7 @@ fn local_text(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
     data.to_str() ?? ""
 }
 
-fn discover(mut c: Catalog, path: str, depth: u64, mut count: u64) needs { std.sys.Fs } {
+fn discover(mut c: Catalog, path: str, key: str, depth: u64, mut count: u64) needs { std.sys.Fs } {
     if count >= 4000 || depth > 8 { return }
     let stat = std.sys.Fs.stat(path) ?? { return }
     if stat.kind == .Dir {
@@ -83,7 +83,7 @@ fn discover(mut c: Catalog, path: str, depth: u64, mut count: u64) needs { std.s
         for entry in entries {
             if count >= 4000 { break }
             if entry.name.starts_with(".") || entry.name == "node_modules" || entry.kind == .Symlink { continue }
-            discover(mut c, "$path/${entry.name}", depth+1, mut count)
+            discover(mut c, "$path/${entry.name}", "$key/${entry.name}", depth+1, mut count)
         }
     } else if stat.kind == .File {
         if depth > 0 && !path.ends_with(".md") && !path.ends_with(".markdown") && !path.ends_with(".txt") { return }
@@ -93,14 +93,14 @@ fn discover(mut c: Catalog, path: str, depth: u64, mut count: u64) needs { std.s
         let id = c.lib.files.len()
         c.lib.files.push(Resource { key: path.clone(), raw, kind: "user", source: "user", title, summary })
         count += 1
-        ingest(mut c, id)
+        ingest(mut c, id, key)
     }
 }
 
 fn ensure_index(mut c: Catalog) needs { std.sys.Env, std.sys.Fs } {
     if c.loaded { return }
     for id in 0..c.lib.files.len() {
-        if !c.lib.files[id].kind.is_empty() { ingest(mut c, id) }
+        if !c.lib.files[id].kind.is_empty() { let key = c.lib.files[id].key.clone(); ingest(mut c, id, key) }
     }
     let home = std.sys.Env.var("HOME") ?? ""
     let folder = std.sys.Env.var("CONQUISTADOR_HOME") ?? "$home/.conquistador"
@@ -113,7 +113,7 @@ fn ensure_index(mut c: Catalog) needs { std.sys.Env, std.sys.Fs } {
     for root in roots {
         if root.is_empty() { continue }
         let path = std.sys.Fs.resolve(root.replace("~/", "$home/")) ?? { continue }
-        if seen.insert(path.clone()) { discover(mut c, path, 0, mut count) }
+        if seen.insert(path.clone()) { discover(mut c, path, std.path.file_name(path) ?? "", 0, mut count) }
     }
     c.loaded = true
 }
@@ -134,13 +134,19 @@ fn ranked(c: Catalog, query: str, search: bool) -> Vec<Hit> fails { Issue } {
 @derive(std.Json)
 struct Reference { path: str, source: str, kind: str, title: str, summary: str, score: f64 }
 
+// Compare the exact binary64 input against the half point before rounding.
+fn rounded(value: f64) -> f64 {
+    let whole = (value * 1000.0).floor()
+    if value.fma(1000.0, -whole) >= 0.5 { (whole + 1.0) / 1000.0 } else { whole / 1000.0 }
+}
+
 fn search_docs(c: Catalog, query: str) -> str fails { Issue } {
     let results = Vec.new<Reference>()
     for hit in ranked(c, query, true)? {
         if results.len() == 12 { break }
         let doc = c.lib.files[c.ids[hit.id]]
         let path = if doc.source == "user" { doc.key.clone() } else { "skills/${doc.key}" }
-        results.push(Reference { path, source: doc.source.clone(), kind: doc.kind.clone(), title: doc.title.clone(), summary: doc.summary.clone(), score: (hit.score * 1000.0 + 0.5).floor() / 1000.0 })
+        results.push(Reference { path, source: doc.source.clone(), kind: doc.kind.clone(), title: doc.title.clone(), summary: doc.summary.clone(), score: rounded(hit.score) })
     }
     std.json.encode(results)
 }

@@ -1,0 +1,248 @@
+namespace conquistador
+
+fn signal_matches(query: str, pattern: str) -> bool {
+    for group in pattern.split(" & ") {
+        let negative = group.starts_with("!")
+        let choices = group.strip_prefix("!") ?? group.clone()
+        let hit = false
+        for term in choices.split("|") {
+            let prefix = term.strip_suffix("*") ?? term.clone()
+            let needle = if term.ends_with("*") { " $prefix" } else { " $prefix " }
+            if query.contains(needle) { hit = true; break }
+        }
+        if hit == negative { return false }
+    }
+    true
+}
+
+fn route(c: Catalog, task: str) -> (str, bool) {
+    let query = " $task "
+    let explicit = query.contains(" conquistador ")
+    if explicit {
+        let tail = query.split_once(" conquistador ") ?? { return ("",false) }
+        let name = (tail.after.strip_prefix("run ") ?? tail.after.clone()).split(" ")[0].clone()
+        if find_named(c.lib.plays,name) is .Some(_) { return (name,true) }
+        if find_named(c.lib.methods,name) is .Some(_) { return (name,false) }
+    }
+    if query.contains("do not use conquistador") || query.contains("without conquistador") { return ("",false) }
+    for word in ["debug","refactor","unit test","typescript","fix the bug","implement the api","compile","fix a bug"] {
+        if query.contains(" $word ") && !explicit { return ("",false) }
+    }
+    let best: u64 = 0
+    let selected = ""
+    let play = false
+    for is_play in [true,false] {
+        let count = if is_play { c.lib.plays.len() } else { c.lib.methods.len() }
+        for i in 0..count {
+            let item = if is_play { c.lib.plays[i].clone() } else { c.lib.methods[i].clone() }
+            if field(item,"explicitOnly").as_bool() == .Some(true) { continue }
+            let score: u64 = 0
+            for phrase in list(item,"intents") {
+                let term = normalize(phrase,c.fold)
+                if query.contains(" $term ") && term.len() > score { score = term.len() }
+            }
+            for signal in list(item,"signals") {
+                if signal_matches(query, signal) { score += 12; break }
+            }
+            if score > best { selected = string(item,"name"); play = is_play; best = score }
+        }
+    }
+    (selected,play)
+}
+
+struct Reading { path: str, title: str, why: str, required: bool }
+struct Selection { entries: Vec<Reading>, deferred: Vec<str>, other: Vec<str>, used: u64, slots: u64 }
+
+fn take(mut chosen: Selection, doc: Resource, required: bool) {
+    let path = if doc.source == "user" { doc.key.clone() } else { "skills/${doc.key}" }
+    for r in chosen.entries { if r.path == path { return } }
+    if chosen.used + doc.raw.len() > 10000 || chosen.entries.len() >= 6 || (!required && chosen.slots >= 3) {
+        if required { chosen.deferred.push(path) }
+        return
+    }
+    let why = if doc.source == "user" { "Your playbook: ${doc.summary}" }
+        else if doc.kind == "checklist" { "Check the draft against these failure patterns before you answer." }
+        else if doc.summary.is_empty() { doc.title.clone() } else { doc.summary.clone() }
+    chosen.entries.push(Reading { path, title: doc.title.clone(), why, required })
+    chosen.used += doc.raw.len()
+    if !required { chosen.slots += 1 }
+}
+
+fn select_files(c: Catalog, method: std.json.Value, play: str, task: str, thin: bool) -> Selection fails { Issue } {
+    let command = string(method,"name")
+    let entry = string(method,"path").replace("/COMMAND.md","/ENTRY.md")
+    let first = Reading { path: entry, title: string(method,"label"), why: "selected command entry", required: false }
+    let chosen = Selection { entries: [first], deferred: [], other: [], used: 0, slots: 0 }
+    let required = Vec.new<str>()
+    if promoted(command) && command != "pricing" && command != "copy" {
+        required.push("skills/conquistador/commands/$command/references/growth-doctrine.md")
+    }
+    if command == "copy" && (task.contains("sales page") || task.contains("sales letter")) {
+        for leaf in ["sales-argument","headline-formulas","examples/direct-response-examples","copy-review"] {
+            required.push("skills/conquistador/commands/copy/references/$leaf.md")
+        }
+    }
+    if !thin { for key in list(method,"requiredResources") { required.push(key.clone()) } }
+    for path in required {
+        let key = path.strip_prefix("skills/") ?? path.clone()
+        if c.by_path.lookup(key) is .Some(id) { take(mut chosen,c.lib.files[id],true) }
+        else { chosen.deferred.push(path.clone()) }
+    }
+    let scores = Map.new<u64,f64>()
+    for hit in ranked(c,task,false)? { scores.insert(c.ids[hit.id],hit.score) }
+    let ranked_files = Vec.new<Hit>()
+    for id in c.ids {
+        let doc = c.lib.files[id]
+        if doc.kind == "process" || doc.kind == "integration" || doc.key == "conquistador/welcome.md" { continue }
+        let user = doc.source == "user"
+        let shared = doc.source == "shared"
+        let owned = doc.key.starts_with("conquistador/commands/$command/") || (!play.is_empty() && doc.key.starts_with("conquistador/plays/$play/"))
+        if !user && !shared && !owned { continue }
+        let channel = doc.kind == "channel" || doc.kind == "platform"
+        let stem = without_extension(std.path.file_name(doc.key) ?? "")
+        if channel && !task.contains(stem) { continue }
+        if thin && !user && !(channel && stem == "sms") { continue }
+        let score = (scores.get(id) ?? 0.0) * weight(doc.kind)
+        if user && score < 4.0 { continue }
+        if owned { score += 2.0 }
+        if channel { score += 12.0 } else if shared { score *= 0.55 }
+        if score > 0.5 { ranked_files.push(Hit { id, score }) }
+    }
+    ranked_files.sort_by(|a,b| { if a.score > b.score { .Less } else if a.score < b.score { .Greater } else { a.id.cmp(b.id) } })
+    let user_taken = false
+    for pass in 0..6 {
+        for hit in ranked_files {
+            let doc = c.lib.files[hit.id]
+            let category: u64 = if doc.source == "user" { 0 } else if doc.kind == "platform" || doc.kind == "channel" { 1 }
+                else if doc.source == "shared" || doc.kind == "example" { 6 }
+                else if doc.source == "play" { 2 } else if doc.kind == "playbook" { 3 }
+                else if doc.kind == "checklist" { 4 } else { 5 }
+            if category != pass { continue }
+            if pass == 0 && user_taken { continue }
+            take(mut chosen,doc,false)
+            if pass == 0 { user_taken = true }
+        }
+    }
+    if !thin {
+        for hit in ranked_files {
+            let doc = c.lib.files[hit.id]
+            let path = if doc.source == "user" { doc.key.clone() } else { "skills/${doc.key}" }
+            let seen = chosen.deferred.contains(path)
+            for r in chosen.entries { if r.path == path { seen = true } }
+            if !seen { chosen.other.push(path) }
+            if chosen.other.len() == 8 { break }
+        }
+    }
+    chosen
+}
+
+fn rules_for(command: str, thin: bool) -> str {
+    let lines = Vec.new<str>()
+    if thin {
+        if promoted(command) { lines.push("Apply the supplied requirements to the user's facts. Keep small edits small.") }
+        else { lines.push("Do the requested work in your own judgment from the user's facts. Keep small edits small.") }
+        lines.push("Never invent metrics, quotes, or product facts. Preserve host permissions for sending, publishing, spending, and account changes.")
+        lines.push("Return only the deliverable the user asked for.")
+    } else {
+        lines.push("Follow relevant method rules. Keep small edits small. Expand only the stage the user requested.")
+        lines.push("Never invent metrics, quotes, or product facts. Mark assumptions. Preserve host permissions for sending, publishing, spending, and account changes.")
+        lines.push("Lead with the deliverable the user asked for. Name sources when they help a decision; no mandatory playbook appendix.")
+        lines.push("Use conquistador_check for substantial marketing text, and conquistador_score only when reporting a rubric verdict. Neither proves factual accuracy or quality.")
+        lines.push("Deferred files are optional until their stage is needed. Use conquistador_read to expand one, or reuse complete guidance still present in the host context.")
+    }
+    if one_of(command,["funnel","diagnose","prioritize","channels","budget","campaign","shape","measure"]) {
+        lines.push("Tie the work to the funnel stage and metric it moves. Ask only for a missing fact that changes it; leave other gaps open.")
+        lines.push("Growth doctrine, for strategy, plans, or diagnosis: skills/conquistador/references/growth-doctrine.md.")
+    }
+    std.text.join(lines,"\n")
+}
+
+fn brief(c: Catalog, args: std.json.Value) -> str fails { Issue } {
+    let task = normalize(string(args,"task"),c.fold)
+    let context = string(args,"context").trim().replace("<!--","&lt;!--")
+    let compact = string(args,"size") == "compact"
+    if task.is_empty() || clipped(string(args,"task"),8000) != string(args,"task") || clipped(context,8000) != context || !one_of(string(args,"size"),["","full","compact"]) { fail Issue { error: "Check task, context and size." } }
+    let (selected,workflow_mode) = route(c,task)
+    if selected.is_empty() {
+        return structured("No Conquistador method matches this task. Continue with the user request without marketing guidance.",r#"{"action":"none","mode":"none","reason":"no-relevant-capability","inlined":[],"readNow":[],"readAtStep":[],"situational":[]}"#)
+    }
+    let mode = if workflow_mode { "workflow" } else { "command" }
+    let reason = if workflow_mode { "play" } else { "relevant-capability" }
+    let play = if workflow_mode { selected.clone() } else { "" }
+    let play_json = if workflow_mode { quote(play) } else { "null" }
+    let command = selected.clone()
+    let later = Vec.new<str>()
+    let start = ""
+    if workflow_mode {
+        let record = find_named(c.lib.plays,play) ?? { fail Issue { error: "Unknown play." } }
+        let layout = stages(record)?
+        let chain = field(record,"chain")
+        for i in 0..layout.paths.len() {
+            if i == layout.first {
+                command = string(chain.at(i) ?? .Null,"command")
+                start = "step ${i+1} of $play, "
+            } else { later.push("{\"step\":${i+1},\"path\":${quote(layout.paths[i])}}") }
+        }
+    }
+    let method = find_named(c.lib.methods,command) ?? { fail Issue { error: "Unknown command." } }
+    let thin = if workflow_mode { thin_play(play) } else { entry_only(command) }
+    let files = select_files(c,method,play,task,thin)?
+    let budget: u64 = if compact { 8000 } else { 16000 }
+    let header = "# Conquistador brief\n\nStart here: $start${string(method,"label")} [$command].\nScope: $mode. Apply only to the requested deliverable.\n\n\nRules for this task:\n${rules_for(command,thin)}\n"
+    let blocks = Vec.new<str>()
+    let evidence = Vec.new<str>()
+    let inline = Vec.new<str>()
+    let missing = files.deferred.clone()
+    let other = files.other.clone()
+    let status = if context.is_empty() { "absent" } else { "included" }
+    if !context.is_empty() { header.push("\n## Caller context\n\n$context\n") }
+    for path in missing {
+        evidence.push("{\"path\":${quote(path)},\"reason\":\"required by the command\",\"bytes\":0,\"sha256\":null,\"status\":\"deferred\",\"required\":true}")
+    }
+    for item in files.entries {
+        let path = item.path
+        let key = path.strip_prefix("skills/") ?? path.clone()
+        let raw = if c.by_path.lookup(key) is .Some(id) { c.lib.files[id].raw.clone() } else {
+            let local = ""
+            for doc in c.lib.files { if doc.source == "user" && doc.key == key { local = doc.raw.clone() } }
+            local
+        }
+        let body = raw.replace("\r\n","\n").trim().clone()
+        let hash = digest(body)
+        let flag = if item.required { ",\"required\":true" } else { "" }
+        if compact && !inline.is_empty() {
+            if item.required {
+                missing.push(path.clone())
+                evidence.push("{\"path\":${quote(path)},\"reason\":\"required by the command\",\"bytes\":0,\"sha256\":null,\"status\":\"deferred\",\"required\":true}")
+            } else { other.push(path.clone()) }
+            continue
+        }
+        let marker = "{\"id\":${quote(path)},\"status\":\"complete\",\"bytes\":${body.len()},\"sha256\":\"$hash\"}"
+        blocks.push("\n## ${item.title}\nFile: $path\n<!-- conquistador-file $marker -->\n$body\n<!-- /conquistador-file -->\n")
+        inline.push("{\"path\":${quote(path)},\"title\":${quote(item.title)}}")
+        evidence.push("{\"path\":${quote(path)},\"reason\":${quote(item.why)},\"bytes\":${body.len()},\"sha256\":\"$hash\",\"status\":\"included\"$flag}")
+    }
+    loop {
+        let note = if missing.is_empty() { "" } else { "\nRequired references not inlined (budget): ${std.text.join(missing,", ")}. Expand them with conquistador_read before the stage that uses them.\n" }
+        let deferred = missing.clone()
+        for path in other { deferred.push(path.clone()) }
+        let data = "{\"action\":\"brief\",\"mode\":\"$mode\",\"reason\":\"$reason\",\"command\":\"$command\",\"play\":$play_json,\"inlined\":[${std.text.join(inline,",")}],\"readNow\":[],\"readAtStep\":[${std.text.join(later,",")}],\"situational\":${std.json.encode(deferred)},\"provenance\":[${std.text.join(evidence,",")}],\"callerContextStatus\":\"$status\",\"budgetBytes\":$budget}"
+        let result = structured("$header$note${std.text.join(blocks,"")}",data)
+        if result.len() <= budget { return result }
+        if status == "included" {
+            status = "retained-by-caller"
+            let prefix = header.split_once("\n## Caller context") ?? { fail Issue { error: "Context too large." } }
+            header = prefix.before.clone()
+        } else if !other.is_empty() && other.len() > files.entries.len() - inline.len() {
+            let _ = other.pop() ?? ""
+        } else if !inline.is_empty() {
+            let _ = blocks.pop() ?? ""
+            let _ = inline.pop() ?? ""
+            let idx = inline.len()
+            let doc = files.entries[idx]
+            let pos = files.deferred.len() + idx
+            evidence[pos] = evidence[pos].replace("\"included\"","\"deferred\"")
+            if doc.required { missing.push(doc.path.clone()) } else { other.push(doc.path.clone()) }
+        } else { fail Issue { error: "Brief exceeds its budget." } }
+    }
+}

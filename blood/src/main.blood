@@ -37,7 +37,7 @@ fn operation(mut index: Index, text: str) -> str {
 
 @derive(Copy) struct RequestTooLarge {}
 
-pub fn main() fails { std.sys.IoError, std.Malformed, RequestTooLarge, WorkerClosed } {
+pub fn main() fails { std.sys.IoError, std.Malformed, RequestTooLarge, Issue } {
     provide { std.sys.Host, Deadline } {
         if std.sys.Env.arg(0) != .Some("--engine") { return mcp()? }
         let data = std.bytes.Bytes.new()
