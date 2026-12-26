@@ -1,0 +1,146 @@
+namespace conquistador
+
+fn metadata(raw: str) -> (str, str, str) {
+    let body = raw.trim().clone()
+    let title = ""
+    let summary = ""
+    if body.starts_with("---\n") && body[4..].contains("\n---") {
+        let meta = body[4..].split_once("\n---") ?? { return ("", "", body) }
+        for line in meta.before.lines() {
+            let pair = line.split_once(":") ?? { continue }
+            let value = pair.after.trim().clone()
+            if value.starts_with("\"") && value.ends_with("\"") && value.len() > 1 { value = value[1..value.len()-1].clone() }
+            if pair.before == "title" { title = value.clone() }
+            if pair.before == "summary" || (pair.before == "description" && summary.is_empty()) { summary = value.clone() }
+        }
+        body = meta.after.clone()
+    }
+    if title.is_empty() {
+        for line in body.lines() {
+            if line.starts_with("# ") || line.starts_with("## ") || line.starts_with("### ") {
+                let pair = line.split_once(" ") ?? { continue }
+                title = pair.after.trim().clone()
+                break
+            }
+        }
+    }
+    if summary.is_empty() {
+        for part in body.split("\n\n") {
+            let p = part.trim()
+            if p.is_empty() || p.starts_with("#") || p.starts_with("```") || p.starts_with("|") || p.starts_with("<!--") { continue }
+            summary = p.replace("\n", " ")
+            break
+        }
+    }
+    (title, clipped(summary.replace("*", "").replace("_", "").replace("`", ""), 220), body)
+}
+
+fn without_extension(path: str) -> str {
+    let dot = path.rfind(".") ?? { return path.clone() }
+    path[..dot].clone()
+}
+
+fn ingest(mut c: Catalog, id: u64) {
+    let doc = c.lib.files[id]
+    let (_, _, body) = metadata(doc.raw)
+    let headings = Vec.new<str>()
+    headings.push(doc.title.clone())
+    for line in body.lines() {
+        if headings.len() >= 13 { break }
+        if line.starts_with("# ") || line.starts_with("## ") || line.starts_with("### ") {
+            let pair = line.split_once(" ") ?? { continue }
+            headings.push(pair.after.trim().clone())
+        }
+    }
+    let path = without_extension(doc.key)
+    let fields = Fields {
+        path: normalize(path, c.fold), name: normalize(std.path.file_name(path) ?? "", c.fold),
+        title: normalize(std.text.join(headings, " "), c.fold),
+        summary: normalize(doc.summary, c.fold), body: normalize(clipped(body, 40000), c.fold),
+        kind: doc.kind.clone(), size: doc.raw.len(),
+    }
+    c.ids.push(id)
+    let _ = add_documents(mut c.index, [fields])
+}
+
+fn local_text(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd = std.sys.Fs.open(path, .ReadNonBlockNoFollow)?
+    defer { std.sys.Fs.close(move fd) ?? {} }
+    let stat = std.sys.Fs.stat_fd(fd)?
+    if stat.kind != .File || stat.len > 262144 { return "" }
+    let data = std.bytes.Bytes.new()
+    while std.sys.Fs.read_some(fd, mut data)? > 0 {
+        if data.len() > 262144 { return "" }
+    }
+    data.to_str() ?? ""
+}
+
+fn discover(mut c: Catalog, path: str, depth: u64, mut count: u64) needs { std.sys.Fs } {
+    if count >= 4000 || depth > 8 { return }
+    let stat = std.sys.Fs.stat(path) ?? { return }
+    if stat.kind == .Dir {
+        let entries = std.sys.Fs.list(path) ?? { return }
+        for entry in entries {
+            if count >= 4000 { break }
+            if entry.name.starts_with(".") || entry.name == "node_modules" || entry.kind == .Symlink { continue }
+            discover(mut c, "$path/${entry.name}", depth+1, mut count)
+        }
+    } else if stat.kind == .File {
+        if depth > 0 && !path.ends_with(".md") && !path.ends_with(".markdown") && !path.ends_with(".txt") { return }
+        let raw = local_text(path) ?? { return }
+        if raw.is_empty() || raw.contains("\0") { return }
+        let (title, summary, _) = metadata(raw)
+        let id = c.lib.files.len()
+        c.lib.files.push(Resource { key: path.clone(), raw, kind: "user", source: "user", title, summary })
+        count += 1
+        ingest(mut c, id)
+    }
+}
+
+fn ensure_index(mut c: Catalog) needs { std.sys.Env, std.sys.Fs } {
+    if c.loaded { return }
+    for id in 0..c.lib.files.len() {
+        if !c.lib.files[id].kind.is_empty() { ingest(mut c, id) }
+    }
+    let home = std.sys.Env.var("HOME") ?? ""
+    let folder = std.sys.Env.var("CONQUISTADOR_HOME") ?? "$home/.conquistador"
+    let roots = (std.sys.Env.var("CONQUISTADOR_PLAYBOOKS") ?? "").split(":")
+    let config = parse(local_text("$folder/config.json") ?? "")
+    for path in list(config, "playbooks") { roots.push(path.clone()) }
+    roots.push("$folder/playbooks")
+    let count: u64 = 0
+    let seen = Set.new<str>()
+    for root in roots {
+        if root.is_empty() { continue }
+        let path = std.sys.Fs.resolve(root.replace("~/", "$home/")) ?? { continue }
+        if seen.insert(path.clone()) { discover(mut c, path, 0, mut count) }
+    }
+    c.loaded = true
+}
+
+fn ranked(c: Catalog, query: str, search: bool) -> Vec<Hit> fails { Issue } {
+    let seen = Set.new<str>()
+    let words = Vec.new<str>()
+    let named = Vec.new<bool>()
+    for word in terms(normalize(query, c.fold), c.index.stop) {
+        if seen.insert(word.clone()) {
+            words.push(word.clone())
+            named.push(!c.lib.generic.contains(word))
+        }
+    }
+    lookup(c.index, Lookup { words, named, search })?
+}
+
+@derive(std.Json)
+struct Reference { path: str, source: str, kind: str, title: str, summary: str, score: f64 }
+
+fn search_docs(c: Catalog, query: str) -> str fails { Issue } {
+    let results = Vec.new<Reference>()
+    for hit in ranked(c, query, true)? {
+        if results.len() == 12 { break }
+        let doc = c.lib.files[c.ids[hit.id]]
+        let path = if doc.source == "user" { doc.key.clone() } else { "skills/${doc.key}" }
+        results.push(Reference { path, source: doc.source.clone(), kind: doc.kind.clone(), title: doc.title.clone(), summary: doc.summary.clone(), score: (hit.score * 1000.0 + 0.5).floor() / 1000.0 })
+    }
+    std.json.encode(results)
+}

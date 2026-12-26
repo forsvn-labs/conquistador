@@ -1,0 +1,9 @@
+namespace conquistador
+
+test "bundled catalog loads with no worker" {
+    let c = catalog()?
+    assert c.lib.tools.len() == 9
+    assert c.lib.plays.len() == 21
+    assert normalize("CÁC ĐỊNH VỊ", c.fold) == "cac dinh vi"
+    assert read_resource(c, "conquistador/SKILL.md")?.len() > 100
+}
