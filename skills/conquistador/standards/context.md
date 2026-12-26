@@ -9,8 +9,7 @@ Every command starts from the project's durable context.
 | `PRODUCT.md` | Product truth: users, purpose, positioning, constraints, evidence on hand | `/conquistador init`, or Impeccable's `init` (same headings) |
 | `GROWTH.md` | Growth truth: funnel, goals, audience, channels, proof, voice, limits, stack | `/conquistador init` |
 
-The files live at the project root; a child app's own file wins. The brief lists both files
-first; otherwise run `conquistador context --json`.
+The files live at the project root; a child app's own file wins. Read them with the host and pass relevant approved facts as `context` to `conquistador_brief`.
 
 ## Read
 

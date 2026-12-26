@@ -39,4 +39,4 @@ Research and plan only. Never post, contact a community or creator, spend or cha
 
 Optional. Any tool that meets the requirement is fine.
 
-Analytics and ad-account exports can supply owned results. A search or fetch tool can check current platform rules and where buyers gather. A word counter, such as `conquistador check --max-words N`, counts the deliverable before handoff.
+Analytics and ad-account exports can supply owned results. A search or fetch tool can check current platform rules and where buyers gather. A word counter, such as `conquistador_check` with `maxWords`, counts the deliverable before handoff.

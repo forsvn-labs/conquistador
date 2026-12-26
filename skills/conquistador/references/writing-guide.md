@@ -96,7 +96,7 @@ Judgment calls. The checker reports heavy use as advisory, never as a failure.
 
 ### Fix every time
 
-`conquistador check` warns on the first six. Replace each with the concrete thing.
+`conquistador_check` warns on the first six. Replace each with the concrete thing.
 
 - Stock verbs and adjectives: unlock (`ai-unlock`), elevate (`ai-elevate`), seamless
   (`ai-seamless`), delve (`ai-delve`), game-changer or revolutionary (`ai-game-changer`).
@@ -134,5 +134,5 @@ Fix these when they weaken the piece. Keep a single instance that does a job.
 2. Check facts. Trace every number, name, customer, quote, and capability to a supplied source. Use
    a quote or a customer name only with consent. Narrow or mark a claim you cannot trace, or ask for
    the evidence. [The safety standard](../standards/safety.md) owns these rules.
-3. Run `conquistador check` on substantial text. It flags tells and unsupported claims; it does not
+3. Run `conquistador_check` on substantial text. It flags tells and unsupported claims; it does not
    prove the copy is true or works.

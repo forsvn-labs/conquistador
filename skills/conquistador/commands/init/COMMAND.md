@@ -10,11 +10,9 @@ metadata:
 Record what is true about the product and its growth once. Every later command reads it.
 `init` writes `PRODUCT.md` and `GROWTH.md`. It does not write strategy, copy, or plans.
 
-When `conquistador` is not on PATH, run `npx @forsvn/conquistador` in its place.
-
 ## 1. Load the current state
 
-Run `conquistador context --json`. It returns the project root and the existing context files.
+Inspect the project root and existing context files with the host.
 
 | State | Do this |
 |---|---|
@@ -29,7 +27,7 @@ both and ask which is true.
 
 ## 2. Explore before you ask
 
-Run `conquistador signals --json` once. Then read what it points to. Read enough that the user
+Inspect the project documentation and recent changes. Read enough that the user
 does not repeat a known fact:
 
 - Product docs, `README.md`, and existing `PRODUCT.md`, `GROWTH.md`, and `DESIGN.md`.
@@ -151,13 +149,13 @@ Bottleneck: [The stage that loses the most downstream value, or Open]
 - Approvals: [who approves sends, publishes, and spend]
 
 ## Stack
-[Connected tools by job: analytics, CRM, email, ads, payments, CMS. Run `conquistador connect` to
+[Connected tools by job: analytics, CRM, email, ads, payments, CMS. Use host settings to
 add or verify a tool. Record only tools the user confirmed.]
 ```
 
 ## 6. Add the .gitignore block
 
-Run `conquistador context --gitignore`. It adds this block once and updates it in place later:
+If the project uses these temporary files, add the following block once with user approval.
 
 ```gitignore
 # conquistador:start

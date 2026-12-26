@@ -62,7 +62,7 @@ Return a single markdown document with exactly these sections:
 - Estimated compression: [X-Y]%
 
 ## Checker Cross-Check
-- `conquistador check` `ai-*` findings: [rule id, severity, line, snippet — or "none"]
+- `conquistador_check` `ai-*` findings: [rule id, severity, line, snippet — or "none"]
 - Contradictions between this diagnosis and the checker: [list or "none"]
 
 ## Change Log
@@ -89,7 +89,7 @@ Return a single markdown document with exactly these sections:
 
 **Scan order** (most obvious tells first):
 
-1. **Checker** — run `conquistador check` on the text and record every `ai-*` finding.
+1. **Checker** — run `conquistador_check` on the text and record every `ai-*` finding.
 2. **Hard Tells** — every tell in `writing-guide.md` § Fix every time. The guide is the source of truth; do not keep a parallel list here.
 3. **Soft Tells** — every tell in `writing-guide.md` § Judge in context.
 4. **Advisories** — heavy em dashes, exclamation marks, emoji bullets, or triplets (`writing-guide.md` § Punctuation and form). A single em dash, a colon list, or a contrast with the reader's real alternative is not a violation.

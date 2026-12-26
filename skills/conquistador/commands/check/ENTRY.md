@@ -1,8 +1,12 @@
 # Check marketing copy
 
-`conquistador check` runs fixed rules over marketing text. It uses no model and no key, and
-it gives the same result every time. List the rules with `conquistador check --rules`. The full
-catalog with sources is at https://conquistador.app/docs/check.
+Call `conquistador_check` before handing over a draft. Send one deliverable
+at a time as `text`. Read the actual text through an authorized host tool
+if the user supplied a file or URL. Never pass the file path as the draft.
+
+Supply the intended `channel`, the `format` (markdown, text, or html),
+the factual `context`, and `maxWords` if a word limit applies. Report
+errors and warnings. A clean check cannot establish factual accuracy.
 
 ## Use this method
 

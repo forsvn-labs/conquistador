@@ -5,7 +5,7 @@ reach yet. Set up only what this task needs, then continue the task.
 
 ## Inventory first
 
-Check the repository, host tools, configured MCP servers, and `conquistador connect --json`
+Check the repository, host tools, configured MCP servers, and available integrations
 before you ask the user. For each system the task needs, note:
 
 | Field | Note |
@@ -32,7 +32,7 @@ Call the live provider for writes and for data that only the provider has.
 
 ## Check before use
 
-- Executor: `conquistador connect verify` with one bounded read for the capability.
+- Executor: verify access with one bounded read for the capability.
 - CLI: the executable, its version, and the target account.
 - Data: a small sample that keeps units, dates, and the source.
 - Write: a draft, a sandbox, or a dry run, with the final payload shown before approval.

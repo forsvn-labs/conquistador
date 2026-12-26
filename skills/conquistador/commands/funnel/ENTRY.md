@@ -34,4 +34,4 @@ Analysis only. Never spend, change a target in a live system or contact anyone w
 
 Optional. Any tool that meets the requirement is fine.
 
-A spreadsheet, calculator or script can verify the arithmetic. Analytics, CRM or billing exports can supply observed rates. A word counter, such as `conquistador check --max-words N`, counts the deliverable before handoff.
+A spreadsheet, calculator or script can verify the arithmetic. Analytics, CRM or billing exports can supply observed rates. A word counter, such as `conquistador_check` with `maxWords`, counts the deliverable before handoff.

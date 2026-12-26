@@ -1,6 +1,6 @@
 ---
 name: conquistador
-description: Plan launches and growth, create GTM and sales work, update visual docs, and manage Conquistador setup, hooks, connections, and workflows. Skip unrelated coding.
+description: Plan launches and growth, create GTM and sales work, update visual docs, and manage Conquistador setup, connections, and workflows. Skip unrelated coding.
 license: MIT
 ---
 

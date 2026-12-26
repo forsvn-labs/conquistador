@@ -18,11 +18,11 @@ Frontmatter `date:` field uses ISO 8601 (`YYYY-MM-DD`) for machine-readable cons
 
 ## Typography and tells (critic Hard Tell gate)
 
-The [writing guide](../../writing-guide.md) owns these rules; `conquistador check` enforces its warnings.
+The [writing guide](../../writing-guide.md) owns these rules; `conquistador_check` enforces its warnings.
 
 | Rule | Detection | Severity |
 |---|---|---|
-| Fix every time tells | `conquistador check` `ai-*` warnings, plus the rest of `writing-guide.md` § Fix every time | Hard Tell: auto-FAIL |
+| Fix every time tells | `conquistador_check` `ai-*` warnings, plus the rest of `writing-guide.md` § Fix every time | Hard Tell: auto-FAIL |
 | "It's not just X, it's Y" | `ai-not-just`. A contrast with the reader's real, named alternative is allowed. | Hard Tell |
 | Heavy em dashes | `ai-em-dash`: three or more at over one per 100 words. One or two are fine. | Advisory |
 | Empty rhetorical question hooks | Paragraph-leading `Sound familiar?`, `The best part?` | Soft Tell |
