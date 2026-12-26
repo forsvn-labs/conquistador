@@ -1,0 +1,84 @@
+namespace conquistador
+
+@derive(std.Json)
+struct Receipt {
+    sha256: str, clean: bool, blocking: u64, channel: str, format: str,
+    contextSha256: Option<str>, maxWords: Option<u64>, signature: Option<str>,
+}
+
+fn context_hash(args: std.json.Value) -> Option<str> {
+    let context = string(args,"context").trim().clone()
+    if context.is_empty() { .None } else { .Some(digest(context)) }
+}
+
+fn signature(receipt: Receipt, key: str) -> Option<str> {
+    if key.is_empty() { return .None }
+    let parts = Vec.new<str>()
+    parts.push(quote(receipt.sha256))
+    parts.push(std.json.encode(receipt.clean))
+    parts.push(std.json.encode(receipt.blocking))
+    parts.push(quote(receipt.channel))
+    parts.push(quote(receipt.format))
+    parts.push(std.json.encode(receipt.contextSha256))
+    if receipt.maxWords is .Some(n) { parts.push(std.json.encode(n)) }
+    let payload = "[${std.text.join(parts,",")}]"
+    .Some(std.enc.hex_32(std.crypto.hmac_sha256(std.bytes.of_str(key),std.bytes.of_str(payload))))
+}
+
+fn channel_name(raw: str) -> str {
+    let name = raw.trim().lower().replace(" ","-").replace("_","-")
+    match name {
+        "twitter" | "tweet" | "tweets" | "thread" | "x-post" | "x-thread" => "x",
+        "li" | "linkedin-post" => "linkedin",
+        "newsletter" | "edm" | "nurture" | "drip" | "mail" | "emails" | "lifecycle" => "email",
+        "lp" | "homepage" | "landing-page" | "page" | "home" => "landing",
+        "rsa" | "adwords" | "google-ad" | "search-ads" | "ppc" | "sem" | "google" => "google-ads",
+        "facebook" | "fb" | "instagram" | "ig" | "meta" | "meta-ad" | "facebook-ads" => "meta-ads",
+        "blog" | "longform" | "articles" => "article",
+        "x" | "linkedin" | "email" | "landing" | "google-ads" | "meta-ads" | "article" | "social" | "web" | "general" => name,
+        _ => "",
+    }
+}
+
+fn word_limit(args: std.json.Value) -> Option<u64> fails { Issue } {
+    let limit = field(args,"maxWords")
+    if !limit.is_null() {
+        let n = limit.as_u64() ?? 0
+        if n == 0 || n > 10000 { fail Issue { error: "maxWords must be a whole number from 1 to 10000." } }
+        return .Some(n)
+    }
+    .None
+}
+
+@derive(std.Json)
+struct Verification { valid: bool, clean: bool, signed: bool, reason: str }
+priv fn verified(valid: bool, clean: bool, signed: bool, reason: str) -> str {
+    let result = std.json.encode(Verification { valid, clean, signed, reason: reason.clone() })
+    structured(result,result)
+}
+
+fn verify_draft(args: std.json.Value, key: str) -> str fails { Issue } {
+    let receipt = std.json.decode<Receipt>(std.json.encode(field(args,"receipt"))) ?? { fail Issue { error: "Pass the receipt object exactly as conquistador_check returned it." } }
+    let signed = receipt.signature is .Some(_)
+    let limit = word_limit(args)?
+    if receipt.sha256.len() != 64 || receipt.sha256 != digest(string(args,"text").replace("\r\n","\n")) {
+        return verified(false,false,signed,"The text changed after the check. Check the final text again.")
+    }
+    let channel = channel_name(string(args,"channel"))
+    if field(args,"channel").is_str() && (channel.is_empty() || channel != receipt.channel) {
+        return verified(false,false,signed,"The check used channel ${receipt.channel}, not $channel.")
+    }
+    if field(args,"context").is_str() && receipt.contextSha256 != context_hash(args) {
+        return verified(false,false,signed,"The check did not use the expected context. Check the text again with that context.")
+    }
+    if limit is .Some(n) && receipt.maxWords != limit {
+        let used = if receipt.maxWords is .Some(m) { "word limit $m" } else { "no word limit" }
+        return verified(false,false,signed,"The check used $used, not $n.")
+    }
+    let expected = signature(receipt,key) ?? { return verified(true,receipt.clean,false,"The text matches. The receipt is unsigned, so its clean flag is not proven.") }
+    let actual = receipt.signature ?? ""
+    if !std.crypto.ct_eq(std.bytes.of_str(expected),std.bytes.of_str(actual)) {
+        return verified(false,false,false,"The signature does not match: this server did not issue the receipt, or it was changed.")
+    }
+    verified(true,receipt.clean,true,if receipt.clean { "The text matches a clean check." } else { "The text matches a check that found ${receipt.blocking} blocking findings." })
+}

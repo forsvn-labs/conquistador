@@ -66,3 +66,26 @@ test('one executable serves all nine tools without a runtime or checkout', () =>
   expect(changed.structuredContent.valid).toBe(false);
   expect(outside.isError).toBe(true);
 });
+
+test('checks catch unsupported claims, channel limits, placeholders and changed inputs', () => {
+  const text = 'Keep the first line.';
+  const receipt = issueReceipt(text, { clean: true, blocking: 0, channel: 'general', format: 'markdown', maxWords: 10, context: 'proof' }, key);
+
+  const [clean, bad, long, email, forged, mismatch, wordLimit, html] = run([
+    ['check', { text }],
+    ['check', { text: 'Unlock 50% faster delivery. TODO', context: 'Delivery by courier.' }],
+    ['check', { text: 'x'.repeat(281), channel: 'x' }],
+    ['check', { text: 'Get started', channel: 'email' }],
+    ['verify', { text, receipt: { ...receipt, clean: false } }],
+    ['verify', { text, receipt, context: 'different' }],
+    ['verify', { text, receipt, maxWords: 5 }],
+    ['check', { text: '<p>One two</p><script>hidden text</script>', format: 'html', maxWords: 2 }],
+  ]).map(row => row.structuredContent);
+
+  expect(clean.clean).toBe(true);
+  expect(bad.findings.map(f => f.rule)).toEqual(expect.arrayContaining(['ai-unlock', 'claim-number-unsourced', 'claim-placeholder', 'claim-not-in-context']));
+  expect(long.findings.some(f => f.rule === 'x-length')).toBe(true);
+  expect(email.findings.some(f => f.rule === 'email-unsubscribe-missing')).toBe(true);
+  expect([forged.valid, mismatch.valid, wordLimit.valid]).toEqual([false, false, false]);
+  expect(html.findings.some(f => f.rule === 'over-word-limit')).toBe(false);
+});

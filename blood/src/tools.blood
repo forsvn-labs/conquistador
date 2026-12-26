@@ -157,6 +157,8 @@ fn dispatch(mut c: Catalog, mut runs: Map<str, Run>, name: str, args: std.json.V
         },
         "conquistador_workflow" => workflow(c,mut runs,args)?,
         "conquistador_score" => rubric(c,args)?,
+        "conquistador_check" => check_draft(c,args,std.sys.Env.var("CONQUISTADOR_RECEIPT_KEY") ?? "")?,
+        "conquistador_verify" => verify_draft(args,std.sys.Env.var("CONQUISTADOR_RECEIPT_KEY") ?? "")?,
         "conquistador_brief" => { ensure_index(mut c); brief(c,args)? },
         "conquistador_search" => {
             let query = string(args,"query")

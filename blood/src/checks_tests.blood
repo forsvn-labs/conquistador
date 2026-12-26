@@ -1,0 +1,11 @@
+namespace conquistador
+
+test "the native matcher accepts every bundled phrase rule" {
+    let c = catalog()?
+    for rule in c.lib.rules {
+        let pattern = string(rule,"pattern")
+        if !pattern.is_empty() {
+            let _ = regex.compile_pcre_with(pattern, regex.PcreOptions { case_insensitive: true }) ?? { dbg(string(rule,"id")); assert false; continue }
+        }
+    }
+}
