@@ -33,7 +33,7 @@ for shared brand rules, voice and icon builds.
 ## Colors
 
 - Use [Night camp](BINARY.md#night-camp) for docs. Match `docs-*` to the [Mintlify theme](../docs-site/docs.json).
-- Keep the terminal background under the user's control. The other colors above belong to the [installer](../tools/installer-tui.mjs).
+- Keep the terminal background under the user's control.
 - Show status in words so success and failure remain distinct with `NO_COLOR=1`.
 
 ## Typography
@@ -43,16 +43,13 @@ for shared brand rules, voice and icon builds.
 
 ## Layout
 
-- In a wide terminal, show the selection beside the list. In a narrow one, use a single column and a count.
-- Wrap long lines. Keep the current row in view and preserve selections during resize.
-- Let the terminal and Mintlify set spacing and corners. There are no shared size tokens here.
+Keep the installed path on one line. Use the host’s terminal or settings editor for setup.
 
 ## Components
 
-- In **Agents**, keep Space for selection, Enter to continue, `/` for search and `?` for help.
-- In **Review**, show **Unchanged** and **Undo** before a person confirms.
-- In **Done**, give a start command for the selected agent. Explain any failed step and how to recover.
-- Keep `--plain` and `TERM=dumb` usable without screen controls. See [installer checks](../tools/e2e/installer.mjs).
+- Print the installed path after a successful install.
+- Explain installation failures on standard error. Preserve the previous executable when a check fails.
+- Reserve server standard output for MCP messages. Keep help and version output available on explicit request.
 
 ## Do's and Don'ts
 
@@ -67,7 +64,8 @@ for shared brand rules, voice and icon builds.
 | Summit | Project and plugin icons | production | [Summit icon](BINARY.md#summit-icon) | [0.14.0](https://github.com/forsvn-labs/conquistador/releases/tag/v0.14.0) |
 | Night camp | Docs | production | [Palette](BINARY.md#night-camp) | [Docs change](https://github.com/forsvn-labs/conquistador/pull/140) |
 | Tangerine v1 | Docs | retired | [Retired palettes](BINARY.md#retired-palettes) | Replaced by Night camp. |
-| Four steps | Installer | production | [Terminal reference](BINARY.md#terminal-and-code) | [Install flow](../INSTALL.md#install) uses its own colors. |
+| Native | Installer | production | [Terminal reference](BINARY.md#terminal-and-code) | Print the [installed path](../INSTALL.md#install). |
+| Four steps | Installer | retired | [Terminal reference](BINARY.md#terminal-and-code) | Replaced by the [native install](../INSTALL.md#install). |
 | Terminal defaults | CLI output | production | [Terminal reference](BINARY.md#terminal-and-code) | [Plain output](../INSTALL.md#install) respects terminal settings. |
 | Marigold next step, Ember warning, Haze hint | CLI output | candidate | [Terminal and code](BINARY.md#terminal-and-code) | Not adopted. |
 
@@ -75,10 +73,10 @@ for shared brand rules, voice and icon builds.
 
 | Surface | Where in code | Canvas page |
 | --- | --- | --- |
-| Project and plugin icons | [npm and Codex artwork](../assets/README.md) | [Brand: Summit](BINARY.md#summit-icon) |
+| Project and plugin icons | [Plugin artwork](../assets/README.md) | [Brand: Summit](BINARY.md#summit-icon) |
 | Docs | [Theme](../docs-site/docs.json), [logos](../docs-site/logo/), [favicon](../docs-site/favicon.svg) | [Brand: Night camp](BINARY.md#night-camp) |
-| Installer | [Full screen](../tools/installer-tui.mjs) | [Brand: Terminal and code](BINARY.md#terminal-and-code) |
-| CLI output | [Entry point](../runtime/bin/conquistador.js) | [Brand: Terminal and code](BINARY.md#terminal-and-code) |
+| Installer | [Native installer](../install.sh) | [Brand: Terminal and code](BINARY.md#terminal-and-code) |
+| CLI output | [Entry point](../blood/src/main.blood) | [Brand: Terminal and code](BINARY.md#terminal-and-code) |
 
 ## Taste and rationale
 

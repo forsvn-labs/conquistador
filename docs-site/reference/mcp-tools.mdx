@@ -68,6 +68,7 @@ From 0.4.0 in the local server. Checks a draft with the [copy check](/check) rul
 | `channel` | `x`, `linkedin`, `email`, `landing`, `google-ads`, `meta-ads`, `article`, `social`, `web`, or `general` | No | Where the text goes. Sets the channel rules. Omit for general rules only |
 | `format` | `markdown`, `html`, or `text` | No | How to read the text. Default `markdown` |
 | `context` | string, at most 8,000 characters | No | The facts that you sent to `conquistador_brief`. Numbers and customer names in the draft that the context lacks are flagged as `claim-not-in-context` |
+| `maxWords` | integer from 1 to 10,000 | No | The requested word limit. An over-limit draft has a blocking finding. |
 
 | Output | Description |
 |---|---|
@@ -88,6 +89,7 @@ From 0.4.0 in the local server. For hosts: confirm that a final draft is the exa
 | `receipt` | object | Yes | The `receipt` from `conquistador_check` |
 | `context` | string, at most 8,000 characters | No | The context that the check had to use. A receipt from a check without it is not valid |
 | `channel` | string, at most 40 characters | No | The channel that the check had to use |
+| `maxWords` | integer from 1 to 10,000 | No | Require the same word limit that was used for the check. |
 
 | Output | Description |
 |---|---|

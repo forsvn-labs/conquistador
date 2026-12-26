@@ -5,7 +5,7 @@ Conquistador is a native MCP server written in Blood. It includes 21 plays,
 local search, draft checks, and rubric scoring. Your agent supplies the model.
 You decide what to publish, send, or spend.
 
-## Get started
+## Quick start
 
 The native release is in development. From a Git checkout with Blood 0.0.19,
 Make, and Python 3, run the following commands.
@@ -21,7 +21,7 @@ path with no arguments. Restart the connection, then ask your agent to
 
 [Install and configure the server](INSTALL.md) · [Run a play](blood/README.md#run-a-play) · [Move from the earlier CLI](MIGRATION.md)
 
-## How it works
+## Explore
 
 1. `conquistador_brief` selects guidance for your task and facts.
 2. `conquistador_workflow` runs a play in order. The agent decides whether
@@ -34,4 +34,12 @@ path with no arguments. Restart the connection, then ask your agent to
 The executable runs locally without a checkout, Node, or Python. It keeps
 searches and workflow state in memory. Save results before restarting.
 
-[Tool reference](docs-site/reference/mcp-tools.mdx) · [Build and test](CONTRIBUTING.md) · [Release history](CHANGELOG.md) · [MIT license](LICENSE)
+[Tool reference](docs-site/reference/mcp-tools.mdx) · [Release history](CHANGELOG.md)
+
+## Contributing
+
+[Build and test the server](CONTRIBUTING.md) with `make check`.
+
+## License
+
+[MIT](LICENSE) · [Third-party notices](NOTICE.md)

@@ -2,59 +2,25 @@
 
 ## Start
 
-Use Node 22.18 or later and a coding agent you have signed in to. In your
-project folder, run `npx conquistador@latest` or `bunx conquistador@latest`.
-Review the install, then run `/conquistador init` **in the agent**. Check the
-funnel in `GROWTH.md` before you ask for a draft.
-
-See the [usage guide](../docs/USAGE.md), [command and play reference](../docs/README-REFERENCE.md),
-[install routes](../INSTALL.md) and [illustrated guides](https://conquistador.app/docs).
+[Install the native server](../INSTALL.md), then add its absolute path to your
+agent. Use a plain request such as “Use Conquistador to plan a product launch.”
+The plugin also provides shortcuts for common methods.
 
 ## Features
 
 ### Install for a coding agent
 
-1. Run `npx conquistador@latest install`. In **Agents**, press Space to select agents and Enter to continue.
-2. In **Review**, press `o` for **More options**. Choose project scope if you want the install here only.
-3. Confirm **Install**. In **Done**, follow the start command for your agent.
+1. Run `make install` from a prepared source checkout.
+2. Register the printed path as a stdio command with no arguments.
+3. Restart the connection and call `conquistador_methods`.
 
-**Result:** The terminal lists each install and its checks. A failed step does not cancel the others.
+**Result:** Your agent can use nine tools and four prompts.
 
-**Example:** `npx conquistador@latest --providers=codex --scope=project --dry-run` prints the project plan without writing files.
+**Example:** `Use Conquistador launch for my scheduling app.`
 
-**Tip:** For scripts, inspect `--json` output. Use `-y` to apply a reviewed plan.
+**Tip:** Use `--version` in the terminal to check which executable you installed.
 
-**Limits:** The installer supports [16 agents](../INSTALL.md#install). Without a terminal or `-y`, a normal install prints the plan and exits with code 2.
-
-### Choose a skill, plugin or local server
-
-1. For a single skill folder, run `npx conquistador@latest skills`. For a native plugin, run `npx conquistador@latest plugins`.
-2. Review the target and confirm. For a local MCP client instead, set the server command to `npx` and its arguments to `conquistador@latest` and `mcp`.
-3. Reopen the agent or refresh the client's tool list.
-
-**Result:** The agent exposes Conquistador, or the MCP client lists tools such as `conquistador_brief`.
-
-**Example:** `npx conquistador@latest mcp` waits for protocol requests on standard input.
-
-**Tip:** Use the [standalone MCP guide](../INSTALL.md#standalone-mcp) if your client needs a configuration file.
-
-**Limits:** Skills add no hooks or MCP server. Native plugins support Claude Code, Codex, Grok, Cursor and Copilot CLI.
-
-### Update, repair or remove an install
-
-1. Run `npx conquistador@latest` again to open the manager.
-2. For repairs, choose **Check and repair** on the home menu.
-3. To update or remove one install, open **Settings** → **Installed items**.
-   Select an item and press Enter to check its path and scope.
-4. Press `u` to update or `r` to remove. Check which agents share the folder before you confirm.
-
-**Result:** The manager shows the outcome for each selected item.
-
-**Example:** `npx conquistador@latest doctor --fix` attempts repairs. Use `npx conquistador@latest update` or `npx conquistador@latest remove` for the other actions.
-
-**Tip:** From **Installed items**, press Esc to return to the home menu. Use `--plain` for line prompts.
-
-**Limits:** Removing a shared skill can affect several agents.
+**Limits:** A local session ends when the process exits. Save your results before updates.
 
 ### Record your funnel
 
@@ -125,53 +91,14 @@ See the [usage guide](../docs/USAGE.md), [command and play reference](../docs/RE
 
 ### Check a draft
 
-1. Save the text as `draft.md`. Run `npx conquistador@latest check --channel email --max-words 74 draft.md`.
-2. Fix the reported claims, wording, links or channel issues. Run the check again.
+1. Pass the exact draft and approved facts to `conquistador_check`.
+2. Correct unsupported claims and check the final text again.
+3. Ask a person to review it. Use `conquistador_verify` to confirm that the receipt matches.
 
-**Result:** The terminal shows the line, rule and suggested fix. Exit 2 means findings. Exit 1 means a target could not be scanned.
+**Result:** The agent can show findings and a receipt for the checked version.
 
-**Example:** `npx conquistador@latest check --max-words 5 README.md` reports `over-word-limit` for this project's README.
+**Example:** `{"text":"Try the booking calendar.","channel":"email","maxWords":120}`
 
-**Tip:** Run `conquistador check --rules` with the installed CLI for the [rule list](../docs/CHECK.md). For MCP, use `conquistador_check` with `maxWords`.
+**Tip:** Supply the expected context, channel, and word limit when verifying the receipt.
 
-**Limits:** The rules use no model. They cannot verify every claim. A waiver cannot remove the word limit.
-
-### Connect a hosted agent
-
-1. Add `https://mcp.forsvn.com/mcp` in the client. Sign in with OAuth or use a named API key.
-2. For a key, install the CLI with `npm i -g conquistador`, run `conquistador login`, then `conquistador keys create ci-bot`.
-3. Save the key when it appears. Configure the client and refresh its tools.
-
-**Result:** The client lists the hosted tools. `conquistador keys list` shows key names and use dates.
-
-**Example:** `conquistador keys revoke ci-bot` stops that key only.
-
-**Tip:** Give each agent, app or job its own key. See [installation](../INSTALL.md) before you log out.
-
-**Limits:** A key appears only once. Finish sign-in before you change keys. Concurrent writes can lose a change.
-
-### Add tools to a server app
-
-1. Run `npm i @forsvn/conquistador` in the app folder.
-2. Import `createConquistador`. Register its `tools` and `instructions` with the agent. Pass requests to `callTool`.
-
-**Result:** Calls return `content` and, where available, `structuredContent`. Check `isError` before using a result.
-
-**Example:** `node --input-type=module -e 'import {createConquistador} from "@forsvn/conquistador"; console.log(createConquistador().tools.length)'` prints `8` in 0.16.1.
-
-**Tip:** See the [app guide](../docs/APP-INTEGRATION.md) for a `conquistador_brief` call or an MCP mount with `@forsvn/conquistador/mcp`.
-
-**Limits:** Your app provides authentication, context, model access and approval.
-
-### Check a proposed method
-
-1. In a source checkout, follow [Distill](../docs/DISTILL.md) to prepare private notes. Compare each request with its intended command.
-2. Run the route check. Review missing targets and mismatches separately. Check dated facts before proposing a change.
-
-**Result:** The route report shows where a request takes the wrong path. The freshness check flags overdue or invalid dates.
-
-**Example:** `node tools/distill.mjs routes --notes ./notes` checks a prepared notes folder. `node tools/freshness.mjs` checks the bundled methods.
-
-**Tip:** Use the [review intervals](../docs/META-WATCH.md#5-check-freshness) to decide which sources to revisit.
-
-**Limits:** Keep notes outside public source. Routing does not measure writing quality. Changes to craft rules need human comparisons.
+**Limits:** An unsigned receipt confirms the text match only. A check cannot prove a claim or authorize delivery.

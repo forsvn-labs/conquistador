@@ -2,21 +2,15 @@
 
 ## 2026-12-26
 
-**Shipped:** Nothing shipped today. The development branch includes local Markdown review and a standalone Blood MCP server with nine tools, including draft checks and step-by-step plays.
+**Shipped:** No public release today. The development branch now builds Conquistador as one native MCP executable. The desktop app is retired.
 
-**For people:** The desktop app is retired. You can check a draft locally without installing an editor. Review the
-exact draft in your agent or editor. A person still makes the decision. HTML review
-continues to use Lavish. You can now copy the native server to a compatible Mac and run it without Node. It keeps
-playbook searches and workflow results in memory. Save the results before
-restarting to pick up edited playbooks.
+**For people:** Connect the executable to your agent. You can search the library, run 21 plays step by step, and check a draft without installing Node. Save your results before reconnecting. A person still decides what can go out.
 
-**Next:** The release maintainer should include the new review command in the next
-release. On older versions, use `conquistador check draft.md` and review the text
-with a person. Reviewers still need to compare growth advice on real tasks.
+**Next:** Verify Linux builds and try the draft release on clean hosts before publishing. Test open-ended briefs and representative drafts with users.
 
-**Blocked:** The Eve maintainer needs a new adapter and a plan for active sessions before upgrading.
+**Blocked:** The Eve maintainer needs a new adapter and a plan for active sessions before upgrading. Existing hosted and npm clients still use earlier releases. The native server supports local connections. Hosted accounts and active sessions have not moved.
 
-**Proof:** [Try it](FEATURES.md#check-a-draft) · [Native MCP](../blood/README.md) · [Standalone test](../blood/smoke.py) · [Transport and index checks](../blood/transport.test.mjs) · [Workflow runs](../blood/workflows.test.mjs) · [Score comparison](../blood/parity.test.mjs) · [Review guide](../docs/PREVIEW.md) · [Offline checks](../tools/review.test.mjs) · [End-to-end test](../tools/e2e/review.mjs) · [Work list](#work-list)
+**Proof:** [Try it](FEATURES.md#install-for-a-coding-agent) · [Install](../INSTALL.md) · [Native server](../blood/README.md) · [End-to-end checks](../tests/native.py) · [Installer checks](../tests/distribution.py) · [Release workflow](../.github/workflows/native.yml) · [Migration](../MIGRATION.md) · [Work list](#work-list)
 
 ## 2026-12-13
 
@@ -30,12 +24,12 @@ The owner also decided to keep the tested wording for `copy`, `position`, `diagn
 
 **Blocked:** The Eve maintainer needs a new adapter and a plan for active sessions before upgrading.
 
-**Proof:** [Length check decision](../docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-hard-length-check) · [Eve compatibility](../hosts/eve/runtime/README.md#eve-190-compatibility) · [Work list](#work-list)
+**Proof:** [Length check decision](../docs/RFC-REQUIREMENTS-SKILLS.md#batch-2-hard-length-check) · [Eve compatibility](https://github.com/forsvn-labs/conquistador/blob/d4ec1815ee423670a4835777d082999c92390f2e/hosts/eve/runtime/README.md#eve-190-compatibility) · [Work list](#work-list)
 
 ### Work list
 
-- [Executor beta.79](../hosts/executor/README.md#explicit-native-smoke) passed local native checks.
-  [Eve stays at 0.80.1](../hosts/eve/runtime/README.md#eve-190-compatibility) pending an adapter and session migration.
+- [Executor beta.79](https://github.com/forsvn-labs/conquistador/blob/d4ec1815ee423670a4835777d082999c92390f2e/hosts/executor/README.md#explicit-native-smoke) passed local native checks.
+  [Eve stays at 0.80.1](https://github.com/forsvn-labs/conquistador/blob/d4ec1815ee423670a4835777d082999c92390f2e/hosts/eve/runtime/README.md#eve-190-compatibility) pending an adapter and session migration.
 
 ### Next
 
@@ -47,7 +41,7 @@ The owner also decided to keep the tested wording for `copy`, `position`, `diagn
 - Human blind tests for distilled craft candidates. No craft change before verdicts. See [DISTILL](../docs/DISTILL.md).
 - Free space before changing the routing rules. Only 24 bytes remain below the 90% threshold.
 - Use one Durable Object per user to prevent a sign-in from overwriting a key change.
-- Fix two existing [docs checks](../tools/e2e/docs-site.mjs): document `maxWords` for both MCP tools and reconcile `over-word-limit` with the rule list.
+- Fix two existing [docs checks](https://github.com/forsvn-labs/conquistador/blob/d4ec1815ee423670a4835777d082999c92390f2e/tools/e2e/docs-site.mjs): document `maxWords` for both MCP tools and reconcile `over-word-limit` with the rule list.
 
 ### Backlog
 
@@ -108,7 +102,7 @@ The owner also decided to keep the tested wording for `copy`, `position`, `diagn
 
 **Blocked:** Not recorded
 
-**Proof:** [PR #125](https://github.com/forsvn-labs/conquistador/pull/125) · [0.13.1](https://github.com/forsvn-labs/conquistador/releases/tag/v0.13.1) · [Try it](FEATURES.md#connect-a-hosted-agent)
+**Proof:** [PR #125](https://github.com/forsvn-labs/conquistador/pull/125) · [0.13.1](https://github.com/forsvn-labs/conquistador/releases/tag/v0.13.1) · [Try it](https://github.com/forsvn-labs/conquistador/blob/d4ec1815ee423670a4835777d082999c92390f2e/.horsemen/FEATURES.md#connect-a-hosted-agent)
 
 ## 2026-11-13
 
@@ -132,7 +126,7 @@ The owner also decided to keep the tested wording for `copy`, `position`, `diagn
 
 **Blocked:** Not recorded
 
-**Proof:** [PR #121](https://github.com/forsvn-labs/conquistador/pull/121) · [Try it](FEATURES.md#check-a-proposed-method)
+**Proof:** [PR #121](https://github.com/forsvn-labs/conquistador/pull/121) · [Try it](https://github.com/forsvn-labs/conquistador/blob/d4ec1815ee423670a4835777d082999c92390f2e/.horsemen/FEATURES.md#check-a-proposed-method)
 
 ## 2026-11-10
 
@@ -170,4 +164,4 @@ The owner also decided to keep the tested wording for `copy`, `position`, `diagn
 
 **Blocked:** Not recorded
 
-**Proof:** [PR #112](https://github.com/forsvn-labs/conquistador/pull/112) · [0.12.0](https://github.com/forsvn-labs/conquistador/releases/tag/v0.12.0) · [Try it](FEATURES.md#check-a-proposed-method) · [Try it](FEATURES.md#check-a-draft)
+**Proof:** [PR #112](https://github.com/forsvn-labs/conquistador/pull/112) · [0.12.0](https://github.com/forsvn-labs/conquistador/releases/tag/v0.12.0) · [Try it](https://github.com/forsvn-labs/conquistador/blob/d4ec1815ee423670a4835777d082999c92390f2e/.horsemen/FEATURES.md#check-a-proposed-method) · [Try it](FEATURES.md#check-a-draft)
