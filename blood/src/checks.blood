@@ -74,7 +74,11 @@ fn extract(args: std.json.Value, max_words: Option<u64>) -> Draft fails { Issue 
     let fence = false
     let words: u64 = 0
     let crossed: u64 = 0
-    for line in raw.lines() {
+    let raw_lines = raw.split("\n")
+    let skip_target = false
+    for i in 0..raw_lines.len() {
+        let line = raw_lines[i]
+        if skip_target { lines.push(""); skip_target = false; continue }
         let s = line.trim().clone()
         if front {
             if !lines.is_empty() && s == "---" { front = false }
@@ -91,10 +95,23 @@ fn extract(args: std.json.Value, max_words: Option<u64>) -> Draft fails { Issue 
             continue
         }
         if fence || s.is_empty() || s.starts_with("<!--") { lines.push(""); continue }
-        let plain = if format == "markdown" { strip_matches(r#"`[^`]+`|\]\([^)]*\)|^\s*\[[^\]]+\]:\s+\S+"#,s)? } else { s.clone() }
+        let plain = s.clone()
+        if format == "markdown" {
+            if s.starts_with("[") && !s.starts_with("[^") && s.contains("]:") {
+                let pair = s.split_once("]:") ?? { continue }
+                if !pair.after.trim().is_empty() { lines.push(""); continue }
+                if i+1 < raw_lines.len() && matches(r#"^\s*(?:<[^>]*>|\S+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*$"#,raw_lines[i+1])? {
+                    skip_target = true
+                    lines.push("")
+                    continue
+                }
+            }
+            if s.contains("](") { plain = strip_matches(r#"\]\([^)]*\)"#,s)? }
+        }
         for word in plain.split_whitespace() {
+            if word.starts_with("[^") && (word.ends_with("]") || word.ends_with("]:")) { continue }
             for ch in word.chars() {
-                if (ch >= 48 && ch <= 57) || (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122) || (ch > 127 && ch < 8192) || (ch >= 12288 && ch < 55296) { words += 1; break }
+                if std.text.is_alphanumeric(ch) { words += 1; break }
             }
         }
         lines.push(plain)
@@ -119,14 +136,22 @@ fn add_finding(mut results: Vec<Finding>, rule: std.json.Value, line: u64, snipp
 fn phrase_checks(mut results: Vec<Finding>, rule: std.json.Value, draft: Draft) fails { Issue } {
     let m = matcher(string(rule,"pattern"),string(rule,"flags").contains("i"))?
     let id = string(rule,"id")
+    let source = draft.source.split("\n")
+    let previous = ""
     for i in 0..draft.lines.len() {
         let line = draft.lines[i]
         if line.is_empty() { continue }
+        let before = previous.clone()
+        previous = line.clone()
         let hit = m.try_is_match(std.bytes.of_str(line)) ?? { fail Issue { error: "Draft exceeds the match budget." } }
         if !hit { continue }
-        if id.starts_with("claim-") && id != "claim-placeholder" && matches(r#"https?://|\[\d+\]|\b(?:according to|source:|survey of|data from|study by|as of|measured by)\b"#,draft.source)? { continue }
-        if id == "claim-guarantee" && matches(r#"\d+[- ]day|\b(terms|policy|refund within)\b"#,line)? { continue }
-        if id == "claim-urgency" && matches(r#"\d+ (days?|hours?)|\d{4}-\d{2}-\d{2}|\d+\s?(am|pm)"#,line)? { continue }
+        if one_of(id,["claim-number-unsourced","claim-superlative","claim-proven","claim-absolute","claim-vague-proof"]) {
+            if i < source.len() && source[i].contains("http") { continue }
+            if matches(r#"https?://|\[\^?[\w-]+\]|<sup>|†|‡|\(source|\bsources?:|according to|\b(?:survey|study|report|audit|benchmark|analysis|data) (?:by|from|of)\b|\bas of (?:\w+ )?\d"#,"$before $line")? { continue }
+        }
+        if id == "ai-effortless" && matches(r#"\b\d+\s*(?:steps?|clicks?|minutes?|mins?|seconds?|secs?)\b"#,line)? { continue }
+        if id == "claim-guarantee" && matches(r#"\d+[- ]day|\b(terms|policy|refund within|see)\b|\*$|†"#,line)? { continue }
+        if id == "claim-urgency" && matches(r#"\d+ (days?|hours?)|\d{4}-\d{2}-\d{2}|\d+\s?(am|pm)|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d+"#,line)? { continue }
         add_finding(mut results,rule,i+1,line)
     }
 }
@@ -149,7 +174,7 @@ fn document_check(id: str, d: Draft, urls: Vec<str>) -> bool fails { Issue } {
         "meta-title-length" => chars_count(title) > 60,
         "meta-title-missing" => title.is_empty(),
         "meta-description-missing" => description.is_empty(),
-        "meta-description-length" => chars_count(description) > 160,
+        "meta-description-length" => chars_count(description) > 155,
         "email-subject-missing" => subject.is_empty(),
         "email-subject-length" => chars_count(subject) > 60 || subject.split_whitespace().len() > 9,
         "email-preheader-missing" => !d.meta.contains("preheader") && !d.meta.contains("preview"),
@@ -186,13 +211,13 @@ fn document_check(id: str, d: Draft, urls: Vec<str>) -> bool fails { Issue } {
         "ai-colon-label" => matches(r#"(?m)^[a-z][\w .'-]{0,38}:\s+(?!https?://)"#,body)?,
         "ai-false-range" => matches(r#"\bfrom [a-z ]+ to [a-z ]+ to [a-z ]+"#,body)?,
         "ai-triplet" => spans(r#"\w{3,15},\s+\w{3,15},?\s+and\s+\w{3,15}"#,body)?.len() >= 3,
-        "ai-emoji-bullets" => matches("(?m)^(🚀|✅|🔥|👉|💡|✨|📌)",body)?,
-        "ai-negation-list" => spans(r#"\b(no|not|never)\s+"#,body)?.len() >= 3,
+        "ai-emoji-bullets" => spans("(?m)^(🚀|✅|🔥|👉|💡|✨|📌)",body)?.len() >= 3,
+        "ai-negation-list" => matches(r#"(?:^|[.,;!?]\s+)(?:no|zero|without)\s+[^.,;!?]{1,30}[.,;]\s+(?:no|zero|without)\s+[^.,;!?]{1,30}[.,;]\s+(?:(?:no|zero|without)\s|just\s)"#,body)?,
         "ai-math-letters" => { for code in body.chars() { if code >= 119808 && code <= 120831 { return true } }; false },
-        "ai-engagement-bait" => matches(r#"agree\?|thoughts\?|comment below|drop a comment|repost if"#,body)?,
-        "ai-empty-comment" => matches(r#"^(great post|love this|well said|so true|totally agree)[!. ]*$"#,body)?,
-        "ai-verb-bullets" => spans(r#"(?m)^[-*] [a-z]+ing\b"#,d.source)?.len() >= 3,
-        "ai-intensifiers" => spans(r#"\b(very|really|extremely|incredibly|absolutely|truly)\b"#,body)?.len() >= 3,
+        "ai-engagement-bait" => matches(r#"(?:^|\n)(?:(?:agree|thoughts|am i wrong|who else|right|anyone else)\?\s*$|(?:repost|share|save) (?:this|if)\b)"#,body)?,
+        "ai-empty-comment" => matches(r#"^(great post|love this|well said|so true|this is gold|nailed it|\+1)[!. ]*$"#,body)?,
+        "ai-verb-bullets" => spans(r#"(?m)^(?:[-*] )?(?:ensures|provides|enables|delivers|offers|allows|empowers|streamlines|boosts|drives|simplifies|helps)\b"#,d.source)?.len() >= 3,
+        "ai-intensifiers" => spans(r#"\b(truly|genuinely|incredibly|fundamentally|literally|remarkably)\b"#,body)?.len() >= 3,
         _ => fail Issue { error: "Unknown check rule." },
     }
 }
@@ -209,6 +234,7 @@ fn context_findings(mut results: Vec<Finding>, d: Draft) fails { Issue } {
     for value in spans(r#"\d[\d,.]*"#,d.context)? { known.insert(claim_key(value),true) }
     let lead = r#"\b(?:(?:teams?|companies|customers|clients|brands|users|founders|leaders)\s+(?:like|such as|including|at)|(?:used|trusted|loved|chosen)\s+by)\s+"#
     for i in 0..d.lines.len() {
+        if d.lines[i].is_empty() { continue }
         let line = strip_matches(r#"\{\{[^}]*\}\}|\{[a-z_]+\}|\*\|[A-Z_]+\|\*|%[a-z_]+%"#,d.lines[i])?
         if line.trim().ends_with("?") { continue }
         for value in spans(number,line)? {

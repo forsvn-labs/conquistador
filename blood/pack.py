@@ -36,7 +36,7 @@ catalog['version'] = read('package.json')['version']
 catalog['methods'] = list(contract['methods'].values())
 catalog['plays'] = contract['plays']
 catalog['files'] = files
-catalog['fold'] = [[i, re.sub('[^a-z0-9]','',unicodedata.normalize('NFKD',chr(i)).lower())] for i in range(128,65536) if re.search('[a-zA-Z0-9]',unicodedata.normalize('NFKD',chr(i)))]
+catalog['fold'] = [[i, re.sub('[^a-z0-9]+',' ',re.sub(r'[\u0300-\u036f]', '', unicodedata.normalize('NFKD',chr(i)).lower())).strip()] for i in range(128,65536) if re.search('[a-zA-Z0-9]',unicodedata.normalize('NFKD',chr(i)))]
 payload = json.dumps(catalog,ensure_ascii=False,separators=(',',':')).encode()
 encoded = base64.b64encode(gzip.compress(payload,compresslevel=6,mtime=0)).decode()
 target=base/'src/embedded.blood'

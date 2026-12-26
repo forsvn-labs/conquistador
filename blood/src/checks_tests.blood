@@ -9,3 +9,22 @@ test "the native matcher accepts every bundled phrase rule" {
         }
     }
 }
+
+test "count visible Markdown including footnotes and inline code" {
+    let d = extract(parse(r#"{"text":"Rates moved 36%–42% · see `docs`.\n<!-- hidden -->\nRead this.[^1]\n\n[^1]: Source two words.\n[pricing]:\n  pricing.html\n"}"#),.Some(9))?
+    assert d.words == 10
+    assert d.crossed == 5
+}
+
+test "a citation cannot excuse an unrelated claim" {
+    let c = catalog()?
+    let result = check_draft(c,parse(r#"{"text":"We are 50% faster.\n\nSee https://site.org/terms"}"#),"")?
+    assert result.contains("claim-number-unsourced")
+}
+
+test "all channels run the bundled checks" {
+    let c = catalog()?
+    for channel in ["general","article","landing","email","web","linkedin","x","social","google-ads","meta-ads"] {
+        let _ = check_draft(c,parse("{\"text\":\"One two.\",\"channel\":\"$channel\"}"),"")?
+    }
+}

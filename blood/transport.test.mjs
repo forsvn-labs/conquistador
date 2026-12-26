@@ -132,7 +132,7 @@ test('every play brief survives transport and native indexing unchanged', () => 
 
     const input = start + ready + calls.join('');
 
-    const baseline = spawnSync('node', [fileURLToPath(new URL('../mcp/server.mjs', import.meta.url))], {
+    const baseline = spawnSync(process.execPath, [fileURLToPath(new URL('../mcp/server.mjs', import.meta.url))], {
       cwd: home, env: { PATH: process.env.PATH, CONQUISTADOR_HOME: home, CONQUISTADOR_CACHE: home },
       input, encoding: 'utf8', timeout: 30000, maxBuffer: 16 * 1024 * 1024,
     });

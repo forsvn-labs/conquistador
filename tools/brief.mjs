@@ -191,7 +191,7 @@ function walkMarkdown(root, { limitFiles, limitBytes, depth, followRoot = false 
   return found;
 }
 
-function document(absolute, key, { source, method }, prepared, native = false) {
+function document(absolute, key, { source, method }, prepared) {
   let raw;
 
   try { raw = readFileSync(absolute, 'utf8'); } catch { return null; }
@@ -205,20 +205,9 @@ function document(absolute, key, { source, method }, prepared, native = false) {
 
   if (raw.includes('\0')) return null;
   const info = describe(raw);
-  const kind = source === 'user' ? 'user' : classify(key);
-  const doc = { key, absolute, source, method, kind, digest, title: info.title, summary: info.summary, bytes: Buffer.byteLength(raw) };
-  const path = key.replace(/\.[a-z]+$/i, '').replace(/[/_.-]/g, ' ');
-  const name = posix.basename(key).replace(/\.[a-z]+$/i, '').replace(/[_.-]/g, ' ');
-  const title = [info.title, ...info.headings.slice(0, 12)].join(' ');
-  const body = info.body.slice(0, 40_000);
-
-  if (native) {
-    return { doc, fields: { path: text(path), name: text(name), title: text(title), body: text(body), summary: text(info.summary), kind, size: doc.bytes } };
-  }
-
-  const pathTerms = terms(path);
-  const titleTerms = terms(title);
-  const bodyTerms = terms(body);
+  const pathTerms = terms(key.replace(/\.[a-z]+$/i, '').replace(/[/_.-]/g, ' '));
+  const titleTerms = terms([info.title, ...info.headings.slice(0, 12)].join(' '));
+  const bodyTerms = terms(info.body.slice(0, 40_000));
   const tf = new Map();
   const add = (list, weight) => { for (const word of list) tf.set(word, (tf.get(word) ?? 0) + weight); };
 
@@ -226,9 +215,10 @@ function document(absolute, key, { source, method }, prepared, native = false) {
   add(titleTerms, 2);
   add(terms(info.summary), 2);
   add(bodyTerms, 1);
-  const nameTerms = new Set(terms(name));
+  const kind = source === 'user' ? 'user' : classify(key);
+  const nameTerms = new Set(terms(posix.basename(key).replace(/\.[a-z]+$/i, '').replace(/[_.-]/g, ' ')));
 
-  return { key, absolute, source, method, kind, digest, nameTerms, title: info.title, summary: info.summary, bytes: doc.bytes, tf, length: bodyTerms.length + pathTerms.length * 4 + titleTerms.length * 2 };
+  return { key, absolute, source, method, kind, digest, nameTerms, title: info.title, summary: info.summary, bytes: Buffer.byteLength(raw), tf, length: bodyTerms.length + pathTerms.length * 4 + titleTerms.length * 2 };
 }
 
 // JSON and CLI inputs must be primitive strings, without coercion.
@@ -265,13 +255,11 @@ const revive = doc => ({ ...doc, tf: new Map(doc.tf), nameTerms: new Set(doc.nam
 
 // Index every knowledge file. The on-disk cache is keyed by each file's path, size, and mtime,
 // so an edited playbook or a plugin update rebuilds it. Hooks run per prompt and need this.
-export function knowledgeIndex(root = moduleRoot, { playbooks = userPlaybookRoots(), persistCache = true, packagedIndex = true, engine } = {}) {
+export function knowledgeIndex(root = moduleRoot, { playbooks = userPlaybookRoots(), persistCache = true, packagedIndex = true } = {}) {
   const packageRoot = realpathSync(resolve(root));
   const cacheKey = `${packageRoot}\0${playbooks.join('\0')}\0${persistCache}\0${packagedIndex}`;
 
-  const indexes = engine?.indexes ?? cache;
-
-  if (indexes.has(cacheKey)) return indexes.get(cacheKey);
+  if (cache.has(cacheKey)) return cache.get(cacheKey);
   const contract = loadRoutingContract(packageRoot);
   const libraryRoot = posix.dirname(contract.parentPath);
   const entryName = contract.document ?? 'SKILL.md';
@@ -303,15 +291,6 @@ export function knowledgeIndex(root = moduleRoot, { playbooks = userPlaybookRoot
     const files = stat.isDirectory() ? walkMarkdown(real, { limitFiles: LIMITS.userFiles, limitBytes: LIMITS.userFileBytes, depth: LIMITS.userDepth, followRoot: true }) : stat.isFile() ? [real] : [];
 
     for (const absolute of files) planned.push({ absolute, key: relative(dirname(real), absolute).split(sep).join('/'), source: 'user', method: null });
-  }
-
-  if (engine?.buildIndex) {
-    const data = engine.buildIndex(planned, STOP, item => document(item.absolute, item.key, item, undefined, true));
-    const index = { packageRoot, contract, libraryRoot, entryName, ...data };
-
-    indexes.set(cacheKey, index);
-
-    return index;
   }
 
   const signature = createHash('sha256').update(JSON.stringify([INDEX_VERSION, packageRoot, planned.map(item => {
@@ -380,21 +359,11 @@ export function buildSearchSnapshot(root = moduleRoot) {
   }) };
 }
 
-function queryTerms(query) {
+function rankQuery(query, index) {
   // Preserve term order and arithmetic so cached query weights do not change scores.
-  return [...new Set(query)].map(word => ({
+  const words = [...new Set(query)].map(word => ({
     word,
     named: !GENERIC.has(word) && !['dev', 'developer', 'saas', 'ios', 'mobile'].includes(word),
-  }));
-}
-
-function rankQuery(query, index, engine) {
-  const terms = queryTerms(query);
-
-  if (engine) return engine.rank(index, terms);
-
-  const words = terms.map(({ word, named }) => ({
-    word, named,
     idf: Math.log(1 + (index.total - (index.df.get(word) ?? 0) + 0.5) / ((index.df.get(word) ?? 0) + 0.5)),
   }));
 
@@ -473,7 +442,7 @@ const AD_CAMPAIGN = /\b(?:campaigns?|budgets?|kill (?:rules?|criteria)|(?:ads?|p
 
 export const taskOf = prompt => Object.values(START_CONTEXT).reduce((rest, sentence) => rest.split(sentence).join(' '), prompt).replace(START_LEAD, '').trim();
 
-export function createBrief(input, { root = moduleRoot, playbooks, persistCache = true, force = false, automatic = false, cwd = process.cwd(), engine } = {}) {
+export function createBrief(input, { root = moduleRoot, playbooks, persistCache = true, force = false, automatic = false, cwd = process.cwd() } = {}) {
   if (!string(input) || !input.trim()) throw Error('Describe the task.');
   const packageRoot = realpathSync(resolve(root));
   const routed = selectRequestContext(input, { root: packageRoot, automatic });
@@ -482,15 +451,14 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
   const prompt = routed.query;
   // A platform named only in pasted context ("we launch on Product Hunt") still applies when the request names none.
   const platforms = namedPlatforms(prompt).length || !routed.supportingQuery ? namedPlatforms(prompt) : namedPlatforms(routed.supportingQuery);
-  const index = knowledgeIndex(packageRoot, { playbooks, persistCache, engine });
+  const index = knowledgeIndex(packageRoot, { playbooks, persistCache });
   const { contract, libraryRoot } = index;
   let methods = routed.selected.map(item => contract.methods[item.name]).filter(Boolean);
   const playName = routed.play?.name;
   const explicit = explicitInvocation(input);
   const play = playName ? (contract.plays ?? []).find(item => item.name === playName) : null;
   // A play starts at its first unconditional command step; later steps are read when reached.
-  const plan = play && engine ? engine.plan(play, prompt) : null;
-  const firstStep = plan ? plan.first : play ? Math.max(0, play.chain.findIndex(step => step.command && !step.when)) : -1;
+  const firstStep = play ? Math.max(0, play.chain.findIndex(step => step.command && !step.when)) : -1;
 
   if (play) {
     const lead = play.chain[firstStep]?.command;
@@ -501,7 +469,7 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
   const adDrafting = !play && !AD_CAMPAIGN.test(normalizeRequest(prompt));
 
   if (adDrafting && methods[0]?.name === 'ads') methods = methods.filter(method => !OWN_DELIVERABLE[method.name] || OWN_DELIVERABLE[method.name].test(normalizeRequest(prompt)));
-  const rank = rankQuery(expand(engine?.terms ? engine.terms(text(prompt)) : terms(prompt)), index, engine);
+  const rank = rankQuery(expand(terms(prompt)), index);
   const selectedNames = new Set(methods.map(item => item.name));
 
   if (!methods.length && !play && !platforms.length && !(explicit || force)) {
@@ -702,7 +670,7 @@ export function createBrief(input, { root = moduleRoot, playbooks, persistCache 
     }
 
     // A thin play's command step starts from that command's entry, not its detailed procedure.
-    const path = plan ? plan.paths[position] : step.command && (passThrough || requirements) ? step.path.replace(/COMMAND\.md$/, 'ENTRY.md') : step.path;
+    const path = step.command && (passThrough || requirements) ? step.path.replace(/COMMAND\.md$/, 'ENTRY.md') : step.path;
     const details = {};
 
     for (const key of ['mode', 'when', 'for']) if (step[key]) details[key] = step[key];
@@ -982,20 +950,15 @@ Use the original request to choose the next action. This is the parent entry, no
   return { structured, text: clipUtf8(render(), limit) };
 }
 
-function searchIndex(query, index) {
+export function searchKnowledge(query, { root = moduleRoot, playbooks, persistCache = true, limit = 12 } = {}) {
+  const index = knowledgeIndex(root, { playbooks, persistCache });
   const rank = rankQuery(terms(query), index);
   const docs = [...index.docs, ...index.users].filter(doc => doc.kind !== 'process');
   const scored = docs.map(doc => ({ doc, score: rank(doc) * (priorWeight[doc.kind] ?? 1) }));
 
   return scored.filter(item => item.score > 0.5)
-    .sort((a, b) => b.score - a.score || a.doc.key.localeCompare(b.doc.key));
-}
-
-export function searchKnowledge(query, { root = moduleRoot, playbooks, persistCache = true, limit = 12, engine } = {}) {
-  const index = knowledgeIndex(root, { playbooks, persistCache, engine });
-  const hits = engine ? engine.search(index, queryTerms(engine.terms ? engine.terms(text(query)) : terms(query))) : searchIndex(query, index);
-
-  return hits.slice(0, limit)
+    .sort((a, b) => b.score - a.score || a.doc.key.localeCompare(b.doc.key))
+    .slice(0, limit)
     .map(item => ({ path: item.doc.source === 'user' ? item.doc.absolute : `${index.libraryRoot}/${item.doc.key}`, source: item.doc.source, kind: item.doc.kind, title: item.doc.title, summary: item.doc.summary, score: Number(item.score.toFixed(3)) }));
 }
 

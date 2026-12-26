@@ -7,3 +7,42 @@ test "bundled catalog loads with no worker" {
     assert normalize("CÁC ĐỊNH VỊ", c.fold) == "cac dinh vi"
     assert read_resource(c, "conquistador/SKILL.md")?.len() > 100
 }
+
+test "resolve relative links without escaping the library" {
+    let from = "skills/conquistador/plays/launch.md"
+    assert library_path("../commands/copy/ENTRY.md",.Some(from.clone())) == .Some("conquistador/commands/copy/ENTRY.md")
+    assert library_path(from,.None) == .Some("conquistador/plays/launch.md")
+    assert library_path("../../../other.md",.Some(from.clone())) == .None
+    assert library_path("../commands/copy/ENTRY.md/",.Some(from.clone())) == .None
+}
+
+test "fractions do not add a two digit term to the index" {
+    let c = catalog()?
+    assert normalize("size ⅜ inch", c.fold) == "size 3 8 inch"
+    assert route(c,"do not use conquistador launch").0 == ""
+}
+
+test "failed guidance and response overflow preserve the workflow token" {
+    provide { std.sys.Host } {
+        let c = catalog()?
+        let runs = Map.new<str,Run>()
+        let first = parse(workflow(c,mut runs,parse(r#"{"play":"launch"}"#))?)
+        let content = field(first,"content")
+        let token = string(parse(string(content.at(0) ?? .Null,"text")),"token")
+        let reply = parse("{\"action\":\"skip\",\"token\":${quote(token)}}")
+        let path = "conquistador/commands/campaign/ENTRY.md"
+        let id = c.by_path.remove(path) ?? { assert false; return }
+        let failed = try { let _ = workflow(c,mut runs,reply)?; false } catch { Issue { .. } => true }
+        assert failed && runs.contains(token)
+        c.by_path.insert(path.clone(),id)
+        let original = c.lib.files[id].raw.clone()
+        let long = std.bytes.Bytes.new()
+        for _ in 0..100000 { long.push_byte(1) }
+        c.lib.files[id].raw = long.to_str() ?? ""
+        let oversized = try { let _ = workflow(c,mut runs,reply)?; false } catch { Issue { .. } => true }
+        assert oversized && runs.contains(token)
+        c.lib.files[id].raw = original
+        let next = workflow(c,mut runs,reply)?
+        assert next.contains("campaign") && !runs.contains(token)
+    }
+}

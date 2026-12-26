@@ -119,7 +119,7 @@ test('malformed frames never produce a verdict', () => {
 });
 
 function session(server, messages) {
-  const { status, stdout, stderr } = spawnSync('node', [fileURLToPath(new URL(server, import.meta.url))], {
+  const { status, stdout, stderr } = spawnSync(server === binary ? binary : process.execPath, server === binary ? [] : [fileURLToPath(new URL(server, import.meta.url))], {
     input: messages.map(message => JSON.stringify({ jsonrpc: '2.0', ...message })).join('\n') + '\n',
     encoding: 'utf8', timeout: 15000, maxBuffer: 2 ** 22,
   });
@@ -161,7 +161,7 @@ test('the opt-in MCP matches the existing stdio tool responses', () => {
 
   expect(original[1].result.tools.length).toBe(8);
   expect(original[2].result.prompts.length).toBe(4);
-  const pilot = session('./server.mjs', messages);
+  const pilot = session(binary, messages);
 
   expect(pilot[1].result.tools.pop().name).toBe('conquistador_workflow');
   expect(pilot).toEqual(original);

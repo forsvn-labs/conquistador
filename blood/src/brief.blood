@@ -4,12 +4,11 @@ fn signal_matches(query: str, pattern: str) -> bool {
     for group in pattern.split(" & ") {
         let negative = group.starts_with("!")
         let choices = group.strip_prefix("!") ?? group.clone()
-        let hit = false
-        for term in choices.split("|") {
+        let hit = for term in choices.split("|") {
             let prefix = term.strip_suffix("*") ?? term.clone()
             let needle = if term.ends_with("*") { " $prefix" } else { " $prefix " }
-            if query.contains(needle) { hit = true; break }
-        }
+            if query.contains(needle) { break true }
+        } else { false }
         if hit == negative { return false }
     }
     true
@@ -17,6 +16,7 @@ fn signal_matches(query: str, pattern: str) -> bool {
 
 fn route(c: Catalog, task: str) -> (str, bool) {
     let query = " $task "
+    if query.contains("do not use conquistador") || query.contains("without conquistador") || query.contains("don t use conquistador") || query.contains("never use conquistador") { return ("",false) }
     let explicit = query.contains(" conquistador ")
     if explicit {
         let tail = query.split_once(" conquistador ") ?? { return ("",false) }
@@ -24,7 +24,6 @@ fn route(c: Catalog, task: str) -> (str, bool) {
         if find_named(c.lib.plays,name) is .Some(_) { return (name,true) }
         if find_named(c.lib.methods,name) is .Some(_) { return (name,false) }
     }
-    if query.contains("do not use conquistador") || query.contains("without conquistador") { return ("",false) }
     for word in ["debug","refactor","unit test","typescript","fix the bug","implement the api","compile","fix a bug"] {
         if query.contains(" $word ") && !explicit { return ("",false) }
     }
