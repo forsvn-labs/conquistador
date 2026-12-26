@@ -1,0 +1,516 @@
+{
+ "conquistador/commands/ads/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 35
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 70
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/article/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 3.5,
+    "verdict": "fail",
+    "total": 24.5
+   },
+   {
+    "score": 7,
+    "verdict": "pass",
+    "total": 49
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/channels/references/scoring-rubrics.md": {
+  "default": [
+   {
+    "score": "fail",
+    "verdict": "fail",
+    "total": null
+   },
+   {
+    "score": "pass",
+    "verdict": "pass",
+    "total": null
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": null
+   }
+  ]
+ },
+ "conquistador/commands/factcheck/references/review-rubric.md": {
+  "default": [
+   {
+    "score": "fail",
+    "verdict": "fail",
+    "total": null
+   },
+   {
+    "score": "weak",
+    "verdict": "pass_with_concerns",
+    "total": null
+   },
+   {
+    "score": "pass",
+    "verdict": "pass",
+    "total": null
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": null
+   }
+  ]
+ },
+ "conquistador/commands/measure/references/campaign-rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 35
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 70
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/measure/references/measure-rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 25
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 50
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/measure/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 35
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 70
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/outreach/references/copy-validation-rubric.md": {
+  "ready": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 25
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 50
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ],
+  "needs-signal": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 25
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 50
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/pricing/references/pricing-rubric.md": {
+  "default": [
+   {
+    "score": "fail",
+    "verdict": "fail",
+    "total": null
+   },
+   {
+    "score": "weak",
+    "verdict": "pass_with_concerns",
+    "total": null
+   },
+   {
+    "score": "pass",
+    "verdict": "pass",
+    "total": null
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": null
+   }
+  ]
+ },
+ "conquistador/commands/results/references/modes/ads/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 35
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 70
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/results/references/modes/outreach/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 35
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 70
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/seo/references/eval-rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 35
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 70
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/seo/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 35
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 70
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/social/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "pass_with_concerns",
+    "total": 25
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 50
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/commands/ui/references/gates-and-rubric.md": {
+  "default": [
+   {
+    "score": "fail",
+    "verdict": "fail",
+    "total": null
+   },
+   {
+    "score": "pass",
+    "verdict": "pass",
+    "total": null
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": null
+   }
+  ]
+ },
+ "conquistador/plays/lifecycle/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 3.5,
+    "verdict": "fail",
+    "total": 21
+   },
+   {
+    "score": 7,
+    "verdict": "pass",
+    "total": 42
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/plays/qa/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 35
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 70
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/plays/referral/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 3.5,
+    "verdict": "fail",
+    "total": 21
+   },
+   {
+    "score": 7,
+    "verdict": "pass",
+    "total": 42
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/plays/report/references/rubric.md": {
+  "default": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 35
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 70
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ },
+ "conquistador/references/social-publishing-handoff/references/rubric.md": {
+  "critic": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 40
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 80
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ],
+  "final": [
+   {
+    "score": 0,
+    "verdict": "fail",
+    "total": 0
+   },
+   {
+    "score": 5,
+    "verdict": "fail",
+    "total": 40
+   },
+   {
+    "score": 10,
+    "verdict": "pass",
+    "total": 80
+   },
+   {
+    "score": null,
+    "verdict": "incomplete",
+    "total": 0
+   }
+  ]
+ }
+}
