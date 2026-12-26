@@ -10,7 +10,7 @@ The plugin also provides shortcuts for common methods.
 
 ### Install for a coding agent
 
-1. Run `make install` from a prepared source checkout.
+1. Download [install.sh](https://github.com/forsvn-labs/conquistador/releases/download/v0.17.1/install.sh), inspect it and run `sh install.sh` in the download folder.
 2. Register the printed path as a stdio command with no arguments.
 3. Restart the connection and call `conquistador_methods`.
 

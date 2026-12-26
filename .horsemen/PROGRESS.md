@@ -2,15 +2,15 @@
 
 ## 2026-12-26
 
-**Shipped:** No public release today. The development branch now builds Conquistador as one native MCP executable. The desktop app is retired.
+**Shipped:** [0.17.1](https://github.com/forsvn-labs/conquistador/releases/tag/v0.17.1) ships a native MCP executable for Apple silicon Macs and Linux on x86-64 and arm64. The desktop app is retired.
 
 **For people:** Connect the executable to your agent. You can search the library, run 21 plays step by step, and check a draft without installing Node. Save your results before reconnecting. A person still decides what can go out.
 
-**Next:** Verify Linux builds and try the draft release on clean hosts before publishing. Test open-ended briefs and representative drafts with users.
+**Next:** Test open-ended briefs and representative drafts with users.
 
 **Blocked:** The Eve maintainer needs a new adapter and a plan for active sessions before upgrading. Existing hosted and npm clients still use earlier releases. The native server supports local connections. Hosted accounts and active sessions have not moved.
 
-**Proof:** [Try it](FEATURES.md#install-for-a-coding-agent) · [Install](../INSTALL.md) · [Native server](../blood/README.md) · [End-to-end checks](../tests/native.py) · [Installer checks](../tests/distribution.py) · [Release workflow](../.github/workflows/native.yml) · [Migration](../MIGRATION.md) · [Work list](#work-list)
+**Proof:** The [x86-64 and arm64 Linux jobs](https://github.com/forsvn-labs/conquistador/actions/runs/51938200383) passed. The Mac job stayed queued, so we built the tag on Apple silicon with the pinned compiler. A second build matched byte for byte. We canceled the pending workflows after manual publication. All nine assets matched their digests. The public Mac install passed eight protocol tests. [Try it](FEATURES.md#install-for-a-coding-agent) · [Install](../INSTALL.md) · [Native server](../blood/README.md) · [End-to-end checks](../tests/native.py) · [Installer checks](../tests/distribution.py) · [Release workflow](../.github/workflows/native.yml) · [Migration](../MIGRATION.md) · [Work list](#work-list)
 
 ## 2026-12-13
 
