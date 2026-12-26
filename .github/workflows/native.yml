@@ -1,0 +1,78 @@
+name: Native MCP
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: macos-arm64
+            digest: 7cbb55dae59d7224e2d1fb1c6a204a4d360105c258f7a8a0e463637ced922128
+          - runner: ubuntu-24.04
+            target: linux-x86_64
+            digest: 1ed9c1a22f26a5de04901a0cd2ac4e5dc86fc74dc1151231d30cc01f88a1b9c8
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+            digest: 248d179c4d42c238a05ab8508b5de2c9ee32782290532274e8056393e46d1e90
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned compiler
+        env:
+          TARGET: ${{ matrix.target }}
+          SHA: ${{ matrix.digest }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' -fsSL "https://github.com/anomalyco/blood/releases/download/v0.0.19/blood-0.0.19-$TARGET.tar.gz" -o compiler.tar.gz
+          echo "$SHA  compiler.tar.gz" | shasum -a 256 -c -
+          mkdir compiler
+          tar -xzf compiler.tar.gz -C compiler
+          compiler=$(find "$PWD/compiler" -name blood -type f | head -1)
+          "$compiler" --version
+          dirname "$compiler" >> "$GITHUB_PATH"
+      - name: Test the packaged server and installer
+        run: make check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conquistador-mcp-${{ matrix.target }}
+          path: dist/conquistador-mcp-*-${{ matrix.target }}*
+          if-no-files-found: error
+
+  draft:
+    needs: native
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: conquistador-mcp-*
+          merge-multiple: true
+          path: dist
+      - name: Prepare a draft for manual release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("plugin.json"))["version"])')
+          test "$GITHUB_REF_NAME" = "v$version"
+          for target in macos-arm64 linux-arm64 linux-x86_64; do
+            (cd dist && sha256sum -c "conquistador-mcp-$version-$target.sha256")
+          done
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "Conquistador $version" \
+            --notes-file MIGRATION.md dist/conquistador-mcp-* install.sh LICENSE NOTICE.md
