@@ -2,9 +2,9 @@
 
 ## 2026-12-26
 
-**Shipped:** Nothing shipped today. The new Markdown review is available on a local branch.
+**Shipped:** Nothing shipped today. The Markdown review update and the Blood scoring pilot are on a development branch.
 
-**For people:** You can check a draft locally without installing an editor. Review the
+**For people:** The desktop app is retired. You can check a draft locally without installing an editor. Review the
 exact draft in your agent or editor. A person still makes the decision. HTML review
 continues to use Lavish.
 
@@ -14,7 +14,7 @@ with a person. Reviewers still need to compare growth advice on real tasks.
 
 **Blocked:** The Eve maintainer needs a new adapter and a plan for active sessions before upgrading.
 
-**Proof:** [Review guide](../docs/PREVIEW.md) · [Offline checks](../tools/review.test.mjs) · [End-to-end test](../tools/e2e/review.mjs) · [Work list](#work-list)
+**Proof:** [Try it](FEATURES.md#check-a-draft) · [Blood pilot](../blood/README.md) · [MCP comparison](../blood/parity.test.mjs) · [Review guide](../docs/PREVIEW.md) · [Offline checks](../tools/review.test.mjs) · [End-to-end test](../tools/e2e/review.mjs) · [Work list](#work-list)
 
 ## 2026-12-13
 
