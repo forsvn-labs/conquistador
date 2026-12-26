@@ -1,0 +1,15 @@
+namespace conquistador
+
+test "a hard fail takes precedence over a missing score" {
+    let frame = r#"{"gate":{"scale":{"min":0,"max":10},"dimensions":["A"],"variants":{"default":{}},"hardFails":["unsupported"]},"input":{"scores":{},"hardFails":["unsupported"]}}"#
+    let report = std.json.Value.parse(process(frame))?
+    assert report.get("verdict")?.as_str() == .Some("fail")
+    assert report.get("missing")?.at(0)?.as_str() == .Some("A")
+}
+
+test "level scales have no numeric total" {
+    let frame = r#"{"gate":{"scale":{"levels":["weak","pass"]},"dimensions":["A"],"variants":{"default":{"concernsBelowEach":"pass"}}},"input":{"scores":{"A":"weak"}}}"#
+    let report = std.json.Value.parse(process(frame))?
+    assert report.get("verdict")?.as_str() == .Some("pass_with_concerns")
+    assert report.get("total")?.is_null()
+}

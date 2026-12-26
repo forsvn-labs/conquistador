@@ -1,0 +1,146 @@
+namespace conquistador
+
+@derive(std.Json)
+struct Report {
+    verdict: str,
+    variant: str,
+    total: Option<f64>,
+    max: Option<f64>,
+    failures: Vec<str>,
+    missing: Vec<str>,
+}
+
+@derive(std.Json)
+struct Issue { error: str }
+
+// The existing tool renders whole scores as 6, never 6.0.
+fn decimal(value: f64) -> str {
+    let text = ""
+    std.text.push_f64_shortest_compact(mut text, value)
+    text
+}
+
+fn names(object: std.json.Cursor) -> Vec<str> fails { std.json.Bad } {
+    let fields = object
+    let keys = Vec.new<str>()
+    while fields.next_field()? is .Some(field) {
+        keys.push(field.key_str()?)
+    }
+    keys
+}
+
+fn strings(object: std.json.Cursor, key: str) -> Vec<str> fails { std.json.Bad } {
+    if object.get_field(key)? is .Some(field) { return field.decode<Vec<str>>()? }
+    []
+}
+
+fn rank(levels: Vec<str>, level: str) -> u64 {
+    for i in 0..levels.len() {
+        if levels[i] == level { return i }
+    }
+    levels.len()
+}
+
+fn evaluate(gate: std.json.Cursor, input: std.json.Cursor) -> Report fails { std.json.Bad, Issue } {
+    let variants = gate.field("variants")?
+    let choices = names(variants)?
+    let variant = input.str_or("variant", if choices.len() == 1 { choices[0].clone() } else { "" })?
+    let .Some(rules) = variants.get_field(variant)? else {
+        let list = std.text.join(choices, ", ")
+        fail Issue { error: "Choose a variant: $list." }
+    }
+    let scale = gate.field("scale")?
+    let levels = strings(scale, "levels")?
+    let numeric = levels.is_empty()
+    let dimensions = gate.field("dimensions")?.decode<Vec<str>>()?
+    let scores = input.field("scores")?
+    let optional = strings(rules, "notApplicable")?
+    let floors = rules.get_field("minScore")?
+    let allowed = strings(gate, "hardFails")?
+    let hard = strings(input, "hardFails")?
+    let failures = Vec.new<str>()
+    let missing = Vec.new<str>()
+    let counts = Map.new<str, u64>()
+    let total = 0.0
+    let max = 0.0
+    let concerns = false
+
+    for key in names(scores)? {
+        if !dimensions.contains(key) {
+            let list = std.text.join(dimensions, ", ")
+            fail Issue { error: "Unknown dimension. This rubric scores: $list." }
+        }
+    }
+    for id in hard {
+        if !allowed.contains(id) {
+            let list = if allowed.is_empty() { "none" } else { std.text.join(allowed, ", ") }
+            fail Issue { error: "Unknown hard fail. This rubric lists: $list." }
+        }
+        failures.push("hard fail: $id")
+    }
+
+    for name in dimensions {
+        let .Some(value) = scores.get_field(name)? else {
+            if !optional.contains(name) { missing.push(name.clone()) }
+            continue
+        }
+        let label = if value.kind()? is .Str { value.as_str()? } else { "" }
+        if label == "N/A" {
+            if !optional.contains(name) { fail Issue { error: "$name cannot be N/A in the $variant variant." } }
+            continue
+        }
+        if numeric {
+            let low = scale.field("min")?.as_f64()?
+            let high = scale.field("max")?.as_f64()?
+            let score = value.as_f64() ?? (low - 1.0)
+            if score < low || score > high {
+                fail Issue { error: "Score $name with a number from ${decimal(low)} to ${decimal(high)}." }
+            }
+            total += score
+            max += high
+            if rules.opt_f64("minEach")? is .Some(limit) && score < limit {
+                failures.push("$name is ${decimal(score)}; each dimension needs at least ${decimal(limit)}")
+            }
+            if floors is .Some(map) && map.opt_f64(name)? is .Some(limit) && score < limit {
+                failures.push("$name is ${decimal(score)}; it needs at least ${decimal(limit)}")
+            }
+            if rules.opt_f64("concernsBelowEach")? is .Some(limit) && score < limit { concerns = true }
+        } else {
+            let index = rank(levels, label)
+            if index == levels.len() {
+                let list = std.text.join(levels, ", ")
+                fail Issue { error: "Score $name with one of: $list." }
+            }
+            let count = counts.get(label) ?? 0
+            counts.insert(label.clone(), count + 1)
+            if rules.opt_str("minEach")? is .Some(limit) && index < rank(levels, limit) {
+                failures.push("$name is $label; the minimum is $limit")
+            }
+            if floors is .Some(map) && map.opt_str(name)? is .Some(limit) && index < rank(levels, limit) {
+                failures.push("$name is $label; its minimum is $limit")
+            }
+            if rules.opt_str("concernsBelowEach")? is .Some(limit) && index < rank(levels, limit) { concerns = true }
+        }
+    }
+    if rules.get_field("maxAtLevel")? is .Some(caps) {
+        for level in names(caps)? {
+            let cap = caps.field(level)?.as_u64()?
+            let count = counts.get(level) ?? 0
+            if count > cap { failures.push("$count dimensions are $level; at most $cap may be") }
+        }
+    }
+    if numeric && missing.is_empty() && rules.opt_f64("minTotal")? is .Some(limit) && total < limit {
+        failures.push("total is ${decimal(total)}/${decimal(max)}; the minimum is ${decimal(limit)}")
+    }
+    if numeric && rules.opt_f64("doneAt")? is .Some(limit) && total < limit { concerns = true }
+    let verdict = if !hard.is_empty() { "fail" }
+        else if !missing.is_empty() { "incomplete" }
+        else if !failures.is_empty() { "fail" }
+        else if concerns { "pass_with_concerns" }
+        else { "pass" }
+    Report {
+        verdict, variant, failures, missing,
+        total: if numeric { .Some(total) } else { .None },
+        max: if numeric { .Some(max) } else { .None },
+    }
+}

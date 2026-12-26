@@ -1,0 +1,33 @@
+namespace conquistador
+
+const INVALID: str = r#"{"error":"Invalid scoring request."}"#
+
+fn process(text: str) -> str {
+    let bytes = std.bytes.of_str(text)
+    let stream = std.json.Cursor.new(bytes)
+    try {
+        let .Some(doc) = stream.next_doc()? else { return INVALID }
+        let report = evaluate(doc.field("gate")?, doc.field("input")?)?
+        if !stream.at_end() { return INVALID }
+        std.json.encode(report)
+    } catch {
+        std.json.Bad { .. } => INVALID,
+        Issue { error } => std.json.encode(Issue { error }),
+    }
+}
+
+pub fn main() {
+    provide { std.sys.Host } {
+        let data = std.bytes.Bytes.new()
+        try {
+            while std.sys.Stdio.read_in(mut data)? > 0 {
+                if data.len() > 524288 { return }
+            }
+            let result = process(data.to_str()?)
+            std.sys.Stdio.write_out(std.bytes.of_str("$result\n"))?
+        } catch {
+            std.sys.IoError { .. } => std.sys.Stdio.eprintln("Scoring I/O failed."),
+            std.Malformed { .. } => std.sys.Stdio.eprintln("Expected UTF-8."),
+        }
+    }
+}
