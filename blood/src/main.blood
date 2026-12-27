@@ -1,0 +1,36 @@
+namespace conquistador
+
+const INVALID: str = r#"{"error":"Invalid scoring request."}"#
+
+fn process(text: str) -> str {
+    let bytes = std.bytes.of_str(text)
+    let stream = std.json.Cursor.new(bytes)
+    try {
+        let .Some(doc) = stream.next_doc()? else { return INVALID }
+        let report = std.json.encode(evaluate(doc.field("gate")?, doc.field("input")?)?)
+        if !stream.at_end() { return INVALID }
+        report
+    } catch {
+        std.json.Bad { .. } => INVALID,
+        Issue { error } => std.json.encode(Issue { error }),
+    }
+}
+
+const HELP: str = "Usage: conquistador-mcp [--help | --version]\nRun without arguments to serve MCP over stdio.\n"
+
+pub fn main() fails { std.sys.IoError, Issue } {
+    provide { std.sys.Host, Deadline, std.os.Libc } {
+        let arg = std.sys.Env.arg(0) ?? { return mcp()? }
+        let message = match arg {
+            "--version" => "conquistador-mcp $VERSION\n",
+            "--help" | "-h" => HELP,
+            _ => "",
+        }
+        if message.is_empty() || std.sys.Env.arg(1) is .Some(_) {
+            std.os.write_stderr(std.bytes.of_str(HELP))
+            std.sys.Process.exit(2)
+            return
+        }
+        std.sys.Stdio.write_out(std.bytes.of_str(message))?
+    }
+}

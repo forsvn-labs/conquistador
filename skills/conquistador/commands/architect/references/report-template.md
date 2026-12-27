@@ -27,7 +27,7 @@ status: done | done_with_concerns | blocked | needs_context
 stack: product
 review_surface: html       # canonical architecture gets the FIRE-themed HTML preview
 decision_state: pending    # pending | approved | denied | suggested | not_required
-review_tool: inline        # proof | inline | roughdraft | none
+review_tool: inline        # inline | roughdraft | none
 reviewed_at:               # YYYY-MM-DD — empty until reviewed
 reviewer:                  # who recorded the review — empty until reviewed
 # Step 7.5 fields (artifact-graph hardening; backfilled going forward):
@@ -115,7 +115,7 @@ Run task decomposition outside this skill to decompose this architecture into im
 - [ ] Reject
 - [ ] Suggest changes
 
-Comments and suggested edits use Proof or inline CriticMarkup, depending on `review_tool`.
+Give feedback in the conversation or use inline CriticMarkup.
 ```
 
 ## Required vs. optional sections

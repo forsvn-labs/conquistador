@@ -6,10 +6,11 @@ user picks one.
 
 ## 1. Read the state
 
-Run `conquistador signals --json` once (`npx @forsvn/conquistador signals --json` when
-`conquistador` is not on PATH). If it fails, show the grouped list in step 3 and stop.
+Use the host to inspect the available project facts, release notes, changed
+marketing files and connected tools. Treat the signal names below as examples
+of evidence. When evidence is missing, show the grouped list in step 3.
 
-If `context.growth` is `null`, the project has no growth context. Lead with
+If GROWTH.md is absent, the project has no growth context. Lead with
 `/conquistador init` and one line on why: "Record your product, goals, and channels once, so
 every command starts from them." Then show the grouped list. Do not start `init` yourself.
 

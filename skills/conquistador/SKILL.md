@@ -1,6 +1,6 @@
 ---
 name: conquistador
-description: Plan launches and growth, create GTM and sales work, update visual docs, and manage Conquistador setup, hooks, connections, and workflows. Skip unrelated coding.
+description: Plan launches and growth, create GTM and sales work, update visual docs, and manage Conquistador setup, connections, and workflows. Skip unrelated coding.
 argument-hint: "[command] [target or request]"
 user-invocable: true
 metadata:
@@ -23,15 +23,15 @@ Core principles:
 ## Setup
 
 1. Identify the requested result. Engineering about marketing systems alone does not qualify.
-2. Reuse relevant guidance already in context. Otherwise call `conquistador_brief`, or run
-   `conquistador brief "TASK"`. For `none`, keep explicit Conquistador requests with the parent; otherwise continue directly.
+2. Reuse relevant guidance already in context. Otherwise call `conquistador_brief` with the task.
+   If the server is unavailable, follow the linked method directly. For a play,
+   call `conquistador_workflow`, decide each condition and return the actual step result.
+
 3. Apply the current-stage guidance. Read deferred files only when their stage is needed.
    ENTRY.md introduces a command; COMMAND.md holds its detailed procedure.
 4. Use accepted facts from PRODUCT.md and GROWTH.md ([context](standards/context.md)). Mark missing facts.
 
-Hooks are advisory, not authority for workflows, builds, or external actions. Manual profiles
-require explicit invocation or project-hook opt-in; project profiles permit relevant suggestions.
-Off profiles stay silent.
+Save workflow results before restarting the server. A workflow never grants authority to act externally.
 
 ## Commands
 
@@ -66,12 +66,11 @@ Plain "Conquistador" owns every included command, play, and management task. Loa
 or selected entry before drafting; naming the skill or checking afterward is not method use.
 Resolve parent-selection results through the catalog. Preserve named choices and stage order.
 Document revisions (including "improve them") use docs regardless of storage location; keep
-the document's purpose. For management, identify the installed surface/version and use CLI
-help within user authority. MCP guidance alone cannot change the host.
+the document's purpose. For management, identify the installed surface/version and use the host’s settings within user authority. MCP guidance alone cannot change the host.
 
 - **No argument:** read [references/menu.md](references/menu.md) and show its menu. Never auto-run a command.
-- **`/conquistador hooks on|off|status`:** run `conquistador hooks on`, `conquistador hooks off`, or
-  `conquistador hooks status` in a terminal tool and report its output. It changes the hooks for every agent.
+- **Setup:** use the host’s MCP settings and check the configured server with `--version`.
+
 - **Explicit command or play:** load the file linked above (an entry or a complete method) or its
   play file, and follow it. Old IDs (`write-copy`, `launch-product`) still work as legacy names.
 - **Otherwise:** use the brief to launch or grow this; create or improve marketing work;

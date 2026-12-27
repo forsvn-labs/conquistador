@@ -218,7 +218,7 @@ V:[1-3] F:[1-3] U:[1-3] = [total]/9. [Scoring rationale: Visual, Falsifiable, Un
 - [ ] Reject
 - [ ] Suggest changes
 
-Comments and suggested edits use Proof or inline CriticMarkup, depending on `review_tool`.
+Give feedback in the conversation or use inline CriticMarkup.
 ```
 
 ---
@@ -319,7 +319,7 @@ Body skeleton (each `## [Section]` filled per the structure reference; every nam
 - [ ] Reject
 - [ ] Suggest changes
 
-Comments and suggested edits use Proof or inline CriticMarkup, depending on `review_tool`.
+Give feedback in the conversation or use inline CriticMarkup.
 ```
 
 ---
@@ -375,7 +375,7 @@ Body skeleton (each `## [Section]` filled per the structure reference; every nam
 - [ ] Reject
 - [ ] Suggest changes
 
-Comments and suggested edits use Proof or inline CriticMarkup, depending on `review_tool`.
+Give feedback in the conversation or use inline CriticMarkup.
 ```
 
 ---
@@ -710,5 +710,5 @@ The mood is: **[3-4 adjectives].**
 - [ ] Reject
 - [ ] Suggest changes
 
-Comments and suggested edits use Proof or inline CriticMarkup, depending on `review_tool`.
+Give feedback in the conversation or use inline CriticMarkup.
 ```

@@ -1,0 +1,104 @@
+namespace conquistador
+
+fn field(obj: std.json.Value, key: str) -> std.json.Value { obj.get(key) ?? .Null }
+fn string(obj: std.json.Value, key: str) -> str { field(obj, key).as_str() ?? "" }
+fn quote(text: str) -> str { std.json.encode(text) }
+fn parse(text: str) -> std.json.Value { std.json.Value.parse(text) ?? .Null }
+fn list(obj: std.json.Value, key: str) -> Vec<str> {
+    std.json.decode<Vec<str>>(std.json.encode(field(obj, key))) ?? []
+}
+fn object_pairs(obj: std.json.Value) -> Vec<str> {
+    let result = Vec.new<str>()
+    if obj is .Object { keys, .. } {
+        for i in 0..keys.len() { result.push(keys.get(i).clone()) }
+    }
+    result
+}
+fn digest(text: str) -> str { std.enc.hex_32(std.crypto.sha256(std.bytes.of_str(text))) }
+
+@derive(std.Json)
+struct Resource {
+    key: str, raw: str, kind: str, source: str, title: str, summary: str,
+}
+
+@derive(std.Json)
+struct Library {
+    files: Vec<Resource>,
+    methods: Vec<std.json.Value>,
+    plays: Vec<std.json.Value>,
+    tools: Vec<std.json.Value>,
+    prompts: Vec<std.json.Value>,
+    rules: Vec<std.json.Value>,
+    versions: Vec<str>,
+    instructions: str,
+    version: str,
+    stop: Vec<str>,
+    generic: Vec<str>,
+    fold: Vec<std.json.Value>,
+}
+
+struct Catalog {
+    lib: Library,
+    by_path: Map<str, u64>,
+    fold: Map<u32, str>,
+    index: Index,
+    ids: Vec<u64>,
+    loaded: bool,
+}
+
+fn catalog() -> Catalog fails { Issue } {
+    let data = std.enc.base64_decode_vec(std.bytes.of_str(ARCHIVE), .Standard) ?? { fail Issue { error: "Invalid archive" } }
+    let raw = std.compress.gzip.decompress(data, 32000000) ?? { fail Issue { error: "Cannot unpack library" } }
+    let lib = std.json.decode_bytes<Library>(raw) ?? { fail Issue { error: "Invalid library" } }
+    let fold = Map.new<u32, str>()
+    for pair in lib.fold {
+        let n = (pair.at(0) ?? .Null).as_u64() ?? 0
+        fold.insert(n.to_u32(), (pair.at(1) ?? .Null).as_str() ?? "")
+    }
+    fold.insert(273, "d")
+    fold.insert(272, "d")
+    let by_path = Map.new<str, u64>()
+    for i in 0..lib.files.len() { by_path.insert(lib.files[i].key.clone(), i) }
+    let index = new_index(lib.stop)
+    Catalog { lib, fold, by_path, index, ids: [], loaded: false }
+}
+
+fn find_named(items: Vec<std.json.Value>, name: str) -> Option<std.json.Value> {
+    for item in items { if string(item, "name") == name { return .Some(item.clone()) } }
+    .None
+}
+
+fn read_resource(c: Catalog, path: str) -> str fails { Issue } {
+    let key = path.strip_prefix("skills/") ?? path.clone()
+    let id = c.by_path.get(key) ?? { fail Issue { error: "Not found: no bundled file has that path. List files with conquistador_files or find one with conquistador_search." } }
+    if c.lib.files[id].raw.len() > 262144 { fail Issue { error: "File too large: bundled files over 262144 bytes are not served." } }
+    c.lib.files[id].raw.clone()
+}
+
+fn normalize(text: str, fold: Map<u32, str>) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    let space = false
+    for code in text.chars() {
+        if code >= 768 && code <= 879 { continue }
+        if (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || (code >= 48 && code <= 57) {
+            if space { out.push_byte(32) }
+            space = false
+            out.push_byte(if code <= 90 && code >= 65 { code.to_u8() + 32 } else { code.to_u8() })
+        } else if code >= 128 && fold.lookup(code) is .Some(letters) {
+            if space { out.push_byte(32) }
+            out.push_str(letters)
+            space = false
+        } else { space = out.len() > 0 }
+    }
+    out.to_str() ?? ""
+}
+
+fn clipped(text: str, units: u64) -> str {
+    if text.len() <= units { return text.clone() }
+    let n: u64 = 0
+    for (at, code) in text.char_indices() {
+        n += if code > 65535 { 2 } else { 1 }
+        if n > units { return text[..at].clone() }
+    }
+    text.clone()
+}

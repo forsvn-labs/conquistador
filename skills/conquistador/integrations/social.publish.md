@@ -4,7 +4,7 @@ Publish, schedule, or delete a social post or reply.
 
 This is a publish. Show the account, the exact text, the media, and the time. Get the user's
 explicit approval for each post. Prefer a draft or a scheduled post the user can still cancel.
-Run `conquistador check` on the text before you ask.
+Run `conquistador_check` on the text before you ask.
 
 ## Find the tool
 

@@ -132,11 +132,11 @@ knowledge, customer records, credentials, and workspace history out of product s
 required licenses and notices. Distinguish synthetic tests, observed results, operator attestations,
 and human acceptance. Passing tests cannot establish model quality or general provider support.
 
-Review happens where the work is. `conquistador review` opens Markdown in the FORSVN Proof fork
-(channel previews, check findings as comments, the playbooks applied, and a human-only approval
-stamp bound to the SHA-256 of the exact text) and HTML in Lavish, both on loopback with no hosted
-sharing. Source files stay canonical. An annotation is a revision request. An approval stamp
-records one human decision for one exact text; it never authorizes a send, publication, or spend. Host-event advice is opt-in, must reject invalid input, and must not block completion.
+Review happens where the work is. `conquistador review` checks local Markdown and
+opens HTML in Lavish on loopback. Source files stay canonical. The reviewer decides
+on the exact draft in the host. A clean check or annotation never grants approval.
+Ask again after edits and separately before each send, publication or spend.
+Host-event advice is opt-in, must reject invalid input, and must not block completion.
 The callable coordinator enforces domain restrictions; other consuming hosts must enforce their
 own access boundaries.
 

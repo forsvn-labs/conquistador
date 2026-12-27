@@ -10,13 +10,12 @@ load_class: PLAYBOOK
 # Reviewable Artifact Contract
 
 **The review layer adds explicit human sign-off to Markdown artifacts that need
-it — without turning Proof, Roughdraft, the manifest, or any sidecar into an
+it — without turning Roughdraft, the manifest, or any sidecar into an
 approval database. Review state is four flat frontmatter fields plus one body
 block. That is the whole contract.**
 
 This file is the canonical spec. Skills cite it instead of re-explaining review
-mechanics. For collaborative documents, run review through Proof per
-`docs/runbooks/collaborative-docs.md`. Roughdraft remains an optional Markdown
+mechanics. Collect reviewer feedback in the conversation. Roughdraft is an optional Markdown
 fallback, documented in [roughdraft-review-protocol](roughdraft-review-protocol.md).
 
 ---
@@ -26,8 +25,7 @@ fallback, documented in [roughdraft-review-protocol](roughdraft-review-protocol.
 1. **Frontmatter** — four flat fields carry decision *state and routing*; one
    `review_surface` field declares which surface the review uses.
 2. **Body** — a `## Review Gate` block carries the human's *decision*; comments
-   and edits live in Proof working state or inline CriticMarkup, depending on
-   `review_tool`.
+   and edits live in the conversation or inline CriticMarkup.
 
 Nothing else. No review log, no sidecar JSON, no separate ledger. The Markdown
 file is the durable record; `manifest-sync` indexes the frontmatter so agents
@@ -43,7 +41,7 @@ record; see § "Review surface" below.
 ```yaml
 decision_state: pending    # pending | approved | denied | suggested | not_required
 review_surface: html       # html | md | none
-review_tool: inline        # proof | inline | roughdraft | none
+review_tool: inline        # inline | roughdraft | none
 reviewed_at:               # YYYY-MM-DD — empty until reviewed
 reviewer:                  # who recorded the review — empty until reviewed
 ```
@@ -77,8 +75,7 @@ MD frontmatter and Review Gate block.
 
 ### `review_tool` values
 
-`proof` — review happens in Proof working state, with accept/approve controlled
-by the human editor and the final decision exported back to MD. `inline` —
+`inline` —
 review happens through the Markdown checkbox gate or conversation-local
 decision capture; this is the default for simple gates. `roughdraft` — optional
 Markdown UI fallback for inline CriticMarkup. `none` — no review surface; pairs
@@ -96,7 +93,7 @@ Every reviewable artifact carries this block in its body:
 - [ ] Deny
 - [ ] Suggest changes
 
-Comments and suggested edits use Proof or inline CriticMarkup, depending on `review_tool`.
+Give feedback in the conversation or use inline CriticMarkup.
 ````
 
 The human checks exactly one box. The agent reads the checked box to set
@@ -153,9 +150,7 @@ browser (no CLI running) shows a read-only preview — the form stays hidden.
 
 ## CriticMarkup is body content, never frontmatter
 
-Reviewer comments and suggested edits use Proof working state when
-`review_tool: proof`; the canonical `.md` is updated only through the Proof
-export path. For Markdown fallback, use Roughdraft-flavored CriticMarkup inline
+For comments and edits inside Markdown, use Roughdraft-flavored CriticMarkup inline
 in the artifact body — `{>>comment<<}`, `{++insertion++}`, `{--deletion--}`,
 `{~~old~>new~~}`, `{==highlight==}`, each with an attribute block
 (`{id="c1" by="..." at="..."}`).
@@ -222,7 +217,7 @@ In a COMMAND.md Artifact Contract section:
 This artifact is review-gated. Write a plain Markdown artifact with review
 frontmatter and the `## Review Gate` block per
 `references/reviewable-artifact-contract.md`. For collaborative
-documents, use Proof per `docs/runbooks/collaborative-docs.md`; for optional
+documents, collect feedback in the conversation. For the optional
 Markdown UI fallback, use `references/roughdraft-review-protocol.md`.
 When `review_surface: html`, the operator previews + records the decision via
 the forsvn-preview review module (`/forsvn:review`, or directly
@@ -238,14 +233,12 @@ Do not restate the field semantics in the COMMAND.md — cite this file.
 
 1. **Nesting review fields.** A `review:` map breaks the flat-YAML parser. Keep
    the fields flat.
-2. **Putting comments in frontmatter.** Comments belong in Proof working state
-   or in body CriticMarkup, never in frontmatter.
+2. **Putting comments in frontmatter.** Use the conversation or body CriticMarkup for comments.
 3. **Conflating `status` and `decision_state`.** A skill cannot self-approve by
    writing `decision_state: approved` — only a human review sets that.
 4. **Gating everything.** `pipeline` / `snapshot` / `evaluation` default to
    `not_required`; gating them adds friction with no payoff.
-5. **A review sidecar store.** The Markdown file is the record. Proof state is
-   transient working state and Roughdraft is only a UI. Do not create a parallel
+5. **A review sidecar store.** The Markdown file is the record. Roughdraft is only a UI. Do not create a parallel
    approval database.
 6. **Decision capture outside the documented `forsvn preview` contract.** The
    HTML may capture a decision only via the chrome's `<form id="decision-capture">`

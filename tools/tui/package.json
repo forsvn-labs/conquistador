@@ -1,7 +1,0 @@
-{
-  "private": true,
-  "type": "module",
-  "scripts": { "build": "node build.mjs" },
-  "dependencies": { "@clack/prompts": "1.8.1", "ink": "8.0.0", "react": "19.3.0" },
-  "devDependencies": { "esbuild": "0.28.2" }
-}

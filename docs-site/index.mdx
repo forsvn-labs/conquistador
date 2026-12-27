@@ -1,54 +1,16 @@
 ---
 title: "Conquistador"
-sidebarTitle: "Introduction"
-description: "Growth, marketing, sales, and product playbooks for AI coding agents and deployed agents."
+description: "Bring growth and marketing playbooks into your agent."
 ---
 
-Conquistador gives your agent the playbook for a growth or marketing task. The agent reads the playbook before it drafts, and it shows which rules it applied.
+Conquistador runs as one native MCP executable. Your agent can search the
+library, plan a launch, and check the draft against your product facts.
+You decide what can be sent, published, or paid for.
 
-The plugin includes standalone copy, positioning, diagnosis, pricing, campaign, channels, and funnel skills. Use `/conquistador` for commands and workflows, including the same seven skills. It also has a rule-based copy checker and an MCP server. Conquistador is open source under the MIT license. The npm package is `@forsvn/conquistador`.
+1. [Connect the local server](/install/overview) to an agent that supports stdio.
+2. [Run your first play](/quickstart) with a few facts about your product.
+3. [Check the final draft](/check) before handoff.
 
-<Note>
-  Conquistador is a public alpha. Install and open the latest npm release with `npx conquistador@latest`. For Bun and run-once options, see [Install options](/install/overview). See [the changelog](/changelog) for release details.
-</Note>
-
-## What you get
-
-| Part | What it does |
-|---|---|
-| The skill | `/conquistador <command>` or a plain request. The router picks the command or play and the playbooks to read. |
-| Project context | `/conquistador init` writes `PRODUCT.md` and `GROWTH.md`. Every later command reads them. |
-| Plays | A play runs commands in order. For example, `launch` runs positioning, the campaign plan, launch posts, launch copy, an audit, and a measurement plan. |
-| Copy check | `conquistador check` finds unsupported claims, AI-writing tells, vague calls to action, channel limits, email compliance gaps, and bad links. It uses no model. |
-| MCP server | `conquistador_brief` returns the playbooks for a task. Other tools search, read, check, and verify. |
-| Hooks | Copy-check hooks run in Claude Code, Codex, Cursor, Copilot CLI, and Grok CLI. Claude Code, Codex, and Cursor also get playbook-reading checks. |
-
-## Where it runs
-
-- **Coding agents**: Claude Code, Codex, Cursor, GitHub Copilot CLI, Grok CLI, Gemini CLI, OpenCode, Pi, Hermes Agent, Antigravity CLI, Kiro CLI, Mistral Vibe, Qoder, Rovo Dev, Trae, and Trae CN.
-- **MCP clients**: apps that connect to the Conquistador MCP server, for example Claude Desktop, VS Code, Windsurf, or Zed.
-- **Deployed agents**: agents that you run on a server connect to a hosted MCP server.
-- **Chat bots**: GPTs, Claude Projects, Grok projects, and Gemini Gems get a system prompt and knowledge files.
-
-See [Install options](/install/overview) to choose.
-
-## What Conquistador does not do
-
-- It does not publish, send, spend, or write to an external system without your approval each time.
-- It does not invent metrics, customer quotes, or product capabilities.
-- It does not supply a model. Your agent supplies the model, tools, and permissions.
-
-<CardGroup cols={2}>
-  <Card title="Quickstart" icon="rocket" href="/quickstart">
-    Install into your agent, record your product, and run your first task there.
-  </Card>
-  <Card title="Copy check" icon="list-check" href="/check">
-    Check marketing text with fixed rules.
-  </Card>
-  <Card title="Deployed agents" icon="server" href="/hosted/overview">
-    Use the hosted MCP server from your own agent.
-  </Card>
-  <Card title="Reference" icon="book" href="/reference/cli">
-    CLI commands, MCP tools, and config files.
-  </Card>
-</CardGroup>
+The [nine tools](/reference/mcp-tools) use your agent's model and permissions.
+Your local server needs no account. Existing hosted connections have a
+[separate setup](/install/hosted-mcp).

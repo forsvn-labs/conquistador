@@ -8,6 +8,15 @@ distinguishes product versions from method versions.
 
 None.
 
+## [0.17.1](https://github.com/forsvn-labs/conquistador/releases/tag/v0.17.1) — 2026-12-26
+
+[Install the native MCP server](INSTALL.md) on Apple silicon Macs or Linux on
+x86-64 or arm64. The installer verifies the checksum and version. One executable
+includes 21 plays, local search and draft checks. It runs without Node.js.
+
+The desktop app is retired. [Move your agent](MIGRATION.md) to the local stdio
+server. The hosted service stays on its existing version.
+
 ## Releases through 0.16.1 — 2026-12-07
 
 Start with [funnel targets](.horsemen/FEATURES.md#test-a-growth-target),

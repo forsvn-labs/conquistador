@@ -7,29 +7,13 @@ metadata:
 
 # Check marketing copy
 
-`conquistador check` runs fixed rules over marketing text. It uses no model and no key, and
-it gives the same result every time. List the rules with `conquistador check --rules`. The full
-catalog with sources is at https://conquistador.app/docs/check.
+Call `conquistador_check` before handing over a draft. Send one deliverable
+at a time as `text`. Read the actual text through an authorized host tool
+if the user supplied a file or URL. Never pass the file path as the draft.
 
-## When to run it
-
-- Before you hand over any copy deliverable: landing page, email, social post, ad, article.
-- After you finish a draft from `copy`, `social`, `outreach`, `ads`, `article`, `landing`,
-  `lifecycle`, or `launch`.
-- When the user asks to check, lint, or review copy, or gives you a URL to check.
-- The edit hook runs it for you after each write to a marketing file. Treat hook findings the
-  same way.
-
-## Run it
-
-```bash
-conquistador check --json <file|folder|url>
-```
-
-- Add `--channel x|linkedin|email|landing|google-ads|meta-ads|article|social|web` when the
-  file name and front matter do not name the channel. Better: add `channel:` to the front matter.
-- Without the CLI on PATH (plugin installs), run `node <plugin-root>/tools/check/index.mjs --json <target>`.
-- Exit 0: clean. Exit 2: findings. Exit 1: a target could not be read; report it and continue.
+Supply the intended `channel`, the `format` (markdown, text, or html),
+the factual `context`, and `maxWords` if a word limit applies. Report
+errors and warnings. A clean check cannot establish factual accuracy.
 
 ## Fix the findings
 
@@ -56,19 +40,8 @@ optional; fix them when the fix is cheap.
 After you fix the findings, run the check one more time. Then stop. Report what you fixed and
 list the findings you left, each with a reason. Do not loop on the checker.
 
-## Keep an intentional finding
+## Hand off the final text
 
-When a finding is intentional and the user agrees, waive it where it lives:
-
-```html
-<!-- conquistador-disable-next-line claim-superlative: G2 Fall 2026 grid, linked in footnote 1 -->
-```
-
-Use `conquistador-disable-line` for the same line and `conquistador-disable` for the whole file.
-Give a reason every time. Add project-wide ignores (`check.ignoreRules`, `check.ignoreFiles` in
-`.conquistador/config.json`) only when the user asks.
-
-## Boundaries
-
-A clean check is not approval. It does not prove that a claim is true, that a page converts, or
-that copy meets the law in every market. The user still approves each send, publish, and spend.
+Use `conquistador_verify` with the exact draft, receipt, and expected inputs.
+Keep any accepted exceptions visible. Never claim a clean result if the check
+reports blocking findings. Only a signed receipt can authenticate that result.

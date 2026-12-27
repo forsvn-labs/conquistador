@@ -9,7 +9,7 @@
     "Call conquistador_brief with the task before you draft marketing or growth work, and read the playbooks it returns.",
     "Run conquistador_check on each draft with its channel and the same context that you sent to the brief.",
     "A host hands a draft to a person only when conquistador_verify returns valid, clean, and signed.",
-    "Install with npx @forsvn/conquistador@latest, or npm install -g @forsvn/conquistador. Use -g; without it the command is not on PATH.",
+    "Install the native conquistador-mcp executable and register its absolute path as a stdio server without arguments.",
     "Never publish, send, or spend without the user's approval each time. Never invent metrics, quotes, or customer facts."
   ]
 }

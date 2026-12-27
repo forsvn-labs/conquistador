@@ -1,9 +1,11 @@
 ---
 title: "MCP tools"
-description: "Inputs and outputs of every Conquistador MCP tool: brief, check, verify, score, search, methods, files, and read."
+description: "Inputs and outputs of every Conquistador MCP tool: brief, check, verify, score, search, methods, files, read, and workflow."
 ---
 
-The server is named `conquistador`. Every tool only reads: it has `readOnlyHint: true` and `destructiveHint: false`. The server has no access to project files, credentials, or runtime state.
+The local server runs as `conquistador-mcp` with no arguments.
+It reads bundled resources, indexes configured local notes, and keeps
+workflow state in memory. Your agent supplies the model and permissions.
 
 | Tool | Does | Local server | Hosted server |
 |---|---|---|---|
@@ -15,8 +17,19 @@ The server is named `conquistador`. Every tool only reads: it has `readOnlyHint:
 | `conquistador_methods` | Lists the commands and plays | 0.3.0 | Yes |
 | `conquistador_files` | Lists the files of one command or play | 0.3.0 | Yes |
 | `conquistador_read` | Reads one playbook | 0.3.0 | Yes |
+| `conquistador_workflow` | Runs one play step at a time | Native | No |
 
-The local server runs with `conquistador mcp`. The hosted server is `https://mcp.forsvn.com/mcp` and runs the code on `main`. For the order of calls, see [Deployed agents](/hosted/overview).
+## `conquistador_workflow`
+
+Start with `{"play":"launch"}`. At a condition, read `when` and send the
+latest token with action `include` or `skip`. At an active step, apply
+`guidance` and send action `complete` with the token and a nonempty `result`
+of at most 8,000 characters. Use the new token after each success. At
+completion save the ordered results. A skipped step contributes a null result.
+
+A process accepts 32 active runs. Runs expire after one hour of inactivity.
+Restarting ends every run. A completed step records the agent's report.
+Only the user can authorize an external action.
 
 ## `conquistador_brief`
 
@@ -55,6 +68,7 @@ From 0.4.0 in the local server. Checks a draft with the [copy check](/check) rul
 | `channel` | `x`, `linkedin`, `email`, `landing`, `google-ads`, `meta-ads`, `article`, `social`, `web`, or `general` | No | Where the text goes. Sets the channel rules. Omit for general rules only |
 | `format` | `markdown`, `html`, or `text` | No | How to read the text. Default `markdown` |
 | `context` | string, at most 8,000 characters | No | The facts that you sent to `conquistador_brief`. Numbers and customer names in the draft that the context lacks are flagged as `claim-not-in-context` |
+| `maxWords` | integer from 1 to 10,000 | No | The requested word limit. An over-limit draft has a blocking finding. |
 
 | Output | Description |
 |---|---|
@@ -75,6 +89,7 @@ From 0.4.0 in the local server. For hosts: confirm that a final draft is the exa
 | `receipt` | object | Yes | The `receipt` from `conquistador_check` |
 | `context` | string, at most 8,000 characters | No | The context that the check had to use. A receipt from a check without it is not valid |
 | `channel` | string, at most 40 characters | No | The channel that the check had to use |
+| `maxWords` | integer from 1 to 10,000 | No | Require the same word limit that was used for the check. |
 
 | Output | Description |
 |---|---|

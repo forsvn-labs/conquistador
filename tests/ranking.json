@@ -1,0 +1,607 @@
+{
+ "seo seo": [
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md",
+  "commands/seo/references/programmatic-seo.md"
+ ],
+ "seo sms": [
+  "channels/sms.md",
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md"
+ ],
+ "seo product": [
+  "commands/seo/references/ai-seo.md",
+  "commands/seo/references/programmatic-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md"
+ ],
+ "seo launch": [
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md",
+  "commands/seo/references/programmatic-seo.md"
+ ],
+ "seo email": [
+  "welcome.md",
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md"
+ ],
+ "seo outreach": [
+  "commands/seo/references/local-seo.md",
+  "welcome.md",
+  "commands/results/references/modes/outreach.md"
+ ],
+ "seo mobile": [
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md",
+  "commands/seo/references/technical-crawler-checklist.md"
+ ],
+ "seo developer": [
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md",
+  "commands/seo/references/programmatic-seo.md"
+ ],
+ "seo pricing": [
+  "commands/seo/references/programmatic-seo.md",
+  "commands/seo/references/ai-seo.md",
+  "references/menu.md"
+ ],
+ "seo inbox": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/seo/references/local-seo.md"
+ ],
+ "seo copy": [
+  "commands/seo/references/retrieval-layer-seo.md",
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/programmatic-seo.md"
+ ],
+ "sms seo": [
+  "channels/sms.md",
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md"
+ ],
+ "sms sms": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "commands/campaign/references/anti-patterns.md"
+ ],
+ "sms product": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "commands/campaign/references/channel-strategy.md"
+ ],
+ "sms launch": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "plays/launch/references/launch-chain-spec.md"
+ ],
+ "sms email": [
+  "commands/copy/references/lifecycle-sequences.md",
+  "channels/sms.md",
+  "commands/outreach/references/channels/email.md"
+ ],
+ "sms outreach": [
+  "channels/sms.md",
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md"
+ ],
+ "sms mobile": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "commands/ui/references/layout-conventions.md"
+ ],
+ "sms developer": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "commands/build/references/modes/ios/references/apple-platform-authority.md"
+ ],
+ "sms pricing": [
+  "channels/sms.md",
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md"
+ ],
+ "sms inbox": [
+  "channels/sms.md",
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md"
+ ],
+ "sms copy": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "commands/campaign/references/anti-patterns.md"
+ ],
+ "product seo": [
+  "commands/seo/references/ai-seo.md",
+  "commands/seo/references/programmatic-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md"
+ ],
+ "product sms": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "commands/campaign/references/channel-strategy.md"
+ ],
+ "product product": [
+  "commands/docs/references/modes/ship-log.md",
+  "commands/position/references/product-context-schema.md",
+  "commands/shape/references/decision-checks/machine-readable-product.md"
+ ],
+ "product launch": [
+  "plays/launch/references/launch-chain-spec.md",
+  "commands/campaign/references/platform-intelligence/x-launch.md",
+  "commands/measure/references/platform-intelligence/x-launch.md"
+ ],
+ "product email": [
+  "commands/outreach/references/frameworks/cold-email-frameworks.md",
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md"
+ ],
+ "product outreach": [
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md",
+  "commands/outreach/references/modes/saas.md"
+ ],
+ "product mobile": [
+  "commands/ui/references/layout-conventions.md",
+  "commands/brand/references/component-patterns.md",
+  "commands/creative/references/asset-types.md"
+ ],
+ "product developer": [
+  "commands/build/references/modes/ios/references/apple-platform-authority.md",
+  "commands/build/references/modes/ios/references/device-registration.md",
+  "commands/docs/references/docs-writing-method.md"
+ ],
+ "product pricing": [
+  "commands/shape/references/decision-checks/pricing-test.md",
+  "commands/pricing/references/pricing-method.md",
+  "commands/pricing/references/pricing-rubric.md"
+ ],
+ "product inbox": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "product copy": [
+  "specialists/copy-agent.md",
+  "plays/lifecycle/references/copy-rules.md",
+  "commands/copy/references/copy-review.md"
+ ],
+ "launch seo": [
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md",
+  "commands/seo/references/programmatic-seo.md"
+ ],
+ "launch sms": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "plays/launch/references/launch-chain-spec.md"
+ ],
+ "launch product": [
+  "plays/launch/references/launch-chain-spec.md",
+  "commands/campaign/references/platform-intelligence/x-launch.md",
+  "commands/measure/references/platform-intelligence/x-launch.md"
+ ],
+ "launch launch": [
+  "plays/launch/references/launch-chain-spec.md",
+  "commands/campaign/references/platform-intelligence/x-launch.md",
+  "commands/measure/references/platform-intelligence/x-launch.md"
+ ],
+ "launch email": [
+  "channels/email-newsletter.md",
+  "commands/outreach/references/frameworks/cold-email-frameworks.md",
+  "commands/outreach/references/channels/email.md"
+ ],
+ "launch outreach": [
+  "plays/launch/references/launch-chain-spec.md",
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md"
+ ],
+ "launch mobile": [
+  "commands/ads/references/ad-intelligence/meta-cold-traffic.md",
+  "plays/launch/references/launch-chain-spec.md",
+  "welcome.md"
+ ],
+ "launch developer": [
+  "examples/reddit-launch.md",
+  "plays/launch/references/launch-chain-spec.md",
+  "channels/x.md"
+ ],
+ "launch pricing": [
+  "commands/pricing/references/pricing-method.md",
+  "references/menu.md",
+  "commands/pricing/references/pricing-rubric.md"
+ ],
+ "launch inbox": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "launch copy": [
+  "plays/launch/references/launch-chain-spec.md",
+  "commands/campaign/references/platform-intelligence/x-launch.md",
+  "commands/measure/references/platform-intelligence/x-launch.md"
+ ],
+ "email seo": [
+  "welcome.md",
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md"
+ ],
+ "email sms": [
+  "commands/copy/references/lifecycle-sequences.md",
+  "channels/sms.md",
+  "commands/outreach/references/channels/email.md"
+ ],
+ "email product": [
+  "commands/outreach/references/frameworks/cold-email-frameworks.md",
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md"
+ ],
+ "email launch": [
+  "channels/email-newsletter.md",
+  "commands/outreach/references/frameworks/cold-email-frameworks.md",
+  "commands/outreach/references/channels/email.md"
+ ],
+ "email email": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/outreach/references/frameworks/cold-email-frameworks.md"
+ ],
+ "email outreach": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/outreach/references/frameworks/cold-email-frameworks.md"
+ ],
+ "email mobile": [
+  "commands/architect/references/auth-patterns.md",
+  "commands/creative/references/asset-types.md",
+  "commands/outreach/references/channels/email.md"
+ ],
+ "email developer": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/outreach/references/frameworks/cold-email-frameworks.md"
+ ],
+ "email pricing": [
+  "welcome.md",
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md"
+ ],
+ "email inbox": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "email copy": [
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/outreach/references/channels/email.md",
+  "plays/lifecycle/references/copy-rules.md"
+ ],
+ "outreach seo": [
+  "commands/seo/references/local-seo.md",
+  "welcome.md",
+  "commands/results/references/modes/outreach.md"
+ ],
+ "outreach sms": [
+  "channels/sms.md",
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md"
+ ],
+ "outreach product": [
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md",
+  "commands/outreach/references/modes/saas.md"
+ ],
+ "outreach launch": [
+  "plays/launch/references/launch-chain-spec.md",
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md"
+ ],
+ "outreach email": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/outreach/references/frameworks/cold-email-frameworks.md"
+ ],
+ "outreach outreach": [
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md",
+  "commands/outreach/references/examples/write-outreach-walkthrough.md"
+ ],
+ "outreach mobile": [
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md",
+  "welcome.md"
+ ],
+ "outreach developer": [
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md",
+  "commands/build/references/modes/ios/references/apple-platform-authority.md"
+ ],
+ "outreach pricing": [
+  "commands/results/references/modes/outreach.md",
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md"
+ ],
+ "outreach inbox": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/outreach/references/frameworks/offers.md"
+ ],
+ "outreach copy": [
+  "commands/outreach/references/copy-validation-rubric.md",
+  "commands/results/references/modes/outreach.md",
+  "specialists/copy-agent.md"
+ ],
+ "mobile seo": [
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md",
+  "commands/seo/references/technical-crawler-checklist.md"
+ ],
+ "mobile sms": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "commands/ui/references/layout-conventions.md"
+ ],
+ "mobile product": [
+  "commands/ui/references/layout-conventions.md",
+  "commands/brand/references/component-patterns.md",
+  "commands/creative/references/asset-types.md"
+ ],
+ "mobile launch": [
+  "commands/ads/references/ad-intelligence/meta-cold-traffic.md",
+  "plays/launch/references/launch-chain-spec.md",
+  "welcome.md"
+ ],
+ "mobile email": [
+  "commands/architect/references/auth-patterns.md",
+  "commands/creative/references/asset-types.md",
+  "commands/outreach/references/channels/email.md"
+ ],
+ "mobile outreach": [
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md",
+  "welcome.md"
+ ],
+ "mobile mobile": [
+  "commands/ui/references/layout-conventions.md",
+  "commands/brand/references/component-patterns.md",
+  "commands/creative/references/asset-types.md"
+ ],
+ "mobile developer": [
+  "commands/architect/references/auth-patterns.md",
+  "commands/build/references/modes/ios/references/apple-platform-authority.md",
+  "commands/build/references/modes/ios/references/device-registration.md"
+ ],
+ "mobile pricing": [
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md",
+  "commands/pricing/references/pricing-method.md"
+ ],
+ "mobile inbox": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "mobile copy": [
+  "commands/creative/references/asset-types.md",
+  "commands/ui/references/layout-conventions.md",
+  "commands/brand/references/component-patterns.md"
+ ],
+ "developer seo": [
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/retrieval-layer-seo.md",
+  "commands/seo/references/programmatic-seo.md"
+ ],
+ "developer sms": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "commands/build/references/modes/ios/references/apple-platform-authority.md"
+ ],
+ "developer product": [
+  "commands/build/references/modes/ios/references/apple-platform-authority.md",
+  "commands/build/references/modes/ios/references/device-registration.md",
+  "commands/docs/references/docs-writing-method.md"
+ ],
+ "developer launch": [
+  "examples/reddit-launch.md",
+  "plays/launch/references/launch-chain-spec.md",
+  "channels/x.md"
+ ],
+ "developer email": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/outreach/references/frameworks/cold-email-frameworks.md"
+ ],
+ "developer outreach": [
+  "commands/results/references/modes/outreach.md",
+  "commands/outreach/references/frameworks/outreach-decisions.md",
+  "commands/build/references/modes/ios/references/apple-platform-authority.md"
+ ],
+ "developer mobile": [
+  "commands/architect/references/auth-patterns.md",
+  "commands/build/references/modes/ios/references/apple-platform-authority.md",
+  "commands/build/references/modes/ios/references/device-registration.md"
+ ],
+ "developer developer": [
+  "commands/build/references/modes/ios/references/apple-platform-authority.md",
+  "commands/build/references/modes/ios/references/device-registration.md",
+  "commands/build/references/modes/ios/references/gotchas.md"
+ ],
+ "developer pricing": [
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md",
+  "commands/pricing/references/pricing-method.md"
+ ],
+ "developer inbox": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "developer copy": [
+  "commands/build/references/modes/ios/references/apple-platform-authority.md",
+  "commands/build/references/modes/ios/references/device-registration.md",
+  "commands/build/references/modes/ios/references/gotchas.md"
+ ],
+ "pricing seo": [
+  "commands/seo/references/programmatic-seo.md",
+  "commands/seo/references/ai-seo.md",
+  "references/menu.md"
+ ],
+ "pricing sms": [
+  "channels/sms.md",
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md"
+ ],
+ "pricing product": [
+  "commands/shape/references/decision-checks/pricing-test.md",
+  "commands/pricing/references/pricing-method.md",
+  "commands/pricing/references/pricing-rubric.md"
+ ],
+ "pricing launch": [
+  "commands/pricing/references/pricing-method.md",
+  "references/menu.md",
+  "commands/pricing/references/pricing-rubric.md"
+ ],
+ "pricing email": [
+  "welcome.md",
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md"
+ ],
+ "pricing outreach": [
+  "commands/results/references/modes/outreach.md",
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md"
+ ],
+ "pricing mobile": [
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md",
+  "commands/pricing/references/pricing-method.md"
+ ],
+ "pricing developer": [
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md",
+  "commands/pricing/references/pricing-method.md"
+ ],
+ "pricing pricing": [
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md",
+  "commands/pricing/references/pricing-method.md"
+ ],
+ "pricing inbox": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/pricing/references/pricing-rubric.md"
+ ],
+ "pricing copy": [
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md",
+  "commands/pricing/references/pricing-method.md"
+ ],
+ "inbox seo": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/seo/references/local-seo.md"
+ ],
+ "inbox sms": [
+  "channels/sms.md",
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md"
+ ],
+ "inbox product": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "inbox launch": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "inbox email": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "inbox outreach": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/outreach/references/frameworks/offers.md"
+ ],
+ "inbox mobile": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "inbox developer": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "inbox pricing": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/pricing/references/pricing-rubric.md"
+ ],
+ "inbox inbox": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "inbox copy": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "copy seo": [
+  "commands/seo/references/retrieval-layer-seo.md",
+  "commands/seo/references/local-seo.md",
+  "commands/seo/references/programmatic-seo.md"
+ ],
+ "copy sms": [
+  "channels/sms.md",
+  "commands/copy/references/lifecycle-sequences.md",
+  "commands/campaign/references/anti-patterns.md"
+ ],
+ "copy product": [
+  "specialists/copy-agent.md",
+  "plays/lifecycle/references/copy-rules.md",
+  "commands/copy/references/copy-review.md"
+ ],
+ "copy launch": [
+  "plays/launch/references/launch-chain-spec.md",
+  "commands/campaign/references/platform-intelligence/x-launch.md",
+  "commands/measure/references/platform-intelligence/x-launch.md"
+ ],
+ "copy email": [
+  "commands/outreach/references/channels/email-operations.md",
+  "commands/outreach/references/channels/email.md",
+  "plays/lifecycle/references/copy-rules.md"
+ ],
+ "copy outreach": [
+  "commands/outreach/references/copy-validation-rubric.md",
+  "commands/results/references/modes/outreach.md",
+  "specialists/copy-agent.md"
+ ],
+ "copy mobile": [
+  "commands/creative/references/asset-types.md",
+  "commands/ui/references/layout-conventions.md",
+  "commands/brand/references/component-patterns.md"
+ ],
+ "copy developer": [
+  "commands/build/references/modes/ios/references/apple-platform-authority.md",
+  "commands/build/references/modes/ios/references/device-registration.md",
+  "commands/build/references/modes/ios/references/gotchas.md"
+ ],
+ "copy pricing": [
+  "commands/pricing/references/pricing-rubric.md",
+  "commands/shape/references/decision-checks/pricing-test.md",
+  "commands/pricing/references/pricing-method.md"
+ ],
+ "copy inbox": [
+  "commands/outreach/references/channels/email.md",
+  "commands/outreach/references/channels/email-operations.md",
+  "integrations/email.read.md"
+ ],
+ "copy copy": [
+  "plays/lifecycle/references/copy-rules.md",
+  "specialists/copy-agent.md",
+  "commands/copy/references/copy-review.md"
+ ]
+}

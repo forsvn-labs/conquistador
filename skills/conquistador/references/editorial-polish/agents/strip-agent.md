@@ -138,7 +138,7 @@ Before returning your output, verify every item:
 
 - [ ] Every violation from the upstream log is addressed (removed, substituted, or noted as user-approved keep)
 - [ ] Zero Hard Tell patterns remain in the stripped text
-- [ ] `conquistador check` reports no `ai-*` warning on the stripped text
+- [ ] `conquistador_check` reports no `ai-*` warning on the stripped text
 - [ ] Stripped text word count is less than or equal to original word count
 - [ ] No new sentences or ideas were added
 - [ ] Every edit is logged with exact before/after text and tell name

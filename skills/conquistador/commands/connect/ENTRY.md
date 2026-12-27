@@ -1,13 +1,9 @@
-# Connect the user's services
+# Connect the user’s services
 
-Conquistador names capabilities, not providers. The user connects the services they already use
-in Executor. You find the right tool at task time and call it.
+Find a host tool that can supply the requested data or action.
 
-## Use this method
-
-Apply the selected current-stage resources from the brief. Keep the requested output size and scope.
-For a small edit, return the edit and only the explanation it needs.
-
-Read the [complete method](COMMAND.md) when its detailed procedure is needed.
-Expand linked playbooks only when their condition or stage applies.
-The Core list is a reference collection, not an instruction to load every file.
+Read [Connect accounts](../../methods/connect-accounts.md) and the relevant
+[capability recipe](../../integrations/README.md). Use the host's connected
+Executor tools. Verify one bounded read when authorized. If a capability is
+unavailable, continue from supplied facts and identify what is missing.
+Never collect credentials in chat. Ask for explicit approval before each write.

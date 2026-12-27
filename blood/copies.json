@@ -1,0 +1,244 @@
+{
+  "schemaVersion": "conquistador.method-copies/v1",
+  "groups": [
+    {
+      "source": "skills/conquistador/commands/budget/references/examples/allocate-marketing-budget-walkthrough.md",
+      "copies": [
+        "skills/conquistador/commands/budget/references/examples/plan-budget-walkthrough.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/convert/references/hypothesis-framework.md",
+      "copies": [
+        "skills/conquistador/commands/diagnose/references/hypothesis-framework.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/creative/references/realized-surface-grounding.md",
+      "copies": [
+        "skills/conquistador/commands/ads/references/realized-surface-grounding.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/creative/references/render-engines.md",
+      "copies": [
+        "skills/conquistador/commands/video/references/render-engines.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/ideas/references/clipping-and-live.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/distribution-models/clipping-and-live.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/measure/references/evaluation-loop-rubric.md",
+      "copies": [
+        "skills/conquistador/plays/qa/references/evaluation-loop-rubric.md",
+        "skills/conquistador/plays/report/references/evaluation-loop-rubric.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/prioritize/references/idea-ranking-core.md",
+      "copies": [
+        "skills/conquistador/commands/decide/references/idea-ranking-core.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/shape/agents/idea-critic-agent.md",
+      "copies": [
+        "skills/conquistador/commands/shape/agents/idea-critic.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/social/references/legibility-convention.md",
+      "copies": [
+        "skills/conquistador/commands/measure/references/legibility-convention.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/examples/shortform-brief-walkthrough.md",
+      "copies": [
+        "skills/conquistador/commands/video/references/examples/brief-shortform-walkthrough.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/hook-archetypes.md",
+      "copies": [
+        "skills/conquistador/commands/results/references/modes/video/references/hook-archetypes.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/legibility-convention.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/legibility-convention.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/CONTRACT.md",
+      "copies": [
+        "skills/conquistador/commands/measure/references/platform-intelligence/CONTRACT.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/CONTRACT.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/facebook.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/facebook.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/facebook.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/facebook.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/facebook.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/founder-demo.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/founder-demo.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/founder-demo.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/founder-demo.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/founder-demo.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/linkedin-launch.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/linkedin-launch.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/linkedin-launch.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/linkedin-launch.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/linkedin-launch.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/linkedin.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/linkedin.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/linkedin.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/linkedin.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/linkedin.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/motion-background.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/motion-background.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/motion-background.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/motion-background.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/motion-background.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/newsletter.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/newsletter.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/newsletter.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/newsletter.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/newsletter.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/producthunt.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/producthunt.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/producthunt.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/producthunt.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/producthunt.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/reddit.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/reddit.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/reddit.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/reddit.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/reddit.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/reels.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/reels.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/reels.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/reels.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/reels.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/shorts.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/shorts.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/shorts.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/shorts.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/shorts.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/showhn.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/showhn.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/showhn.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/showhn.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/showhn.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/tiktok.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/tiktok.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/tiktok.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/tiktok.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/tiktok.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/ugc.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/ugc.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/ugc.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/ugc.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/ugc.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/x-launch.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/x-launch.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/x-launch.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/x-launch.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/x-launch.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/x.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/x.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/x.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/x.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/x.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/commands/video/references/platform-intelligence/youtube.md",
+      "copies": [
+        "skills/conquistador/commands/campaign/references/platform-intelligence/youtube.md",
+        "skills/conquistador/commands/measure/references/platform-intelligence/youtube.md",
+        "skills/conquistador/commands/results/references/modes/video/references/platform-intelligence/youtube.md",
+        "skills/conquistador/commands/social/references/platform-intelligence/youtube.md"
+      ]
+    },
+    {
+      "source": "skills/conquistador/references/growth-doctrine.md",
+      "copies": [
+        "skills/campaign/references/growth-doctrine.md",
+        "skills/channels/references/growth-doctrine.md",
+        "skills/conquistador/commands/campaign/references/growth-doctrine.md",
+        "skills/conquistador/commands/channels/references/growth-doctrine.md",
+        "skills/conquistador/commands/diagnose/references/growth-doctrine.md",
+        "skills/conquistador/commands/funnel/references/growth-doctrine.md",
+        "skills/conquistador/commands/position/references/growth-doctrine.md",
+        "skills/diagnose/references/growth-doctrine.md",
+        "skills/funnel/references/growth-doctrine.md",
+        "skills/position/references/growth-doctrine.md"
+      ]
+    }
+  ]
+}

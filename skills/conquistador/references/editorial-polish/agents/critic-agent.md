@@ -61,7 +61,7 @@ Return a single markdown document with exactly one of two verdicts:
 
 ## Hard Tell Verification
 - Fix every time tells: [0 confirmed]
-- `conquistador check` `ai-*` warnings: [0 confirmed]
+- `conquistador_check` `ai-*` warnings: [0 confirmed]
 
 ## Final Text
 [The approved text, ready for delivery]
@@ -127,7 +127,7 @@ Return a single markdown document with exactly one of two verdicts:
 Run these checks in order:
 
 **1. Tell re-check:**
-- Scan the full text against every tell in `writing-guide.md` § Tells to remove, and run `conquistador check`
+- Scan the full text against every tell in `writing-guide.md` § Tells to remove, and run `conquistador_check`
 - Steps 3-4 (voice injection and compression) can reintroduce tells, especially when new sentences are written
 - Log every residual tell with exact text
 

@@ -1,0 +1,1 @@
+Package { name: "conquistador", deps: [Dep { name: "regex", source: .Blood }], ffi: Ffi { symbols: ["alarm"] } }

@@ -1,6 +1,0 @@
-node_modules/
-.eve/
-.output/
-.vercel/
-.env*
-agent/skills/
